@@ -65,8 +65,27 @@ standard errors with 12 lags in brackets:
 |---|---|---|---|---|
 | all months | 251 | −0.06 (0.14) | | 0.01 |
 | all months | 251 | −0.05 (0.14) | −0.60 (0.35) | 0.09 |
-| EFFR ≥ 0.5% | 129 | −0.43 (0.18) | | 0.19 |
-| EFFR ≥ 0.5% | 129 | −0.42 (0.19) | −0.42 (0.51) | 0.23 |
+| EFFR ≥ 0.5% (exploratory) | 129 | −0.43 (0.18) | | 0.19 |
+| EFFR ≥ 0.5% (exploratory) | 129 | −0.42 (0.19) | −0.42 (0.51) | 0.23 |
+
+**The 0.5% cut was chosen after seeing the data**, so the second sample is exploratory, not a test. To show how
+much hangs on it, [`rates_regression_cut_sensitivity`](../output/tables/rates_regression_cut_sensitivity.md)
+re-runs the slope-only regression for other cut-offs:
+
+| months used | EFFR at least | months | coefficient on slope | t |
+|---|---|---|---|---|
+| all | 0% | 251 | −0.06 (0.14) | −0.5 |
+| all | 0.25% | 142 | −0.50 (0.16) | −3.1 |
+| all | 0.5% | 129 | −0.43 (0.18) | −2.4 |
+| all | 1.0% | 121 | −0.37 (0.20) | −1.8 |
+| all | 1.5% | 110 | −0.26 (0.26) | −1.0 |
+| all | 2.0% | 94 | −0.14 (0.31) | −0.5 |
+| excl. 2010–12 | 0% | 215 | −0.51 (0.16) | −3.3 |
+
+The negative sign holds at every cut, but it is significant only for cut-offs up to about 0.5–1%, and it
+fades as higher cuts leave fewer months. The full-sample null comes almost entirely from 2010–12: drop those
+36 months, where the slope is poorly identified (about 5%), and the full sample gives −0.51 (0.16). That was
+also found after looking, so treat it as a lead, not a result.
 
 The dependent variable is SORA − EFFR in percentage points; slope is in % a year. UIP with an unchanged
 basket-versus-USD term would give a slope coefficient of −1.
@@ -77,18 +96,19 @@ basket-versus-USD term would give a slope coefficient of −1.
    1.48pp below USD, against an average estimated slope of 1.32% a year. Over the full sample the gap averages
    only −0.77pp, because at the zero bound (grey in the chart) neither rate can fall, so the gap is pinned
    near zero whatever the slope.
-2. **Month to month, the slope explains part of the gap.** Away from the zero bound, 1pp more slope goes with
-   SGD rates about 0.4pp lower relative to USD (t ≈ 2.4). That is the right sign but well short of one-for-one.
-   Over the full sample there is no relation. The zero bound and the poorly identified 2010–12 slope (about 5%,
-   see [band.md](band.md)) both sit in the zero-bound period, which is excluded from the second sample.
+2. **Month to month, the slope may explain part of the gap (exploratory).** Away from the zero bound, 1pp more
+   slope goes with SGD rates about 0.4pp lower relative to USD (t ≈ 2.4). That is the right sign but well short
+   of one-for-one. Over the full sample there is no relation, mainly because of the poorly identified 2010–12
+   slope (about 5%, see [band.md](band.md)). Both sample choices were made after seeing the data (see above).
 3. **Position in the band adds little.** A target-zone argument says that near the ceiling, expected
    appreciation is capped, so SGD rates should rise towards USD rates: a positive coefficient. The estimate is
    negative and not significant. Strong-SGD periods may coincide with inflows that push SORA down, but this
    data cannot separate the two.
 4. **2025–26 is the clearest miss.** The gap reached −2.96pp (−2.46pp on average since Jan 2025) while the
    estimated slope was 0.5–1.5%. The USD-only comparison is the likely reason: the relevant foreign rate is the
-   basket average, and many basket partners (CNY, JPY, the euro area, MYR, TWD) had policy rates well below US rates.
-   So $i^* - i^{USD}$ was strongly negative. Basket-weighted foreign rates would be needed to test this.
+   basket average, not the USD rate. If basket partners' short rates were on average well below US rates,
+   $i^* - i^{USD}$ was strongly negative. **This is a hypothesis, not checked here:** the repo has no foreign
+   rates other than USD, and testing it needs basket-weighted short rates for about 14 economies.
 
 ## Limitations
 

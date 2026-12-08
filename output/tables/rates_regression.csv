@@ -1,5 +1,5 @@
 sample,model,months,const,const_se,coef_on_slope_est,coef_on_slope_est_se,r2,coef_on_pos_est,coef_on_pos_est_se
 Jan 2006-Nov 2026,gap on slope,251,-0.677065,0.250356,-0.064067,0.136316,0.008472,,
 Jan 2006-Nov 2026,gap on slope and pos,251,-0.545925,0.199707,-0.052477,0.138273,0.093992,-0.600530,0.345668
-excl. USD near zero (EFFR < 0.5%),gap on slope,129,-0.917051,0.391988,-0.426155,0.179217,0.189614,,
-excl. USD near zero (EFFR < 0.5%),gap on slope and pos,129,-0.770416,0.249664,-0.417009,0.187653,0.229098,-0.424371,0.508284
+EFFR >= 0.5% (exploratory: cut chosen after seeing the data),gap on slope,129,-0.917051,0.391988,-0.426155,0.179217,0.189614,,
+EFFR >= 0.5% (exploratory: cut chosen after seeing the data),gap on slope and pos,129,-0.770416,0.249664,-0.417009,0.187653,0.229098,-0.424371,0.508284

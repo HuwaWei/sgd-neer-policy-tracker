@@ -67,6 +67,28 @@
    "unanchored_max_abs_pct": NaN
   }
  },
+ "oos_every_week_changes": {
+  "1 week ahead": {
+   "forecasts": 935,
+   "rmse_pct": 0.0526,
+   "max_abs_pct": 0.2189
+  },
+  "2 weeks ahead": {
+   "forecasts": 934,
+   "rmse_pct": 0.0614,
+   "max_abs_pct": 0.2598
+  },
+  "4 weeks ahead": {
+   "forecasts": 932,
+   "rmse_pct": 0.076,
+   "max_abs_pct": 0.3141
+  },
+  "13 weeks ahead": {
+   "forecasts": 923,
+   "rmse_pct": 0.1259,
+   "max_abs_pct": 0.5302
+  }
+ },
  "uob_window_2018_2020": {
   "r2_levels": 0.9983,
   "r2_changes": 0.9439,

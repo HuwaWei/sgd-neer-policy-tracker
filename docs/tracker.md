@@ -30,15 +30,18 @@ over a week it estimates that week's print. The weights $w_{i,d}$ are the rollin
 $d$). After the last print, the basket re-estimated on the latest 156 weeks is used.
 
 **Check against MAS prints** ([`tracker_proxy_check`](../output/tables/tracker_proxy_check.md)). The Mon–Fri mean
-of the daily proxy for week $w$ uses only the print for $w-1$ and weights fixed beforehand, so comparing it with
-MAS's print for $w$ is out of sample:
+of the daily proxy for week $w$ uses only an earlier print and weights fixed beforehand, so comparing it with
+MAS's print for $w$ is out of sample. MAS posts each print about 10 days after the week ends (the week ending
+27 Nov 2026 appeared on 7 Dec), so in real time the anchor is usually the print for $w-2$, not $w-1$:
 
-| period | RMSE | MAE | max abs. error | bias |
-|---|---|---|---|---|
-| 2009–2026, 935 weeks | 0.053% | 0.040% | 0.22% | −0.002% |
-| 2024–2026, 152 weeks | 0.041% | 0.032% | 0.16% | −0.001% |
+| anchor | period | RMSE | MAE | max abs. error | bias |
+|---|---|---|---|---|---|
+| print for $w-1$ | 2009–2026, 935 weeks | 0.053% | 0.040% | 0.22% | −0.002% |
+| print for $w-1$ | 2024–2026, 152 weeks | 0.041% | 0.032% | 0.16% | −0.001% |
+| print for $w-2$ (real time) | 2009–2026, 935 weeks | 0.061% | 0.047% | 0.26% | −0.005% |
+| print for $w-2$ (real time) | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
 
-That error is small next to a ±2% band: 0.05% is about 0.03 in pos_t units.
+That error is small next to a ±2% band: 0.06% is about 0.03 in pos_t units.
 
 ## Daily position in the band
 
@@ -83,19 +86,30 @@ $$\Delta_h = 100 \times \sum_i w_{i}\,\big(\ln e_{i,t+h} - \ln e_{i,t-1}\big), \
 Average moves ([`event_study_by_stance`](../output/tables/event_study_by_stance.md); per decision in
 [`event_study_by_decision`](../output/tables/event_study_by_decision.md)):
 
-| stance | day 0 mean | day 0 median | to t+5 | to t+20 |
-|---|---|---|---|---|
-| Tightening (n=15) | +0.42% | +0.42% | +0.56% | +0.67% |
-| Easing (n=10) | +0.05% | +0.26% | +0.22% | +0.29% |
-| No change (n=26) | −0.05% | −0.05% | −0.04% | −0.02% |
+| stance | mechanism | day 0 mean | day 0 median | to t+5 | to t+20 |
+|---|---|---|---|---|---|
+| Tightening | re-centring up (n=6) | +0.75% | +0.76% | +1.14% | +1.29% |
+| Tightening | slope only (n=9) | +0.20% | +0.25% | +0.18% | +0.26% |
+| Easing | re-centring down to the prevailing level (n=2) | +0.39% | +0.39% | +0.39% | +1.03% |
+| Easing | slope only (n=8) | −0.04% | +0.11% | +0.17% | +0.10% |
+| No change | (n=26) | −0.05% | −0.05% | −0.04% | −0.02% |
+
+The two kinds of decision work differently, so they are shown apart. A re-centring moves the band itself; a
+slope change only tilts it from that day on. An easing that re-centres "at the prevailing level" puts the
+mid-point where the S$NEER already is, so the S$NEER has no room to fall by construction. The chart below
+still pools each stance. Every group is small, and the two easing re-centrings (Apr 2009, Mar 2020) are a
+sample of two.
 
 ![event study](../output/figures/event_study.png)
 
-* **Tightenings** move the S$NEER about +0.4% on the day and keep going to about +0.7% after a month. The
-  S$NEER had also risen about 0.2% in the ten days before, which looks like anticipation.
-* **Easings** do not, on average, weaken the S$NEER on the day; the median day-0 move is positive. Apr 2009
-  and Mar 2020 re-centred the band down to where the S$NEER already was, so there was little left to fall. Some
-  easings may also have been smaller than expected, but without consensus data that cannot be tested.
+* **Tightenings** move the S$NEER about +0.4% on the day on average (15 events) and +0.7% after a month.
+  Most of that comes from re-centrings up (+0.75% on the day, +1.3% after a month); slope-only tightenings
+  move it about +0.2%. The S$NEER had also risen about 0.2% in the ten days before, which looks like
+  anticipation.
+* **Easings** do not, on average, weaken the S$NEER on the day. Slope-only easings average −0.04% (median
+  +0.11%). The two re-centrings down rose, because the band moved to the S$NEER rather than the other way
+  round. Some easings may also have been smaller than expected, but without consensus data that cannot be
+  tested.
 * **Holds** barely move it.
 * pos_t jumps at re-centrings by construction: the mid moves to the S$NEER. That is why the easing line jumps up
   at $t = 0$.

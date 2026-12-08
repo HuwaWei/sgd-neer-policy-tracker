@@ -12,6 +12,8 @@ MANIFEST = RAW / "MANIFEST.csv"
 # Generic client name: no personal details are sent to any source.
 USER_AGENT = "Mozilla/5.0 (compatible; sgd-neer-policy-tracker/1.0)"
 # MAS serves a "Maintenance" HTML page to user agents that do not start with Mozilla/5.0 (compatible ...).
+# This is the standard crawler convention (as in "Mozilla/5.0 (compatible; Googlebot/2.1)"): it names this
+# client openly and does not pose as a browser, in line with MAS's API terms on not masking client identity.
 
 # --- Sources -----------------------------------------------------------------
 # S$NEER: the JSON feed behind the chart on MAS's S$NEER statistics page.

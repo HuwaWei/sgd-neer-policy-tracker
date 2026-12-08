@@ -24,7 +24,7 @@ from . import basket as B
 from . import config as C
 from . import proxy
 from .band_report import BAND_FILL, HALF_WIDTH, WIDE_EXTRA
-from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write
+from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write, save
 
 # Next statement: MAS advance release calendar, read 8 Dec 2026 ("Quarterly NLT 29 Jan 2027").
 NEXT_MPS = {"date": "2027-01-29", "qualifier": "no later than", "source": "MAS advance release calendar"}
@@ -118,17 +118,25 @@ def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float,
     return pd.DataFrame(rows, columns=["", "value"]).set_index("")
 
 
-def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009") -> pd.DataFrame:
-    r"""Out-of-sample check of the daily proxy: the Mon-Fri mean of the daily proxy in week w (anchored on
-    the print for w-1, weights fixed before w) against MAS's print for w, in % of the index."""
-    ln = daily["ln_proxy"]
-    g = ln.groupby(ln.index.to_period("W-FRI").end_time.normalize()).agg(["mean", "size"])
-    wk = g[g["size"] >= B.MIN_DAYS].join(np.log(sneer).rename("y"), how="inner").loc[start:]
-    e = 100 * (wk["mean"] - wk["y"])
-    rows = [(f"{start}-{e.index[-1]:%Y}", e), (f"2024-{e.index[-1]:%Y}", e.loc["2024":])]
-    return pd.DataFrame([{"period": f"{k} ({len(x)} weeks)", "rmse_pct": np.sqrt((x ** 2).mean()),
-                          "mae_pct": x.abs().mean(), "max_abs_pct": x.abs().max(), "bias_pct": x.mean()}
-                         for k, x in rows]).set_index("period")
+def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
+                daily_lag2: pd.DataFrame | None = None) -> pd.DataFrame:
+    r"""Out-of-sample check of the daily proxy: the Mon-Fri mean of the daily proxy in week w against MAS's
+    print for w, in % of the index. `daily` is anchored on the print for w-1 (weights fixed before w);
+    `daily_lag2`, if given, on the print for w-2, which is what is known in real time."""
+    def errors(d):
+        ln = d["ln_proxy"]
+        g = ln.groupby(ln.index.to_period("W-FRI").end_time.normalize()).agg(["mean", "size"])
+        wk = g[g["size"] >= B.MIN_DAYS].join(np.log(sneer).rename("y"), how="inner").loc[start:]
+        return 100 * (wk["mean"] - wk["y"])
+    cases = [("anchored 1 week back", errors(daily))]
+    if daily_lag2 is not None:
+        cases.append(("anchored 2 weeks back (real time)", errors(daily_lag2)))
+    rows = []
+    for name, e in cases:
+        for k, x in ((f"{start}-{e.index[-1]:%Y}", e), (f"2024-{e.index[-1]:%Y}", e.loc["2024":])):
+            rows.append({"case": f"{name}, {k} ({len(x)} weeks)", "rmse_pct": np.sqrt((x ** 2).mean()),
+                         "mae_pct": x.abs().mean(), "max_abs_pct": x.abs().max(), "bias_pct": x.mean()})
+    return pd.DataFrame(rows).set_index("case")
 
 
 # --- event study ---------------------------------------------------------------------------------
@@ -190,14 +198,19 @@ def run(ctx: dict | None = None) -> dict:
                "next_mps": NEXT_MPS}
     (OUT_T / "tracker_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
-    _write(proxy_check(daily, ctx["sneer"]), "tracker_proxy_check", ".3f")
+    lag2 = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx), lag_weeks=2)
+    _write(proxy_check(daily, ctx["sneer"], daily_lag2=lag2), "tracker_proxy_check", ".3f")
     paths, ev = event_study(ctx["fx"], ctx["dec"], tracker_weights(ctx), daily["pos_est"])
     _write(ev, "event_study_by_decision", ".2f")
-    grp = ev.groupby(["stance"]).agg(n=("move_day0_pct", "size"), day0_mean=("move_day0_pct", "mean"),
-                                     t5_mean=("move_to_t5_pct", "mean"), t20_mean=("move_to_t20_pct", "mean"),
-                                     day0_median=("move_day0_pct", "median"))
-    grp.index = [f"{k} (n={n})" for k, n in zip(grp.index, grp.pop("n"))]
-    grp.index.name = "stance"
+    # Split by mechanism: a re-centring moves the band itself (an easing re-centred "at the prevailing level"
+    # leaves no room for the S$NEER to fall), a slope change only tilts it.
+    grp = ev.groupby(["stance", "kind"]).agg(n=("move_day0_pct", "size"), day0_mean=("move_day0_pct", "mean"),
+                                             t5_mean=("move_to_t5_pct", "mean"), t20_mean=("move_to_t20_pct", "mean"),
+                                             day0_median=("move_day0_pct", "median"))
+    names = {"slope": "slope only", "recentre": "re-centring", "hold": "no change"}
+    grp.index = [f"{s}, {names[k]} (n={n})" if s != "unchanged" else f"unchanged (n={n})"
+                 for (s, k), n in zip(grp.index, grp.pop("n"))]
+    grp.index.name = "stance, mechanism"
     _write(grp, "event_study_by_stance", ".2f")
     _charts(daily, paths, ctx)
     return {"summary": tab["value"].to_dict(),
@@ -233,7 +246,7 @@ def _charts(daily: pd.DataFrame, paths: pd.DataFrame, ctx: dict) -> None:
     a2.legend(loc="lower left", fontsize=8, ncol=2)
     a2.xaxis.set_major_formatter(mdates.ConciseDateFormatter(a2.xaxis.get_major_locator()))
     fig.tight_layout()
-    fig.savefig(OUT_F / "tracker_daily.png")
+    save(fig, "tracker_daily.png", daily.index[-1])
     plt.close(fig)
 
     order = [("tighten", SERIES[1], "Tightening"), ("ease", SERIES[2], "Easing"), ("unchanged", SERIES[0], "No change")]
@@ -255,5 +268,5 @@ def _charts(daily: pd.DataFrame, paths: pd.DataFrame, ctx: dict) -> None:
     fig.suptitle("Event study, 2006-2026 decisions (re-centrings move pos_t mechanically at t = 0)",
                  x=0.02, ha="left", color=INK, fontsize=10.5)
     fig.tight_layout()
-    fig.savefig(OUT_F / "event_study.png")
+    save(fig, "event_study.png", daily.index[-1])
     plt.close(fig)

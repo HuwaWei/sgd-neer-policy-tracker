@@ -50,24 +50,39 @@ predicted and **anchored on the last MAS print**, which is how a desk would use 
 $$\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i \left(\ln e_{i,T+h} - \ln e_{i,T}\right), \qquad h = 1,\dots,13 .$$
 
 Tracking error at horizon $h$ is $100\,(\ln S_{T+h} - \widehat{\ln S}_{T+h})$ in %. The out-of-sample
-period is Jan 2009 – Nov 2026: 72 re-estimations and 935 weeks.
+period is Jan 2009 – Nov 2026: 72 re-estimations and 935 weeks. In the table below, horizon $h$ means $h$
+weeks after a re-estimation, so each RMSE rests on only **72 forecasts** (one per block). The second table
+uses every week as a forecast origin, with only weights fitted on data up to that week.
 
 ## Results
 
 Tables: [`output/tables/`](../output/tables). Out of sample:
 
-| Basket | $R^2$ of weekly changes | RMSE, 1 week ahead | max abs, 1 week | RMSE, 13 weeks | max abs, 13 weeks |
+| Basket (72 forecasts per horizon) | $R^2$ of weekly changes (935 weeks) | RMSE, 1 week after re-estimation | max abs, 1 week | RMSE, 13 weeks after | max abs, 13 weeks |
 |---|---|---|---|---|---|
 | Rolling, weekly changes (used by the tracker) | 0.954 | 0.050% | 0.12% | 0.106% | 0.39% |
 | Rolling, levels | 0.954 | 0.053% | 0.17% | 0.106% | 0.33% |
 | Prior-year trade weights | 0.870 | 0.092% | 0.36% | 0.279% | 0.79% |
 
+Every week as origin, rolling weekly-changes basket
+([`basket_fit_oos_every_week`](../output/tables/basket_fit_oos_every_week.md)):
+
+| horizon | forecasts | RMSE | max abs |
+|---|---|---|---|
+| 1 week | 935 | 0.053% | 0.22% |
+| 2 weeks | 934 | 0.061% | 0.26% |
+| 4 weeks | 932 | 0.076% | 0.31% |
+| 13 weeks | 923 | 0.126% | 0.53% |
+
+The 2-week line is the one that matters in real time: MAS posts each weekly print about 10 days after the
+week ends (the week ending 27 Nov 2026 appeared on 7 Dec), so the latest print is usually two weeks old.
+
 ![weights](../output/figures/basket_weights.png)
 
 What the numbers say:
 
-* The statistical basket tracks the S$NEER out of sample to about 0.05% a week, and to about 0.1% one
-  quarter after the last re-estimation. Trade weights alone do about half as well. MAS's weights are
+* The statistical basket tracks the S$NEER out of sample to about 0.05% a week (0.06% at the real-time
+  two-week lag), and to about 0.13% a quarter ahead. Trade weights alone do about half as well. MAS's weights are
   therefore not a simple function of goods trade. MAS has said it also weighs trade competition; services
   are missing from goods trade; and the trade data are gross, re-exports included.
 * **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade, mainly electronics, but its
