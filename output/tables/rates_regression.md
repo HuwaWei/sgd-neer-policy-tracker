@@ -1,6 +1,6 @@
-|                                                               |   months |   const |   const_se |   coef_on_slope_est |   coef_on_slope_est_se |   r2 |   coef_on_pos_est |   coef_on_pos_est_se |
-|:--------------------------------------------------------------|---------:|--------:|-----------:|--------------------:|-----------------------:|-----:|------------------:|---------------------:|
-| ('Jan 2006-Nov 2026', 'gap on slope')                         |   251.00 |   -0.68 |       0.25 |               -0.06 |                   0.14 | 0.01 |            nan    |               nan    |
-| ('Jan 2006-Nov 2026', 'gap on slope and pos')                 |   251.00 |   -0.55 |       0.20 |               -0.05 |                   0.14 | 0.09 |             -0.60 |                 0.35 |
-| ('excl. USD near zero (EFFR < 0.5%)', 'gap on slope')         |   129.00 |   -0.92 |       0.39 |               -0.43 |                   0.18 | 0.19 |            nan    |               nan    |
-| ('excl. USD near zero (EFFR < 0.5%)', 'gap on slope and pos') |   129.00 |   -0.77 |       0.25 |               -0.42 |                   0.19 | 0.23 |             -0.42 |                 0.51 |
+|                                                                                          |   months |   const |   const_se |   coef_on_slope_est |   coef_on_slope_est_se |   r2 |   coef_on_pos_est |   coef_on_pos_est_se |
+|:-----------------------------------------------------------------------------------------|---------:|--------:|-----------:|--------------------:|-----------------------:|-----:|------------------:|---------------------:|
+| ('Jan 2006-Nov 2026', 'gap on slope')                                                    |   251.00 |   -0.68 |       0.25 |               -0.06 |                   0.14 | 0.01 |            nan    |               nan    |
+| ('Jan 2006-Nov 2026', 'gap on slope and pos')                                            |   251.00 |   -0.55 |       0.20 |               -0.05 |                   0.14 | 0.09 |             -0.60 |                 0.35 |
+| ('EFFR >= 0.5% (exploratory: cut chosen after seeing the data)', 'gap on slope')         |   129.00 |   -0.92 |       0.39 |               -0.43 |                   0.18 | 0.19 |            nan    |               nan    |
+| ('EFFR >= 0.5% (exploratory: cut chosen after seeing the data)', 'gap on slope and pos') |   129.00 |   -0.77 |       0.25 |               -0.42 |                   0.19 | 0.23 |             -0.42 |                 0.51 |

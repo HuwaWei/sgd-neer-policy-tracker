@@ -214,6 +214,29 @@ def oos_summary(pred: pd.DataFrame, horizons=(1, 2, 4, 13)) -> dict:
     return out
 
 
+def every_origin_errors(panel: pd.DataFrame, weights: pd.DataFrame, horizons=(1, 2, 4, 13),
+                        ccys=BASKET) -> pd.DataFrame:
+    r"""h-week-ahead errors from EVERY week as forecast origin, not just the first week after each
+    re-estimation. From anchor week a, using only weights fitted on data up to and including week a:
+
+        \ln \hat S_{a+h} = \ln S_a + w'(\ln e_{a+h} - \ln e_a).
+
+    `weights` are rolling_oos's re-estimation weights, dated by the first week they forecast.
+    """
+    X, y = panel[ccys].values, panel["y"].values
+    idx = panel.index
+    first = idx.get_loc(weights.index[0]) - 1                  # first anchor with weights available
+    rows = []
+    for h in horizons:
+        a = np.arange(first, len(panel) - h)
+        W = weights[ccys].values[np.searchsorted(weights.index.values, idx[a + 1].values, side="right") - 1]
+        dev = y[a + h] - (y[a] + ((X[a + h] - X[a]) * W).sum(axis=1))
+        s = level_stats(pd.Series(dev))
+        rows.append({"horizon_weeks": h, "forecasts": len(a), "rmse_pct": s["rmse_pct"],
+                     "max_abs_pct": s["max_abs_pct"]})
+    return pd.DataFrame(rows).set_index("horizon_weeks")
+
+
 # --- spurious-regression placebo ---------------------------------------------------------
 def placebo_r2(panel: pd.DataFrame, n_sims: int = 200, seed: int = 7, ccys=BASKET) -> pd.DataFrame:
     """Fit the actual S$NEER on independent random walks with each currency's weekly volatility.

@@ -33,6 +33,17 @@ plt.rcParams.update({
 })
 
 
+DISCLAIMER = ("Band and basket figures are ESTIMATES, not MAS data. Sources: MAS, New York Fed, SingStat. "
+              "For information only; not investment advice.")
+
+
+def save(fig, name: str, asof, y: float = -0.01) -> None:
+    """Save a figure with an as-of date and the disclaimer in a footer (y in figure coordinates)."""
+    fig.text(0.0, y, f"Data to {pd.Timestamp(asof):%d %b %Y}. {DISCLAIMER}", ha="left", va="top",
+             fontsize=7, color=INK2, transform=fig.transFigure)
+    fig.savefig(OUT_F / name)
+
+
 def _write(df: pd.DataFrame, name: str, floatfmt: str = ".3f") -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_T / f"{name}.csv", float_format="%.6f")
@@ -100,6 +111,10 @@ def run() -> dict:
     oos = pd.DataFrame({m: B.oos_summary(preds[m]) for m in preds}).T
     oos.index = ["Rolling 156w, levels", "Rolling 156w, changes", "Trade weights, prior year"]
     _write(oos, "basket_fit_oos", ".3f")
+    every = B.every_origin_errors(P, wts["changes"])
+    every.index = [f"{h} week{'s' if h > 1 else ''} ahead" for h in every.index]
+    every.index.name = "Rolling 156w, changes: every week as origin"
+    _write(every, "basket_fit_oos_every_week", ".3f")
 
     # UOB-comparable statistic: in-sample levels fit on Jan 2018 - Dec 2020 only.
     Q = P.loc["2018-01":"2020-12"]
@@ -128,6 +143,7 @@ def run() -> dict:
         "sample": f"{P.index[0].date()} to {P.index[-1].date()} ({len(P)} weeks)",
         "in_sample": is_tab.round(4).to_dict("index"),
         "oos": oos.round(4).to_dict("index"),
+        "oos_every_week_changes": every.round(4).to_dict("index"),
         "uob_window_2018_2020": {k: round(v, 4) for k, v in uob.items()},
         "placebo": plq.round(3).to_dict("index"),
     }
@@ -153,7 +169,7 @@ def _charts(P, W, roll, preds, tw) -> None:
     ax.grid(axis="y", visible=False)
     ax.legend(loc="lower right")
     ax.set_title("Estimated S$NEER basket weights vs trade weights (ESTIMATES)", loc="left", color=INK)
-    fig.savefig(OUT_F / "basket_weights.png")
+    save(fig, "basket_weights.png", P.index[-1])
     plt.close(fig)
 
     # 2. Rolling weights (change-based, 156-week window)
@@ -165,7 +181,7 @@ def _charts(P, W, roll, preds, tw) -> None:
     ax.legend(ncol=6, loc="upper left", bbox_to_anchor=(0, -0.08))
     ax.set_title("Rolling basket weights: 156-week window, re-estimated every 13 weeks (ESTIMATES)",
                  loc="left", color=INK)
-    fig.savefig(OUT_F / "basket_rolling_weights.png")
+    save(fig, "basket_rolling_weights.png", P.index[-1])
     plt.close(fig)
 
     # 3. Out-of-sample tracking error (anchored on the last MAS print before each 13-week block)
@@ -180,5 +196,5 @@ def _charts(P, W, roll, preds, tw) -> None:
     ax.legend(loc="upper left")
     ax.set_title("Out-of-sample S$NEER tracking error, 1-13 weeks after each re-estimation",
                  loc="left", color=INK)
-    fig.savefig(OUT_F / "basket_tracking_oos.png")
+    save(fig, "basket_tracking_oos.png", P.index[-1])
     plt.close(fig)

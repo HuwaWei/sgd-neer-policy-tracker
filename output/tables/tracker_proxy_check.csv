@@ -1,3 +1,5 @@
-period,rmse_pct,mae_pct,max_abs_pct,bias_pct
-2009-2026 (935 weeks),0.052664,0.039875,0.218943,-0.002406
-2024-2026 (152 weeks),0.041423,0.031731,0.158569,-0.001159
+case,rmse_pct,mae_pct,max_abs_pct,bias_pct
+"anchored 1 week back, 2009-2026 (935 weeks)",0.052664,0.039875,0.218943,-0.002406
+"anchored 1 week back, 2024-2026 (152 weeks)",0.041423,0.031731,0.158569,-0.001159
+"anchored 2 weeks back (real time), 2009-2026 (935 weeks)",0.061371,0.047499,0.259767,-0.004944
+"anchored 2 weeks back (real time), 2024-2026 (152 weeks)",0.048244,0.036969,0.173832,-0.002571

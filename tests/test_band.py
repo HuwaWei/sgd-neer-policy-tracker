@@ -128,3 +128,17 @@ def test_label_supported_by_mas_text():
     assert not BD.label_supported("lower", "the S$NEER fluctuated within the upper half")
     assert not BD.label_supported("mid", "")
 
+
+
+def test_daily_proxy_real_time_lag_anchors_two_prints_back():
+    days = pd.bdate_range("2026-01-05", "2026-01-23")             # three weeks, Mon-Fri
+    usd = np.linspace(1.30, 1.25, len(days))
+    fx = pd.DataFrame({"USD": usd}, index=days)
+    sneer = pd.Series(np.exp([4.9, 4.95, 5.0]), index=pd.to_datetime(["2026-01-09", "2026-01-16", "2026-01-23"]))
+    W = pd.DataFrame({"USD": [1.0]}, index=[pd.Timestamp("2025-01-03")])
+    out = X.daily_proxy(fx, sneer, W, ccys=["USD"], lag_weeks=2)
+    mon3 = pd.Timestamp("2026-01-19")                             # week 3: latest print known is week 1
+    assert out.loc[mon3, "anchor_week"] == pd.Timestamp("2026-01-09")
+    week1 = np.log(1 / usd[:5]).mean()
+    assert out.loc[mon3, "ln_proxy"] == pytest.approx(4.9 + np.log(1 / usd[10]) - week1)
+    assert pd.Timestamp("2026-01-12") not in out.index           # week 2 has no print two weeks back

@@ -7,6 +7,10 @@ wording, and tracks daily where the S$NEER sits in it.
 **Everything about the band (mid-point, edges, slope, position) is an ESTIMATE**, labelled as such in every
 table and chart.
 
+> **Disclaimer.** This is independent research for information only. It is not investment advice, a
+> recommendation or an offer to trade. MAS does not publish its basket or band, and nothing here is endorsed
+> by MAS. Figures are as of the dates shown and are not updated unless `make track` is re-run.
+
 ## Latest reading (8 Dec 2026)
 
 ![tracker](output/figures/tracker_daily.png)
@@ -31,9 +35,12 @@ suggests.** It hinges on the size of one "slight" slope change, $\delta$, which 
 ## Headline results
 
 **1. The basket.** Weights estimated on a rolling three-year window track MAS's weekly S$NEER out of sample
-(Jan 2009 – Nov 2026, 935 weeks, 72 re-estimations, each forecast anchored on the last MAS print):
+(Jan 2009 – Nov 2026). Using every week as a forecast origin, anchored on the last MAS print, the error is
+**0.053% one week ahead (935 forecasts) and 0.061% two weeks ahead**. Two weeks is the real-time case, because
+MAS posts each print about 10 days after the week ends. The comparison below counts $h$ weeks from each of the
+72 re-estimations, so each RMSE rests on 72 forecasts:
 
-| Basket | $R^2$, weekly changes | RMSE 1 week ahead | max abs 1 week | RMSE 13 weeks ahead | max abs 13 weeks |
+| Basket (72 forecasts per horizon) | $R^2$, weekly changes (935 weeks) | RMSE 1 week after re-estimation | max abs 1 week | RMSE 13 weeks after | max abs 13 weeks |
 |---|---|---|---|---|---|
 | Rolling, weekly changes (used by the tracker) | 0.954 | 0.050% | 0.12% | 0.106% | 0.39% |
 | Rolling, levels | 0.954 | 0.053% | 0.17% | 0.106% | 0.33% |
@@ -53,14 +60,16 @@ lot (see Latest reading). ([band.md](docs/band.md))
 
 ![band history](output/figures/band_history.png)
 
-**3. Around decisions.** Tightenings lift the S$NEER by about 0.4% on the day and 0.7% after a month.
-Easings do not weaken it on the day on average, and holds barely move it. There is no consensus data, so
-expected and surprise moves cannot be separated. ([tracker.md](docs/tracker.md))
+**3. Around decisions.** Tightenings lift the S$NEER by about 0.4% on the day and 0.7% after a month, mostly
+through re-centrings up (+0.75% on the day, n=6); slope-only tightenings move it about +0.2% (n=9). Slope-only
+easings barely move it on the day (−0.04%, n=8), and holds barely move it. Samples are small and there is no
+consensus data, so expected and surprise moves cannot be separated. ([tracker.md](docs/tracker.md))
 
 **4. Rates.** The 3M SGD rate implied by MAS's swap points (about 1.5%) matches SORA, about 2.4pp below USD
-rates. When USD rates are off zero, SGD rates sit below USD rates by about the band slope on average.
-Month to month, 1pp more slope goes with SGD rates about 0.4pp lower relative to USD (standard error 0.18).
-([rates.md](docs/rates.md))
+rates. When USD rates are off zero, SGD rates sit below USD rates by about the band slope on average. Month to
+month the link is weak and **exploratory**: over the full sample there is none, and the significant −0.4 to
+−0.5 coefficient appears only after cuts chosen after seeing the data (dropping zero-bound months, or
+2010–12). ([rates.md](docs/rates.md))
 
 ## Methodology
 
@@ -94,7 +103,8 @@ relative to that week's average:
 
 $$\ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\big(\ln e_{i,d} - \bar\ell_{i,w^*}\big).$$
 
-Out of sample, its weekly mean misses MAS's next print by 0.053% RMSE (2009–2026).
+Out of sample, its weekly mean misses MAS's next print by 0.053% RMSE (2009–2026), or 0.061% when anchored
+two prints back, as it is in real time.
 
 **Rates.** Interest parity against the basket gives $i^{SGD} - i^{USD} \approx -g + (i^{*} - i^{USD}) + \rho$.
 Covered parity gives $r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d$ from US\$/S\$ swap points.
@@ -112,7 +122,7 @@ Covered parity gives $r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d$ fr
   all years, and ±2% width.
 * **The tracker assumes policy is unchanged since the last statement.** An off-cycle move invalidates the
   band until the statement is parsed.
-* **Event study and rates are correlations on small samples.** With no consensus data, expected and
+* **Event study and rates are correlations on small samples, and the rates sample cuts are exploratory.** With no consensus data, expected and
   surprise moves can't be separated. Rates are compared with USD only, not a basket of foreign rates. MAS
   publishes only the last 10 swap-point fixes, so that history starts in Nov 2026.
 

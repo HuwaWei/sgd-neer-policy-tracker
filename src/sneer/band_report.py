@@ -18,7 +18,7 @@ from . import band as BD
 from . import basket as B
 from . import config as C
 from . import parse, proxy
-from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write
+from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write, save
 
 DELTA = 0.005                 # "slightly" = 0.50 pp of annual slope (market convention, checked below)
 DELTA_RANGE = (0.0045, 0.0065)
@@ -191,7 +191,7 @@ def _charts(w: pd.DataFrame, dec: pd.DataFrame) -> None:
     ax.set_ylabel("Index, Jan 1999 = 100")
     ax.set_title("S$NEER and its ESTIMATED policy band, 2002-2026 (orange: tightening, green: easing)",
                  loc="left", color=INK)
-    fig.savefig(OUT_F / "band_history.png")
+    save(fig, "band_history.png", w.index[-1])
     plt.close(fig)
 
     fig, axes = plt.subplots(3, 2, figsize=(10, 10.5))
@@ -203,9 +203,9 @@ def _charts(w: pd.DataFrame, dec: pd.DataFrame) -> None:
     handles, labs = axes.flat[0].get_legend_handles_labels()
     fig.suptitle("Key episodes: S$NEER vs ESTIMATED band (vertical lines: MAS decisions, orange tighten, "
                  "green ease, dotted off-cycle)", x=0.02, ha="left", color=INK, fontsize=10.5)
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.legend(handles, labs, loc="lower center", ncol=3, fontsize=8.5)
-    fig.savefig(OUT_F / "band_episodes.png")
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
+    fig.legend(handles, labs, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=3, fontsize=8.5)
+    save(fig, "band_episodes.png", w.index[-1], y=-0.012)
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(9, 4.2))
@@ -221,5 +221,5 @@ def _charts(w: pd.DataFrame, dec: pd.DataFrame) -> None:
     ax.set_ylabel("pos_t (-1 floor, +1 ceiling)")
     ax.legend(loc="lower left", ncol=3, fontsize=8)
     ax.set_title("ESTIMATED position of the S$NEER in the policy band, with uncertainty", loc="left", color=INK)
-    fig.savefig(OUT_F / "band_position.png")
+    save(fig, "band_position.png", w.index[-1])
     plt.close(fig)

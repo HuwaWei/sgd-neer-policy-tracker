@@ -1,4 +1,6 @@
-stance,day0_mean,t5_mean,t20_mean,day0_median
-ease (n=10),0.045938,0.215306,0.285674,0.260996
-tighten (n=15),0.421659,0.561330,0.669617,0.416032
+"stance, mechanism",day0_mean,t5_mean,t20_mean,day0_median
+"ease, re-centring (n=2)",0.390536,0.392527,1.032431,0.390536
+"ease, slope only (n=8)",-0.040212,0.171001,0.098985,0.113607
+"tighten, re-centring (n=6)",0.754841,1.136190,1.285856,0.763793
+"tighten, slope only (n=9)",0.199538,0.178090,0.258790,0.247031
 unchanged (n=26),-0.048534,-0.042398,-0.021013,-0.046606

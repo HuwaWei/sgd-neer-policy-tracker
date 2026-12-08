@@ -103,3 +103,19 @@ def test_rolling_oos_is_exact_for_an_exact_basket():
         np.testing.assert_allclose(wts.values, np.tile(w, (len(wts), 1)), atol=1e-7)
     summ = B.oos_summary(pred)
     assert summ["oos_r2_changes"] == pytest.approx(1.0)
+
+
+def test_every_origin_errors_exact_basket_and_no_look_ahead():
+    rng = np.random.default_rng(3)
+    idx = pd.date_range("2015-01-02", periods=60, freq="W-FRI")
+    X = np.cumsum(rng.normal(0, 0.01, (60, 2)), axis=0)
+    P = pd.DataFrame(X, index=idx, columns=["USD", "EUR"])
+    P["y"] = 0.7 * P["USD"] + 0.3 * P["EUR"]
+    good = pd.DataFrame({"USD": [0.7], "EUR": [0.3]}, index=[idx[20]])
+    e = B.every_origin_errors(P, good, horizons=(1, 4), ccys=["USD", "EUR"])
+    assert e.loc[1, "forecasts"] == 60 - 1 - 19                    # anchors 19..58: first anchor is week 19
+    assert e["rmse_pct"].max() < 1e-10                             # exact basket: no error at any horizon
+    # weights dated week 40 must not be used from anchors before week 39
+    two = pd.DataFrame({"USD": [0.7, 0.0], "EUR": [0.3, 1.0]}, index=[idx[20], idx[40]])
+    a = B.every_origin_errors(P.iloc[:40], two, horizons=(1,), ccys=["USD", "EUR"])
+    assert a.loc[1, "rmse_pct"] < 1e-10

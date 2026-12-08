@@ -26,7 +26,7 @@ import pandas as pd
 
 from . import band as BD
 from . import config as C
-from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write
+from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write, save
 from .parse import _MONTHS
 
 START = "2006-01"            # same start as the event study; SORA starts Jul 2005
@@ -123,7 +123,7 @@ def monthly_frame(ctx: dict, sora: pd.Series, effr: pd.Series, band_weekly: pd.D
 def regressions(m: pd.DataFrame) -> pd.DataFrame:
     specs = {"gap on slope": ["slope_est"], "gap on slope and pos": ["slope_est", "pos_est"]}
     samples = {f"{m.index[0]:%b %Y}-{m.index[-1]:%b %Y}": m,
-               "excl. USD near zero (EFFR < 0.5%)": m[m["effr"] >= 0.5]}
+               "EFFR >= 0.5% (exploratory: cut chosen after seeing the data)": m[m["effr"] >= 0.5]}
     rows = []
     for sname, d in samples.items():
         for name, cols in specs.items():
@@ -137,6 +137,22 @@ def regressions(m: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index(["sample", "model"])
 
 
+def cut_sensitivity(m: pd.DataFrame, cuts=(0.0, 0.25, 0.5, 1.0, 1.5, 2.0)) -> pd.DataFrame:
+    """Slope coefficient for every EFFR cut-off, with and without 2010-12 (poorly identified slope).
+    The 0.5% cut in `regressions` was picked after seeing the data, so this shows how much hangs on it."""
+    rows = []
+    for drop in (False, True):
+        d0 = m[(m.index.year < 2010) | (m.index.year > 2012)] if drop else m
+        for c in cuts:
+            d = d0[d0["effr"] >= c]
+            X = np.column_stack([np.ones(len(d)), d["slope_est"].values])
+            b, se, r2 = ols_hac(d["gap"].values, X, NW_LAGS)
+            rows.append({"months used": "excl. 2010-12" if drop else "all", "EFFR at least (%)": c,
+                         "months": len(d), "coef_on_slope_est": b[1], "coef_on_slope_est_se": se[1],
+                         "t_stat": b[1] / se[1], "r2": r2})
+    return pd.DataFrame(rows).set_index(["months used", "EFFR at least (%)"])
+
+
 # --- outputs -------------------------------------------------------------------------------------
 def run(ctx: dict | None = None) -> dict:
     from .band_report import build
@@ -147,6 +163,8 @@ def run(ctx: dict | None = None) -> dict:
     m.to_csv(C.PROCESSED / "rates_monthly.csv", float_format="%.4f")
     reg = regressions(m)
     _write(reg, "rates_regression", ".2f")
+    cuts = cut_sensitivity(m)
+    _write(cuts, "rates_regression_cut_sensitivity", ".2f")
     cip = cip_check(ctx["fx"], sora, sofr)
     _write(cip, "rates_cip_check", ".3f")
     corr = m[["gap", "slope_est", "pos_est"]].corr().loc["gap"]
@@ -198,5 +216,5 @@ def _chart(m: pd.DataFrame, cip: pd.DataFrame) -> None:
     a2.set_ylabel("pos_t (ESTIMATE)")
     a2.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
-    fig.savefig(OUT_F / "rates_link.png")
+    save(fig, "rates_link.png", m.index[-1])
     plt.close(fig)
