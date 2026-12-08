@@ -1,0 +1,49 @@
+r"""Daily S$NEER proxy between MAS's weekly prints.
+
+For business day d, let w* be the latest MAS week (ending Friday) that finished before d. With the basket
+weights w in force on d,
+
+    \ln \hat S_d = \ln S_{w*} + \sum_i w_i (\ln e_{i,d} - \overline{\ln e}_{i,w*}),
+
+i.e. the proxy is chain-linked to MAS's weekly average and only the basket's move since that week is
+estimated. Weights are the rolling change-based weights from Phase 2 in force on d (the first set is
+used before the first re-estimation date).
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from . import basket as B
+from . import parse
+
+
+def weights_asof(weights: pd.DataFrame, dates: pd.DatetimeIndex) -> pd.DataFrame:
+    """Weights in force on each date: last re-estimation on or before it (first set before that)."""
+    pos = np.searchsorted(weights.index.values, dates.values, side="right") - 1
+    return pd.DataFrame(weights.values[np.clip(pos, 0, None)], index=dates, columns=weights.columns)
+
+
+def daily_proxy(fx_sgd_per_unit: pd.DataFrame, sneer: pd.Series, weights: pd.DataFrame,
+                ccys=B.BASKET) -> pd.DataFrame:
+    """Daily ln S$NEER proxy. Columns: ln_proxy, anchor_week, ln_anchor."""
+    loge = np.log(parse.foreign_per_sgd(fx_sgd_per_unit[ccys])).dropna()
+    grp = loge.resample("W-FRI")
+    week_mean = grp.mean().where(grp.count() >= B.MIN_DAYS)
+    lns = np.log(sneer)
+    weeks = lns.index.intersection(week_mean.dropna().index)
+    days = loge.index[loge.index > weeks[0] + pd.Timedelta(days=0)]
+    # anchor: the last MAS week whose Friday is strictly before d
+    k = np.searchsorted(weeks.values, days.values, side="left") - 1
+    ok = k >= 0
+    days, k = days[ok], k[ok]
+    anchor = weeks[k]
+    W = weights_asof(weights[ccys], days).values
+    move = loge.loc[days, ccys].values - week_mean.loc[anchor, ccys].values
+    out = pd.DataFrame({
+        "ln_proxy": lns.loc[anchor].values + (W * move).sum(axis=1),
+        "anchor_week": anchor,
+        "ln_anchor": lns.loc[anchor].values,
+    }, index=days)
+    out.index.name = "date"
+    return out

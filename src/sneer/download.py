@@ -149,6 +149,23 @@ def trade_by_market(table: str) -> Path:
                  url, f"GET ?search=<market> for {len(names)} market names")
 
 
+def policy_statements(decisions_csv: Path | None = None) -> list[Path]:
+    """Every Monetary Policy Statement linked from the decisions table (for the band-position wording)."""
+    decisions_csv = decisions_csv or C.DATA / "mas_policy_decisions.csv"
+    with decisions_csv.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    out = []
+    for r in rows:
+        name = f"mps/mas_mps_{r['date']}.html"
+        if (C.RAW / name).exists():          # statements never change once published
+            out.append(C.RAW / name); continue
+        (C.RAW / "mps").mkdir(parents=True, exist_ok=True)
+        resp = _request("GET", r["statement_url"])
+        out.append(_save(name, resp.content, "MAS Monetary Policy Statement", r["statement_url"], "GET"))
+        time.sleep(1)
+    return out
+
+
 def download_all(fx_years: list[int] | None = None) -> None:
     this_year = dt.date.today().year
     print("S$NEER ...", sneer_weekly().name)
@@ -159,11 +176,15 @@ def download_all(fx_years: list[int] | None = None) -> None:
         time.sleep(1)
     for t in C.SINGSTAT_TABLES:
         print("Trade", t, "...", trade_by_market(t).name)
+    print("Policy statements ...", len(policy_statements()))
 
 
 def update_recent() -> None:
     """Refresh only the fast-moving files: S$NEER, decisions and the current FX year."""
     y = dt.date.today().year
     sneer_weekly(); policy_decisions_page(); fx_daily_year(y)
+    from .parse import load_decisions
+    load_decisions().to_csv(C.DATA / "mas_policy_decisions.csv", index=False)
+    policy_statements()
     if dt.date.today().month == 1:
         fx_daily_year(y - 1)

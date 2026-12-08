@@ -1,9 +1,9 @@
 PY ?= python3
 RUN := PYTHONPATH=src $(PY) -m sneer
 
-.PHONY: all install download update data basket test
+.PHONY: all install download update data basket band test
 # `make all`: tests, then rebuild everything from the cached raw files.
-all: test data basket
+all: test data basket band
 
 install:
 	$(PY) -m pip install -q -r requirements.txt
@@ -19,6 +19,9 @@ data:
 
 basket:     ## Phase 2: basket weights, fit statistics, charts
 	$(RUN) basket
+
+band:       ## Phase 3: estimated policy band and position in band
+	$(RUN) band
 
 test:
 	$(PY) -m pytest -q
