@@ -5,6 +5,9 @@ update     refresh only S$NEER, decisions and the current year of FX
 data       rebuild data/mas_policy_decisions.csv and print a data-coverage report
 basket     estimate the basket (Phase 2): tables in output/tables, charts in output/figures
 band       estimate the policy band and position in band (Phase 3)
+tracker    daily S$NEER proxy, daily position in band, event study (Phase 4)
+track      one command: update the data, then rebuild basket, band and tracker
+           (`track --offline` skips the download and uses the cached raw files)
 """
 from __future__ import annotations
 
@@ -49,6 +52,19 @@ def build_data() -> None:
     print(share.round(1).to_string())
 
 
+def track(offline: bool = False) -> None:
+    """Update the data, then rebuild every output so tables and charts stay consistent."""
+    from . import band_report, basket_report, tracker
+    if not offline:
+        download.update_recent()
+    build_data()
+    basket_report.run()
+    ctx = band_report.build()
+    band_report.run(ctx)
+    tracker.run(ctx)
+    print("\n" + (C.ROOT / "output/tables/tracker_summary.md").read_text())
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "data"
     if cmd == "download":
@@ -65,6 +81,12 @@ def main(argv: list[str]) -> int:
         import json
         from . import band_report
         print(json.dumps(band_report.run(), indent=1, default=str))
+    elif cmd == "tracker":
+        import json
+        from . import tracker
+        print(json.dumps(tracker.run(), indent=1, default=str))
+    elif cmd == "track":
+        track(offline="--offline" in argv[1:])
     else:
         print(__doc__)
         return 1

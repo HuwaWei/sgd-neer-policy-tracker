@@ -1,0 +1,225 @@
+r"""Daily tracker: S$NEER proxy between MAS's weekly prints, daily position in the ESTIMATED band, and an
+event study around MAS decisions.
+
+Daily proxy (see proxy.py): chain-linked to the latest MAS weekly print. Up to the last print the rolling
+Phase 2 weights in force at the time are used; after it, the basket re-estimated on the latest 156 weeks.
+
+Daily position: pos_d = (\ln \hat S_d - m_d) / (width_d / 2), with m_d the estimated mid-point on day d
+(current policy assumed unchanged since the last MAS decision).
+"""
+from __future__ import annotations
+
+import json
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from . import band as BD
+from . import basket as B
+from . import config as C
+from . import proxy
+from .band_report import BAND_FILL, HALF_WIDTH, WIDE_EXTRA
+from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write
+
+# Next statement: MAS advance release calendar, read 8 Dec 2026 ("Quarterly NLT 29 Jan 2027").
+NEXT_MPS = {"date": "2027-01-29", "qualifier": "no later than", "source": "MAS advance release calendar"}
+PROXY_SD = 0.0007   # proxy error vs the next MAS print: ~ the 1-2 week OOS RMSE from Phase 2 (0.05-0.07%)
+EVENT_WINDOW = (-10, 20)
+EVENT_START = "2006-02-01"
+
+
+def tracker_weights(ctx: dict) -> pd.DataFrame:
+    """Rolling weights, plus the latest 156-week fit applied from the day after the last MAS week."""
+    P = ctx["panel"]
+    W = ctx["rolling_weights"].copy()
+    latest = B.fit(P.iloc[-156:], "changes", ccys=list(W.columns)).weights
+    W.loc[P.index[-1] + pd.Timedelta(days=1)] = latest
+    return W.sort_index()
+
+
+def daily_frame(ctx: dict, seed: int = 5) -> pd.DataFrame:
+    st, fit, draws = ctx["st"], ctx["fit"], ctx["draws"]
+    d = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx))
+    d = d[d.index > BD.START]
+    dates = d.index
+    mid = fit.mid(dates)
+    hw = BD.half_width_path(st, dates, HALF_WIDTH, HALF_WIDTH + WIDE_EXTRA)
+    out = pd.DataFrame({"proxy": np.exp(d["ln_proxy"]), "ln_proxy": d["ln_proxy"], "anchor_week": d["anchor_week"],
+                        "mid_est": np.exp(mid), "upper_est": np.exp(mid + hw), "lower_est": np.exp(mid - hw),
+                        "pos_est": BD.position(d["ln_proxy"].values, mid, hw)}, index=dates)
+    # uncertainty over the last ~13 months only (enough for the chart and summary)
+    recent = dates[dates >= dates[-1] - pd.Timedelta(days=400)]
+    mids, hws = BD.band_paths(fit, draws, recent, WIDE_EXTRA)
+    rng = np.random.default_rng(seed)
+    y = d.loc[recent, "ln_proxy"].values[None, :] + rng.normal(0, PROXY_SD, (len(mids), 1))
+    q = np.nanquantile((y - mids) / hws, [0.10, 0.90], axis=0)
+    out.loc[recent, "pos_p10"], out.loc[recent, "pos_p90"] = q[0], q[1]
+    return out
+
+
+def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float) -> pd.DataFrame:
+    """Latest reading. Changes are over 7 and 30 calendar days (last observation on or before)."""
+    last = daily.iloc[-1]
+    d = daily.index[-1]
+
+    def chg(days: int, col: str, pct: bool) -> float:
+        ref = daily.loc[:d - pd.Timedelta(days=days)].iloc[-1]
+        return 100 * (last["ln_proxy"] - ref["ln_proxy"]) if pct else last[col] - ref[col]
+
+    rows = [
+        ("Date of latest FX fix", f"{d:%d %b %Y}"),
+        ("Last MAS weekly print", f"{sneer.iloc[-1]:.2f} (week ending {sneer.index[-1]:%d %b %Y})"),
+        ("S$NEER proxy, latest", f"{last['proxy']:.2f}"),
+        ("Change over 1 week / 1 month (7 / 30 calendar days)", f"{chg(7, '', True):+.2f}% / {chg(30, '', True):+.2f}%"),
+        ("Estimated mid-point", f"{last['mid_est']:.2f}"),
+        ("Position in band, pos_t (ESTIMATE)",
+         f"{last['pos_est']:+.2f} (80% range {last['pos_p10']:+.2f} to {last['pos_p90']:+.2f})"),
+        ("pos_t change over 1 week / 1 month (ESTIMATE)", f"{chg(7, 'pos_est', False):+.2f} / {chg(30, 'pos_est', False):+.2f}"),
+        ("Distance to ceiling / floor (ESTIMATE)",
+         f"{100 * np.log(last['upper_est'] / last['proxy']):.2f}% / {100 * np.log(last['proxy'] / last['lower_est']):.2f}%"),
+        ("Slope of band (ESTIMATE)", f"{slope_pct:.2f}% p.a."),
+        ("Next MAS statement", f"{NEXT_MPS['qualifier']} {pd.Timestamp(NEXT_MPS['date']):%d %b %Y} ({NEXT_MPS['source']})"),
+    ]
+    return pd.DataFrame(rows, columns=["", "value"]).set_index("")
+
+
+def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009") -> pd.DataFrame:
+    r"""Out-of-sample check of the daily proxy: the Mon-Fri mean of the daily proxy in week w (anchored on
+    the print for w-1, weights fixed before w) against MAS's print for w, in % of the index."""
+    ln = daily["ln_proxy"]
+    g = ln.groupby(ln.index.to_period("W-FRI").end_time.normalize()).agg(["mean", "size"])
+    wk = g[g["size"] >= B.MIN_DAYS].join(np.log(sneer).rename("y"), how="inner").loc[start:]
+    e = 100 * (wk["mean"] - wk["y"])
+    rows = [(f"{start}-{e.index[-1]:%Y}", e), (f"2024-{e.index[-1]:%Y}", e.loc["2024":])]
+    return pd.DataFrame([{"period": f"{k} ({len(x)} weeks)", "rmse_pct": np.sqrt((x ** 2).mean()),
+                          "mae_pct": x.abs().mean(), "max_abs_pct": x.abs().max(), "bias_pct": x.mean()}
+                         for k, x in rows]).set_index("period")
+
+
+# --- event study ---------------------------------------------------------------------------------
+def event_study(fx: pd.DataFrame, dec: pd.DataFrame, W: pd.DataFrame,
+                pos_daily: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:
+    r"""Paths around each MAS decision, in business days relative to the decision (t = 0).
+
+    The S$NEER move uses a fixed-weight basket index (weights in force before the decision), so the path
+    has no re-anchoring jumps: 100 x [w'\ln e_{t} - w'\ln e_{-1}]. pos_t is the daily estimate; at a
+    re-centring it jumps by construction.
+    """
+    loge = np.log(1.0 / fx[list(W.columns)]).dropna()
+    dec = dec.copy()
+    dec["date"] = pd.to_datetime(dec["date"])
+    dec = dec[dec["date"] >= EVENT_START]
+    lo, hi = EVENT_WINDOW
+    paths, rows = [], []
+    for _, r in dec.iterrows():
+        D = r["date"]
+        k0 = loge.index.searchsorted(D)            # first business day on/after the decision
+        if k0 + lo < 0 or k0 + hi >= len(loge):
+            continue
+        w = proxy.weights_asof(W, pd.DatetimeIndex([D - pd.Timedelta(days=1)])).values[0]
+        idx = loge.index[k0 + lo:k0 + hi + 1]
+        basket = loge.loc[idx].values @ w
+        move = 100 * (basket - basket[-lo - 1])    # relative to t = -1
+        pos = pos_daily.reindex(idx).values
+        kind = ("recentre" if r["centre_change"] != "none" else "slope" if r["slope_change"] != "none" else "hold")
+        for h, (m, p) in enumerate(zip(move, pos), start=lo):
+            paths.append({"date": D.date(), "stance": r["stance"], "kind": kind, "h": h, "move_pct": m, "pos": p})
+        rows.append({"date": D.date(), "stance": r["stance"], "kind": kind, "off_cycle": r["off_cycle"],
+                     "move_day0_pct": move[-lo], "move_to_t5_pct": move[-lo + 5], "move_to_t20_pct": move[-1],
+                     "pos_t_minus1": pos[-lo - 1], "pos_t20": pos[-1]})
+    return pd.DataFrame(paths), pd.DataFrame(rows).set_index("date")
+
+
+# --- outputs ---------------------------------------------------------------------------------------
+def run(ctx: dict | None = None) -> dict:
+    from .band_report import build
+    ctx = ctx or build()
+    daily = daily_frame(ctx)
+    daily.to_csv(C.PROCESSED / "tracker_daily.csv", float_format="%.6f")
+    slope = 100 * BD.slope_at(ctx["st"], ctx["fit"].theta, [daily.index[-1]])[0]
+    tab = summary_table(daily, ctx["sneer"], slope)
+    OUT_T.mkdir(parents=True, exist_ok=True)
+    (OUT_T / "tracker_summary.md").write_text(tab.to_markdown() + "\n\nAll band quantities are ESTIMATES.\n")
+    last = daily.iloc[-1]
+    summary = {"date": f"{daily.index[-1]:%Y-%m-%d}", "proxy": round(float(last["proxy"]), 3),
+               "last_mas_print": round(float(ctx["sneer"].iloc[-1]), 3),
+               "last_mas_week": f"{ctx['sneer'].index[-1]:%Y-%m-%d}",
+               "mid_est": round(float(last["mid_est"]), 3), "pos_est": round(float(last["pos_est"]), 3),
+               "pos_p10": round(float(last["pos_p10"]), 3), "pos_p90": round(float(last["pos_p90"]), 3),
+               "to_ceiling_pct_est": round(100 * float(np.log(last["upper_est"] / last["proxy"])), 3),
+               "to_floor_pct_est": round(100 * float(np.log(last["proxy"] / last["lower_est"])), 3),
+               "next_mps": NEXT_MPS}
+    (OUT_T / "tracker_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+
+    _write(proxy_check(daily, ctx["sneer"]), "tracker_proxy_check", ".3f")
+    paths, ev = event_study(ctx["fx"], ctx["dec"], tracker_weights(ctx), daily["pos_est"])
+    _write(ev, "event_study_by_decision", ".2f")
+    grp = ev.groupby(["stance"]).agg(n=("move_day0_pct", "size"), day0_mean=("move_day0_pct", "mean"),
+                                     t5_mean=("move_to_t5_pct", "mean"), t20_mean=("move_to_t20_pct", "mean"),
+                                     day0_median=("move_day0_pct", "median"))
+    grp.index = [f"{k} (n={n})" for k, n in zip(grp.index, grp.pop("n"))]
+    grp.index.name = "stance"
+    _write(grp, "event_study_by_stance", ".2f")
+    _charts(daily, paths, ctx)
+    return {"summary": tab["value"].to_dict(),
+            "event_study_by_stance": grp.round(3).to_dict("index")}
+
+
+def _charts(daily: pd.DataFrame, paths: pd.DataFrame, ctx: dict) -> None:
+    OUT_F.mkdir(parents=True, exist_ok=True)
+    x = daily.loc[daily.index[-1] - pd.Timedelta(days=365):]
+    sneer = ctx["sneer"].loc[x.index[0]:]
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(9, 6.6), sharex=True, gridspec_kw={"height_ratios": [3, 2]})
+    a1.fill_between(x.index, x["lower_est"], x["upper_est"], color=BAND_FILL, lw=0, label="Estimated band (±2%)")
+    a1.plot(x.index, x["mid_est"], color=SERIES[0], lw=1.2, ls="--", label="Estimated mid-point")
+    a1.plot(x.index, x["proxy"], color=INK, lw=1.3, label="Daily S$NEER proxy")
+    a1.plot(sneer.index - pd.Timedelta(days=2), sneer.values, "o", ms=3.5, color=SERIES[1],
+            label="MAS weekly print (plotted mid-week)")
+    for D in pd.to_datetime(ctx["dec"]["date"]):
+        if D >= x.index[0]:
+            a1.axvline(D, color=INK2, lw=0.8, ls=":")
+            a2.axvline(D, color=INK2, lw=0.8, ls=":")
+    a1.set_ylabel("Index, Jan 1999 = 100")
+    a1.legend(loc="lower right", fontsize=8, frameon=True, facecolor="white", edgecolor="#e6e6e6", framealpha=1)
+    last = x.iloc[-1]
+    a1.set_title(f"S$NEER tracker to {x.index[-1]:%d %b %Y}: proxy {last['proxy']:.2f}, "
+                 f"pos_t {last['pos_est']:+.2f} (ESTIMATES; dotted lines = MAS decisions)", loc="left", color=INK)
+    a2.fill_between(x.index, x["pos_p10"], x["pos_p90"], color="#84b9f3", lw=0, label="80% range")
+    a2.plot(x.index, x["pos_est"], color=SERIES[0], lw=1.5, label="pos_t, central estimate")
+    for v in (-1, 1):
+        a2.axhline(v, color=INK2, lw=0.9, ls="--")
+    a2.axhline(0, color=INK2, lw=0.6)
+    a2.set_ylim(-1.3, 1.3)
+    a2.set_ylabel("pos_t")
+    a2.legend(loc="lower left", fontsize=8, ncol=2)
+    a2.xaxis.set_major_formatter(mdates.ConciseDateFormatter(a2.xaxis.get_major_locator()))
+    fig.tight_layout()
+    fig.savefig(OUT_F / "tracker_daily.png")
+    plt.close(fig)
+
+    order = [("tighten", SERIES[1], "Tightening"), ("ease", SERIES[2], "Easing"), ("unchanged", SERIES[0], "No change")]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4))
+    for st_, col, lab in order:
+        g = paths[paths["stance"] == st_].groupby("h")
+        n = paths.loc[paths["stance"] == st_, "date"].nunique()
+        a1.plot(g["move_pct"].mean().index, g["move_pct"].mean(), color=col, label=f"{lab} (n={n})")
+        a2.plot(g["pos"].mean().index, g["pos"].mean(), color=col, label=f"{lab} (n={n})")
+    for a in (a1, a2):
+        a.axvline(0, color=INK2, lw=0.8, ls=":")
+        a.set_xlabel("Business days relative to MAS decision")
+    a1.axhline(0, color=INK2, lw=0.6)
+    a1.set_ylabel("S$NEER basket change since t-1 (%)")
+    a1.set_title("Average S$NEER move around decisions", loc="left", color=INK, fontsize=10)
+    a2.set_ylabel("pos_t (ESTIMATE)")
+    a2.set_title("Average position in band", loc="left", color=INK, fontsize=10)
+    a1.legend(fontsize=8, loc="upper left")
+    fig.suptitle("Event study, 2006-2026 decisions (re-centrings move pos_t mechanically at t = 0)",
+                 x=0.02, ha="left", color=INK, fontsize=10.5)
+    fig.tight_layout()
+    fig.savefig(OUT_F / "event_study.png")
+    plt.close(fig)

@@ -4,8 +4,9 @@ MAS runs monetary policy through the trade-weighted Singapore dollar (S$NEER), m
 undisclosed band (slope, width, centre). This project reconstructs the basket, estimates the band,
 and tracks where the S$NEER sits in it.
 
-> Status: data, basket reconstruction ([docs/basket.md](docs/basket.md)) and band inference
-> ([docs/band.md](docs/band.md)) are done. The daily tracker is being added.
+> Status: data, basket reconstruction ([docs/basket.md](docs/basket.md)), band inference
+> ([docs/band.md](docs/band.md)) and the daily tracker with an event study ([docs/tracker.md](docs/tracker.md))
+> are done. All band quantities are ESTIMATES.
 
 ## Data
 
@@ -29,4 +30,5 @@ $e_{i,t}$ = units of currency $i$ per S$, so a rise is an SGD appreciation, like
 python3 -m pip install -r requirements.txt
 make download   # raw files from MAS and SingStat
 make all        # tests, then rebuild derived data
+make track      # daily use: fetch the latest MAS data, rebuild everything, print the summary table
 ```

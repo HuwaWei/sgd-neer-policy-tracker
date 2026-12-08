@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-08",
+ "proxy": 142.214,
+ "last_mas_print": 142.05,
+ "last_mas_week": "2026-11-27",
+ "mid_est": 140.095,
+ "pos_est": 0.75,
+ "pos_p10": 0.112,
+ "pos_p90": 0.945,
+ "to_ceiling_pct_est": 0.499,
+ "to_floor_pct_est": 3.501,
+ "next_mps": {
+  "date": "2027-01-29",
+  "qualifier": "no later than",
+  "source": "MAS advance release calendar"
+ }
+}

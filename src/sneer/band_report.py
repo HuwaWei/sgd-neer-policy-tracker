@@ -28,20 +28,27 @@ N_DRAWS = 1000
 BAND_FILL = "#cce3fd"         # light step of the blue ramp
 
 
-def _context():
+def build() -> dict:
+    """Everything the band and the daily tracker need. The policy structure is extended to the latest
+    FX date, assuming no policy change since the last MAS decision."""
     fx, sneer, dec = parse.load_fx_daily(), parse.load_sneer(), parse.load_decisions()
     P = B.weekly_panel(fx, sneer)
     _, W = B.rolling_oos(P, "changes")
     daily = proxy.daily_proxy(fx, sneer, W)
-    st = BD.set_anchor_levels(BD.build_structure(dec, sneer.index[-1]), sneer, daily)
+    end = max(sneer.index[-1], fx.index[-1])
+    st = BD.set_anchor_levels(BD.build_structure(dec, end), sneer, daily)
     wk = BD.weekly_frame(sneer, dec)
-    return sneer, dec, st, wk, daily, W
-
-
-def run() -> dict:
-    sneer, dec, st, wk, daily, W = _context()
-    labels = pd.read_csv(C.DATA / "mas_band_position_statements.csv", keep_default_na=False)
     fit = BD.fit_band(st, wk, DELTA)
+    draws = BD.bootstrap(fit, wk, n=N_DRAWS, delta_range=DELTA_RANGE,
+                         hw_range=(HALF_WIDTH - 0.005, HALF_WIDTH + 0.005))
+    return {"fx": fx, "sneer": sneer, "dec": dec, "panel": P, "rolling_weights": W, "daily": daily,
+            "st": st, "wk": wk, "fit": fit, "draws": draws}
+
+
+def run(ctx: dict | None = None) -> dict:
+    ctx = ctx or build()
+    sneer, dec, st, wk, fit, draws = (ctx[k] for k in ("sneer", "dec", "st", "wk", "fit", "draws"))
+    labels = pd.read_csv(C.DATA / "mas_band_position_statements.csv", keep_default_na=False)
     fit_free = BD.fit_band(st, wk, None)
     t = wk["t"]
     mid = fit.mid(t)
@@ -49,8 +56,6 @@ def run() -> dict:
     pos = pd.Series(BD.position(wk["y"].values, mid, hw), index=wk.index)
 
     # --- uncertainty
-    draws = BD.bootstrap(fit, wk, n=N_DRAWS, delta_range=DELTA_RANGE,
-                         hw_range=(HALF_WIDTH - 0.005, HALF_WIDTH + 0.005))
     mids, hws = BD.band_paths(fit, draws, t, WIDE_EXTRA)
     pos_draws = (wk["y"].values[None, :] - mids) / hws
     q = np.nanquantile(pos_draws, [0.025, 0.10, 0.5, 0.90, 0.975], axis=0)
