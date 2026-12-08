@@ -1,0 +1,33 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Intermediate build files (the PDF in report/ is the deliverable)
+report/.build/
+
+# Local, editor and OS files
+private/
+scratch/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Derived data (rebuilt by `make data`)
+data/processed/
+
+# Raw files not redistributed (re-download with `make download`; checksums are in data/raw/MANIFEST.csv):
+#  - MAS daily FX: MAS obtains these rates from Refinitiv "with permission" for public information.
+#  - MAS web page HTML: only the parsed table (data/mas_policy_decisions.csv) is committed.
+data/raw/mas_fx_daily_*.csv
+data/raw/mas_past_policy_decisions.html

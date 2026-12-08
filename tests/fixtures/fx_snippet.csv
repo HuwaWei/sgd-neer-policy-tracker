@@ -1,0 +1,13 @@
+MAS: Financial Database - Exchange Rates
+
+Exchange Rates (Daily)
+Jan 2026 to Dec 2026
+
+
+End of Period,,,S$ Per Unit of US Dollar,S$ Per 100 Units of Japanese Yen,S$ Per 100 Units of Korean Won
+2026,Jan,30,1.2500,0.8000,0.0900
+,Feb,02,1.2600,,0.0910
+,,03,1.2400,0.8100,0.0890
+
+"* Yearly, monthly and weekly figures are end period values."
+"* Daily figures are values as of noon."

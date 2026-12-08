@@ -1,0 +1,169 @@
+"""Download raw data from official sources into data/raw/ and log each file in MANIFEST.csv.
+
+Every download records source, URL, request parameters, UTC timestamp, size and SHA-256.
+If a source cannot be reached the download raises; nothing is substituted.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+
+import requests
+
+from . import config as C
+
+TIMEOUT = 120
+_session: requests.Session | None = None
+
+
+def _http() -> requests.Session:
+    global _session
+    if _session is None:
+        _session = requests.Session()
+        _session.headers["User-Agent"] = C.USER_AGENT
+    return _session
+
+
+def _request(method: str, url: str, retries: int = 3, **kw) -> requests.Response:
+    last: Exception | None = None
+    for attempt in range(retries):
+        try:
+            r = _http().request(method, url, timeout=TIMEOUT, **kw)
+            r.raise_for_status()
+            return r
+        except requests.RequestException as exc:  # network or HTTP error
+            last = exc
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"Could not reach {url}: {last}") from last
+
+
+# --- manifest ------------------------------------------------------------------
+FIELDS = ["file", "source", "url", "request", "downloaded_utc", "bytes", "sha256"]
+
+
+def _record(path: Path, source: str, url: str, request: str) -> None:
+    data = path.read_bytes()
+    row = {
+        "file": path.relative_to(C.RAW).as_posix(),
+        "source": source,
+        "url": url,
+        "request": request,
+        "downloaded_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+    rows = []
+    if C.MANIFEST.exists():
+        with C.MANIFEST.open(newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["file"] != row["file"]]
+    rows.append(row)
+    rows.sort(key=lambda r: r["file"])
+    with C.MANIFEST.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def _save(name: str, content: bytes, source: str, url: str, request: str) -> Path:
+    C.RAW.mkdir(parents=True, exist_ok=True)
+    path = C.RAW / name
+    path.write_bytes(content)
+    _record(path, source, url, request)
+    return path
+
+
+# --- sources -------------------------------------------------------------------
+def sneer_weekly() -> Path:
+    """MAS S$NEER, weekly average (week ending Friday), Jan 1999 = 100."""
+    r = _request("GET", C.MAS_SNEER_API)
+    payload = r.json()
+    n = len(payload.get("elements", []))
+    expected = payload["elements"][0]["no_of_rec"] if n else 0
+    if n == 0 or n != expected:
+        raise RuntimeError(f"S$NEER feed returned {n} rows, expected {expected}")
+    return _save("mas_sneer_weekly.json", r.content, "MAS S$NEER (weekly average)",
+                 C.MAS_SNEER_API, f"GET; page {C.MAS_SNEER_PAGE}")
+
+
+def policy_decisions_page() -> Path:
+    r = _request("GET", C.MAS_DECISIONS_PAGE)
+    if "Changes to Policy Settings" not in r.text:
+        raise RuntimeError("MAS decisions page layout changed: table header not found")
+    return _save("mas_past_policy_decisions.html", r.content, "MAS past monetary policy decisions",
+                 C.MAS_DECISIONS_PAGE, "GET")
+
+
+def _form_fields(html: str) -> dict[str, str]:
+    fields = {}
+    for m in re.finditer(r"<input([^>]*)>", html):
+        attrs = m.group(1)
+        if 'type="hidden"' not in attrs:
+            continue
+        name = re.search(r'name="([^"]+)"', attrs)
+        value = re.search(r'value="([^"]*)"', attrs)
+        if name:
+            fields[name.group(1)] = value.group(1) if value else ""
+    return fields
+
+
+def fx_daily_year(year: int) -> Path:
+    """One calendar year of daily SGD exchange rates from the MAS Financial Database form."""
+    page = _request("GET", C.MAS_FX_FORM).text
+    fields = _form_fields(page)
+    p = "ctl00$ContentPlaceHolder1$"
+    fields.update({
+        p + "StartYearDropDownList": str(year), p + "EndYearDropDownList": str(year),
+        p + "StartMonthDropDownList": "1", p + "EndMonthDropDownList": "12",
+        p + "FrequencyDropDownList": "D", p + "DownloadButton": "Download",
+    })
+    for i in range(3):
+        fields[f"{p}EndOfPeriodPerUnitCheckBoxList${i}"] = "on"
+    for i in range(18):
+        fields[f"{p}EndOfPeriodPer100UnitsCheckBoxList${i}"] = "on"
+    r = _request("POST", C.MAS_FX_FORM, data=fields)
+    if "text/csv" not in r.headers.get("content-type", ""):
+        raise RuntimeError(f"MAS FX download for {year} did not return CSV")
+    return _save(f"mas_fx_daily_{year}.csv", r.content, "MAS Financial Database: exchange rates (daily)",
+                 C.MAS_FX_FORM, f"POST form; {year}-01..{year}-12; frequency=Daily; all 21 currencies")
+
+
+def trade_by_market(table: str) -> Path:
+    """Monthly merchandise trade by market. The API is queried one market name at a time."""
+    names = sorted({n for v in C.TRADE_MARKETS.values() for n in v} | {C.TRADE_TOTAL_ROW})
+    url = C.SINGSTAT_API.format(table=table)
+    out, meta = {}, None
+    for name in names:
+        data = _request("GET", url, params={"search": name}).json()["Data"]
+        meta = {k: v for k, v in data.items() if k != "row"}
+        hits = [row for row in data["row"] if row["rowText"] == name]
+        if len(hits) != 1:
+            raise RuntimeError(f"SingStat {table}: expected one row named {name!r}, got {len(hits)}")
+        out[name] = hits[0]
+    blob = json.dumps({"meta": meta, "rows": out}, indent=1, sort_keys=True).encode()
+    return _save(f"singstat_{table}.json", blob, f"SingStat Table Builder {table}: {C.SINGSTAT_TABLES[table]}",
+                 url, f"GET ?search=<market> for {len(names)} market names")
+
+
+def download_all(fx_years: list[int] | None = None) -> None:
+    this_year = dt.date.today().year
+    print("S$NEER ...", sneer_weekly().name)
+    print("Policy decisions ...", policy_decisions_page().name)
+    years = fx_years or list(range(C.MAS_FX_FIRST_YEAR, this_year + 1))
+    for y in years:
+        print("FX", y, "...", fx_daily_year(y).name)
+        time.sleep(1)
+    for t in C.SINGSTAT_TABLES:
+        print("Trade", t, "...", trade_by_market(t).name)
+
+
+def update_recent() -> None:
+    """Refresh only the fast-moving files: S$NEER, decisions and the current FX year."""
+    y = dt.date.today().year
+    sneer_weekly(); policy_decisions_page(); fx_daily_year(y)
+    if dt.date.today().month == 1:
+        fx_daily_year(y - 1)
