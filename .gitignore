@@ -26,8 +26,6 @@ Thumbs.db
 # Derived data (rebuilt by `make data`)
 data/processed/
 
-# Raw files not redistributed (re-download with `make download`; checksums are in data/raw/MANIFEST.csv):
-#  - MAS daily FX: MAS obtains these rates from Refinitiv "with permission" for public information.
-#  - MAS web page HTML: only the parsed table (data/mas_policy_decisions.csv) is committed.
-data/raw/mas_fx_daily_*.csv
+# MAS web page HTML is not committed: only the parsed table (data/mas_policy_decisions.csv) is.
+# Re-download with `make download`; its checksum is in data/raw/MANIFEST.csv.
 data/raw/mas_past_policy_decisions.html
