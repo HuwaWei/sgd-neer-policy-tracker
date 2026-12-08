@@ -6,6 +6,7 @@ data       rebuild data/mas_policy_decisions.csv and print a data-coverage repor
 basket     estimate the basket (Phase 2): tables in output/tables, charts in output/figures
 band       estimate the policy band and position in band (Phase 3)
 tracker    daily S$NEER proxy, daily position in band, event study (Phase 4)
+rates      SORA and USD rates against the estimated band slope and position; CIP check (Phase 5)
 track      one command: update the data, then rebuild basket, band and tracker
            (`track --offline` skips the download and uses the cached raw files)
 """
@@ -54,7 +55,7 @@ def build_data() -> None:
 
 def track(offline: bool = False) -> None:
     """Update the data, then rebuild every output so tables and charts stay consistent."""
-    from . import band_report, basket_report, tracker
+    from . import band_report, basket_report, rates, tracker
     if not offline:
         download.update_recent()
     build_data()
@@ -62,6 +63,7 @@ def track(offline: bool = False) -> None:
     ctx = band_report.build()
     band_report.run(ctx)
     tracker.run(ctx)
+    rates.run(ctx)
     print("\n" + (C.ROOT / "output/tables/tracker_summary.md").read_text())
 
 
@@ -85,6 +87,10 @@ def main(argv: list[str]) -> int:
         import json
         from . import tracker
         print(json.dumps(tracker.run(), indent=1, default=str))
+    elif cmd == "rates":
+        import json
+        from . import rates
+        print(json.dumps(rates.run(), indent=1, default=str))
     elif cmd == "track":
         track(offline="--offline" in argv[1:])
     else:

@@ -1,9 +1,9 @@
 PY ?= python3
 RUN := PYTHONPATH=src $(PY) -m sneer
 
-.PHONY: all install download update data basket band tracker track test
+.PHONY: all install download update data basket band tracker rates track test
 # `make all`: tests, then rebuild everything from the cached raw files.
-all: test data basket band tracker
+all: test data basket band tracker rates
 
 install:
 	$(PY) -m pip install -q -r requirements.txt
@@ -25,6 +25,9 @@ band:       ## Phase 3: estimated policy band and position in band
 
 tracker:    ## Phase 4: daily proxy, daily position in band, event study
 	$(RUN) tracker
+
+rates:      ## Phase 5: SORA vs USD rates, band slope and position, CIP check
+	$(RUN) rates
 
 track:      ## one command: download the latest data and rebuild everything (use `track OFFLINE=1` to skip the download)
 	$(RUN) track $(if $(OFFLINE),--offline,)

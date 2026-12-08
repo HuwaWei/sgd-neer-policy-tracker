@@ -132,6 +132,76 @@ def fx_daily_year(year: int) -> Path:
                  C.MAS_FX_FORM, f"POST form; {year}-01..{year}-12; frequency=Daily; all 21 currencies")
 
 
+def domestic_rates_year(year: int) -> Path:
+    """One calendar year of daily SORA from the MAS domestic interest rates form."""
+    page = _request("GET", C.MAS_RATES_FORM).text
+    fields = _form_fields(page)
+    p = "ctl00$ContentPlaceHolder1$"
+    labels = dict((lab.strip(), idx) for idx, lab in re.findall(
+        r'id="ContentPlaceHolder1_ColumnsCheckBoxList_(\d+)"[^>]*/?>\s*<label[^>]*>([^<]*)<', page))
+    missing = [c for c in C.MAS_RATES_COLUMNS if c not in labels]
+    if missing:
+        raise RuntimeError(f"MAS domestic rates form: columns not found {missing}")
+    fields.update({p + "StartYearDropDownList": str(year), p + "EndYearDropDownList": str(year),
+                   p + "StartMonthDropDownList": "1", p + "EndMonthDropDownList": "12",
+                   p + "Button2": "Download"})
+    for c in C.MAS_RATES_COLUMNS:
+        fields[f"{p}ColumnsCheckBoxList${labels[c]}"] = "on"
+    r = _request("POST", C.MAS_RATES_FORM, data=fields)
+    if "text/csv" not in r.headers.get("content-type", ""):
+        raise RuntimeError(f"MAS domestic rates download for {year} did not return CSV")
+    return _save(f"mas_rates_daily_{year}.csv", r.content, "MAS domestic interest rates (daily)",
+                 C.MAS_RATES_FORM, f"POST form; {year}-01..{year}-12; columns: {'; '.join(C.MAS_RATES_COLUMNS)}")
+
+
+def swap_points() -> Path:
+    """Latest US$/S$ forward swap points (MAS API: ~10 most recent fixes), appended to an archive."""
+    r = _request("GET", C.MAS_SWAP_API)
+    rows = r.json().get("elements", [])
+    if not rows or len(rows) != rows[0]["no_of_rec"]:
+        raise RuntimeError("MAS swap-points feed returned an unexpected row count")
+    _save("mas_swap_points_latest.json", r.content, "MAS US$/S$ forward swap points (latest fixes)",
+          C.MAS_SWAP_API, f"GET; page {C.MAS_SWAP_PAGE}")
+    path = C.RAW / "mas_swap_points_archive.csv"
+    keep = {}
+    if path.exists():
+        with path.open(newline="") as f:
+            keep = {row["date"]: row for row in csv.DictReader(f)}
+    for e in rows:
+        keep[e["dy"]] = {"date": e["dy"], "month1": e["month1"], "month3": e["month3"], "month6": e["month6"],
+                         "mas_updated": e["updatedat"][:10]}
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["date", "month1", "month3", "month6", "mas_updated"])
+        w.writeheader()
+        w.writerows(sorted(keep.values(), key=lambda x: x["date"]))
+    _record(path, "MAS US$/S$ forward swap points, archive of every fix seen by `update`", C.MAS_SWAP_API,
+            "rows of mas_swap_points_latest.json appended at each download")
+    return path
+
+
+def nyfed_rate(rate: str) -> Path:
+    """Full daily history of a USD overnight reference rate from the New York Fed."""
+    kind, start = C.NYFED_RATES[rate]
+    url = C.NYFED_API.format(kind=kind, rate=rate)
+    params = {"startDate": start, "endDate": dt.date.today().isoformat()}
+    r = _request("GET", url, params=params)
+    n = len(r.json().get("refRates", []))
+    if n < 100:
+        raise RuntimeError(f"NY Fed {rate}: only {n} rows returned")
+    return _save(f"nyfed_{rate}.json", r.content, f"Federal Reserve Bank of New York: {rate.upper()}",
+                 url, f"GET startDate={start} endDate=<download date>")
+
+
+def rates_all(years: list[int] | None = None) -> None:
+    """Phase 5 inputs: SORA and other MAS rates, swap points, SOFR and EFFR."""
+    for y in years or range(C.MAS_RATES_FIRST_YEAR, dt.date.today().year + 1):
+        print("MAS rates", y, "...", domestic_rates_year(y).name)
+        time.sleep(1)
+    print("Swap points ...", swap_points().name)
+    for rate in C.NYFED_RATES:
+        print("NY Fed", rate, "...", nyfed_rate(rate).name)
+
+
 def trade_by_market(table: str) -> Path:
     """Monthly merchandise trade by market. The API is queried one market name at a time."""
     names = sorted({n for v in C.TRADE_MARKETS.values() for n in v} | {C.TRADE_TOTAL_ROW})
@@ -177,6 +247,7 @@ def download_all(fx_years: list[int] | None = None) -> None:
     for t in C.SINGSTAT_TABLES:
         print("Trade", t, "...", trade_by_market(t).name)
     print("Policy statements ...", len(policy_statements()))
+    rates_all()
 
 
 def update_recent() -> None:
@@ -186,5 +257,8 @@ def update_recent() -> None:
     from .parse import load_decisions
     load_decisions().to_csv(C.DATA / "mas_policy_decisions.csv", index=False)
     policy_statements()
+    domestic_rates_year(y); swap_points()
+    for rate in C.NYFED_RATES:
+        nyfed_rate(rate)
     if dt.date.today().month == 1:
-        fx_daily_year(y - 1)
+        fx_daily_year(y - 1); domestic_rates_year(y - 1)
