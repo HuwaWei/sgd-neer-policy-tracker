@@ -1,12 +1,127 @@
 # S$NEER Policy-Band Tracker
 
-MAS runs monetary policy through the trade-weighted Singapore dollar (S$NEER), managed inside an
-undisclosed band (slope, width, centre). This project reconstructs the basket, estimates the band,
-and tracks where the S$NEER sits in it.
+MAS steers the trade-weighted Singapore dollar (S$NEER) inside a band whose slope, width and centre it does
+not publish. This project reconstructs the basket from MAS's own data, estimates the band from MAS's policy
+wording, and tracks daily where the S$NEER sits in it.
 
-> Status: data, basket reconstruction ([docs/basket.md](docs/basket.md)), band inference
-> ([docs/band.md](docs/band.md)), the daily tracker with an event study ([docs/tracker.md](docs/tracker.md)) and
-> the rates link ([docs/rates.md](docs/rates.md)) are done. All band quantities are ESTIMATES.
+**Everything about the band (mid-point, edges, slope, position) is an ESTIMATE**, labelled as such in every
+table and chart.
+
+## Latest reading (8 Dec 2026)
+
+![tracker](output/figures/tracker_daily.png)
+
+| | |
+|---|---|
+| Last MAS weekly print | 142.05 (week ending 27 Nov 2026) |
+| Daily S$NEER proxy, 8 Dec 2026 | 142.21 (+0.06% over 1 week, +0.19% over 1 month) |
+| Estimated mid-point | 140.10 |
+| Position in band, pos_t (ESTIMATE) | **+0.75**, 80% range +0.11 to +0.94 |
+| Distance to ceiling / floor (ESTIMATE) | 0.50% / 3.50% |
+| Slope (ESTIMATE) | 1.25% a year |
+| Next MAS statement | no later than 29 Jan 2027 |
+
+The S$NEER is in the upper half of the band, matching MAS's own wording in October ("strengthened modestly
+within the upper half"). `make track` refreshes the data and regenerates this table in
+[`output/tables/tracker_summary.md`](output/tables/tracker_summary.md).
+
+## Headline results
+
+**1. The basket.** Weights estimated on a rolling three-year window track MAS's weekly S$NEER out of sample
+(Jan 2009 – Nov 2026, 935 weeks, 72 re-estimations, each forecast anchored on the last MAS print):
+
+| Basket | $R^2$, weekly changes | RMSE 1 week ahead | max abs 1 week | RMSE 13 weeks ahead | max abs 13 weeks |
+|---|---|---|---|---|---|
+| Rolling, weekly changes (used by the tracker) | 0.954 | 0.050% | 0.12% | 0.106% | 0.39% |
+| Rolling, levels | 0.954 | 0.053% | 0.17% | 0.106% | 0.33% |
+| Prior-year trade weights | 0.870 | 0.092% | 0.36% | 0.279% | 0.79% |
+
+The in-sample levels $R^2$ of 0.9996 is not a headline: the Durbin–Watson is 0.15, and baskets of pure
+random walks reach a median levels $R^2$ of 0.905 against the S$NEER. So the test that counts is changes,
+out of sample. Trade weights miss most on TWD: 13.9% of 2025 goods trade, but an estimated weight of about
+3–4%. ([basket.md](docs/basket.md))
+
+**2. The band.** MAS's statements say how slope, width and centre changed, not their values. Turning that
+wording into parameters and fitting it to the weekly S$NEER gives the band below. Two checks were not used
+in the fit: the band agrees with MAS's own description of where the S$NEER was in 48 of 55 statements, and
+1.4% of weeks fall outside it. ([band.md](docs/band.md))
+
+![band history](output/figures/band_history.png)
+
+**3. Around decisions.** Tightenings lift the S$NEER by about 0.4% on the day and 0.7% after a month.
+Easings do not weaken it on the day on average, and holds barely move it. There is no consensus data, so
+expected and surprise moves cannot be separated. ([tracker.md](docs/tracker.md))
+
+**4. Rates.** The 3M SGD rate implied by MAS's swap points (about 1.5%) matches SORA, about 2.4pp below USD
+rates. When USD rates are off zero, SGD rates sit below USD rates by about the band slope on average.
+Month to month, 1pp more slope goes with SGD rates about 0.4pp lower relative to USD (standard error 0.18).
+([rates.md](docs/rates.md))
+
+## Methodology
+
+**Data alignment.** MAS's S$NEER $S_t$ is the **average for the week ending Friday** $t$, published about a
+week later. Bilateral rates $e_{i,d}$ (units of currency $i$ per S\$, so a rise is SGD appreciation) are
+MAS's daily noon fixes. Each weekly regressor is the Mon–Fri mean of $\ln e_{i,d}$, never a Friday spot rate.
+
+**Basket.** Weights on the simplex, by constrained least squares on weekly log changes (and on levels for
+comparison):
+
+$$\Delta \ln S_t = \sum_{i=1}^{N} w_i\, \Delta \ln e_{i,t} + u_t, \qquad \sum_i w_i = 1,\; w_i \ge 0 .$$
+
+Out of sample, the weights from weeks before $T$ predict
+$\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i (\ln e_{i,T+h} - \ln e_{i,T})$.
+
+**Band.** The log mid-point is piecewise linear, re-anchored at each re-centring:
+
+$$m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t}{\tfrac12\,\text{width}_t} \in [-1, 1] \text{ inside the band}.$$
+
+"Re-centre at the prevailing level" fixes $L_s$ at the observed S$NEER. "Set at 0%" sets $g = 0$.
+"Increase slightly" adds one common step $\delta$, and an unqualified "increase" frees a new level. The rest
+is fitted by least squares. $\delta$ is fixed at 0.5pp rather than freely estimated (free: 0.715pp), because
+least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years. The 0.5pp value is
+checked against MAS's wording and band consistency. The half-width is ±2%, checked against the envelope of
+deviations. The uncertainty in pos_t comes from 1,000 draws over $\delta$, a block bootstrap of the slope
+levels, anchor error and the half-width.
+
+**Daily proxy.** Between prints, the basket's daily moves are chain-linked to the last weekly print $w^*$,
+relative to that week's average:
+
+$$\ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\big(\ln e_{i,d} - \bar\ell_{i,w^*}\big).$$
+
+Out of sample, its weekly mean misses MAS's next print by 0.053% RMSE (2009–2026).
+
+**Rates.** Interest parity against the basket gives $i^{SGD} - i^{USD} \approx -g + (i^{*} - i^{USD}) + \rho$.
+Covered parity gives $r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d$ from US\$/S\$ swap points.
+
+## Limitations
+
+* **MAS's basket, band and interventions are confidential.** Weights and band parameters are inferred and can
+  be wrong in ways the fit cannot reveal.
+* **Spurious levels fit.** All series are near random walks. Inference uses changes and out-of-sample
+  tests, and a random-walk placebo calibrates the levels $R^2$.
+* **2010–12 is poorly identified.** The unqualified "increase" of Apr 2010 is estimated at about 5% a year,
+  and the S$NEER falls 3.9% below the estimated mid in late 2011. **2016–2020 has no re-centring anchor.**
+  Five of the seven disagreements with MAS's wording fall there, which suggests the mid is about 1% too high.
+* **Assumptions, not estimates:** "very slightly" = $\delta/2$, "widen slightly" = +0.5pp, one $\delta$ for
+  all years, and ±2% width.
+* **The tracker assumes policy is unchanged since the last statement.** An off-cycle move invalidates the
+  band until the statement is parsed.
+* **Event study and rates are correlations on small samples.** With no consensus data, expected and
+  surprise moves can't be separated. Rates are compared with USD only, not a basket of foreign rates. MAS
+  publishes only the last 10 swap-point fixes, so that history starts in Nov 2026.
+
+## How to run
+
+```bash
+python3 -m pip install -r requirements.txt
+make download            # all raw files from MAS, SingStat and the New York Fed (a few minutes)
+make all                 # tests, then every table and chart from the cached files
+make track               # daily: fetch the latest data, rebuild, print the summary table
+make track OFFLINE=1     # the same without downloading
+```
+
+Outputs go to [`output/tables`](output/tables) and [`output/figures`](output/figures). Pass
+`PY=path/to/python` to use a specific interpreter.
 
 ## Data
 
@@ -15,25 +130,24 @@ and tracks where the S$NEER sits in it.
 | S$NEER index (Jan 1999 = 100) | [MAS statistics](https://www.mas.gov.sg/statistics/exchange-rates/s$neer) | weekly **average**, week ending Friday | Jan 1999 – latest |
 | SGD bilateral rates, 21 currencies | [MAS Financial Database](https://eservices.mas.gov.sg/Statistics/msb/ExchangeRates.aspx) | daily, interbank mid around noon SGT | 2003 – latest (INR from 2006; CAD, QAR, SAR, AED, VND from 2008) |
 | Policy decisions (slope, width, centre) | [MAS past monetary policy decisions](https://www.mas.gov.sg/monetary-policy/past-monetary-policy-decisions) | per statement | Feb 2001 – latest → [`data/mas_policy_decisions.csv`](data/mas_policy_decisions.csv) |
+| Band-position wording | MAS Monetary Policy Statements, hand-coded | per statement | 2002 – latest → [`data/mas_band_position_statements.csv`](data/mas_band_position_statements.csv) |
 | SORA | [MAS domestic interest rates](https://eservices.mas.gov.sg/Statistics/dir/DomesticInterestRates.aspx) | daily | Jul 2005 – latest |
 | EFFR, SOFR | [New York Fed](https://www.newyorkfed.org/markets/reference-rates) (FRED was unreachable) | daily | EFFR Jul 2000, SOFR Apr 2018 – latest |
 | US$/S$ forward swap points | [MAS](https://www.mas.gov.sg/statistics/exchange-rates/swap-points) | daily fixes | only the latest 10 are published; archived from 23 Nov 2026 |
 | Merchandise trade by market | SingStat Table Builder M451491 / M451521 (Enterprise Singapore) | monthly, S$ million | Jan 2003 – latest |
 
-Every download is logged in [`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv) with URL, UTC
-timestamp, size and SHA-256. The daily FX files are MAS's published rates, which MAS obtains from
-Refinitiv and disseminates for information; they are cached here unchanged so results reproduce offline.
+Every download is logged in [`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv) with URL, UTC timestamp, size
+and SHA-256. The daily FX files are MAS's published rates, which MAS obtains from Refinitiv and disseminates
+for information. They are cached unchanged so the results reproduce offline.
 
-**Exchange-rate convention.** MAS quotes S$ per unit of foreign currency. The model uses the inverse,
-$e_{i,t}$ = units of currency $i$ per S$, so a rise is an SGD appreciation, like a rise in the S$NEER.
+## Layout
 
-## Run
-
-```bash
-python3 -m pip install -r requirements.txt
-make download   # raw files from MAS and SingStat
-make all        # tests, then rebuild derived data
-make track      # daily use: fetch the latest MAS data, rebuild everything, print the summary table
+```
+src/sneer/      download, parse, basket, band, proxy, tracker, rates (+ *_report.py for tables and charts)
+docs/           basket.md, band.md, tracker.md, rates.md: full methodology, results and limitations
+data/           raw downloads + manifest, MAS decision history, hand-coded band-position wording
+output/         tables (md/csv/json) and figures, all regenerated by `make all`
+tests/          pytest, including hand-checked toy examples
 ```
 
 ## Related
