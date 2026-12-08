@@ -24,6 +24,19 @@ MAS_SNEER_API = "https://www.mas.gov.sg/api/v1/MAS/chart/rev/sneer"
 MAS_FX_FORM = "https://eservices.mas.gov.sg/Statistics/msb/ExchangeRates.aspx"
 MAS_FX_FIRST_YEAR = 2003  # first year requested; daily coverage per currency is checked on parse
 
+# Phase 5 (rates link). SGD money-market rates: MAS domestic interest rates form (daily).
+MAS_RATES_FORM = "https://eservices.mas.gov.sg/Statistics/dir/DomesticInterestRates.aspx"
+MAS_RATES_COLUMNS = ["SORA"]   # checkbox label; compounded rates are computed in rates.py
+MAS_RATES_FIRST_YEAR = 2005
+# US$/S$ forward swap points (Bloomberg fixings, published by MAS). The API serves only the latest ~10
+# fixes, so every update also appends them to an archive.
+MAS_SWAP_PAGE = "https://www.mas.gov.sg/statistics/exchange-rates/swap-points"
+MAS_SWAP_API = "https://www.mas.gov.sg/api/v1/MAS/chart/rev/swappoint"
+# USD overnight rates from the New York Fed Markets API (the originator of FRED's SOFR/EFFR series;
+# FRED itself was unreachable from this machine).
+NYFED_API = "https://markets.newyorkfed.org/api/rates/{kind}/{rate}/search.json"
+NYFED_RATES = {"sofr": ("secured", "2018-04-02"), "effr": ("unsecured", "2000-07-03")}
+
 # Policy decisions since the first Monetary Policy Statement (Feb 2001).
 MAS_DECISIONS_PAGE = "https://www.mas.gov.sg/monetary-policy/past-monetary-policy-decisions"
 

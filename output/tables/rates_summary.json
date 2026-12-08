@@ -1,0 +1,27 @@
+{
+ "months": 251,
+ "start": "2006-01",
+ "end": "2026-11",
+ "gap_mean": -0.77,
+ "corr_gap_slope": -0.09,
+ "corr_gap_pos": -0.3,
+ "latest_month": {
+  "sora": 1.57,
+  "effr": 3.88,
+  "slope_est": 1.25,
+  "pos_est": 0.72,
+  "gap": -2.31
+ },
+ "cip_latest": {
+  "usd_sgd_spot": 1.295,
+  "points_3m": -77.38,
+  "sofr": 3.91,
+  "sora": 1.558,
+  "implied_sgd_3m": 1.544,
+  "implied_gap_3m": -2.366,
+  "sora_minus_sofr": -2.352
+ },
+ "cip_latest_date": "2026-12-04",
+ "cip_days": 9,
+ "sofr_minus_effr_median_bp_2022on": -2.0
+}
