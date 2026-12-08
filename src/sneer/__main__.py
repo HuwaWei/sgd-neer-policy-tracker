@@ -23,8 +23,11 @@ from . import download, parse
 def build_data() -> None:
     dec = parse.load_decisions()
     out = C.DATA / "mas_policy_decisions.csv"
-    dec.to_csv(out, index=False)
-    print(f"Wrote {out.relative_to(C.ROOT)}: {len(dec)} decisions "
+    if (C.RAW / "mas_past_policy_decisions.html").exists():
+        dec.to_csv(out, index=False)
+    else:
+        print("MAS decisions page not downloaded: using the committed table (run `make download` to refresh)")
+    print(f"{out.relative_to(C.ROOT)}: {len(dec)} decisions "
           f"{dec['date'].min()} to {dec['date'].max()}, {int(dec['off_cycle'].sum())} off-cycle")
 
     s = parse.load_sneer()

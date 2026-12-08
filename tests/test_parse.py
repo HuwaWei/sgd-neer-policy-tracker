@@ -48,7 +48,7 @@ def test_sneer_parse_sorted_fridays():
     payload = {"elements": [{"date": "2026-11-27", "value": 142.05}, {"date": "2026-11-20", "value": 141.97}]}
     s = parse.parse_sneer(payload)
     assert s.index.is_monotonic_increasing and (s.index.day_of_week == 4).all()
-    assert s.iloc[-1] == 142.05
+    assert s.loc["2026-11-27"] == 142.05            # a fixed past print, so new weeks don't break it
 
 
 @pytest.mark.skipif(not (C.RAW / "mas_past_policy_decisions.html").exists(), reason="raw page not downloaded")
@@ -69,3 +69,12 @@ def test_committed_decisions_csv_matches_parser():
     if (C.RAW / "mas_past_policy_decisions.html").exists():
         fresh = parse.load_decisions()
         assert committed["date"].tolist() == fresh["date"].astype(str).tolist()
+
+
+def test_decisions_csv_round_trip(tmp_path):
+    """The committed table reads back into exactly the parser's frame (used when the page isn't downloaded)."""
+    df = parse.parse_decisions((FIX / "decisions_snippet.html").read_text())
+    df.to_csv(tmp_path / "d.csv", index=False)
+    back = parse.decisions_from_csv(tmp_path / "d.csv")
+    pd.testing.assert_frame_equal(df.reset_index(drop=True), back, check_dtype=False)
+    assert type(back["date"].iloc[0]) is type(df["date"].iloc[0])

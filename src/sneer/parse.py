@@ -110,8 +110,20 @@ def parse_decisions(html: str) -> pd.DataFrame:
 
 
 def load_decisions(path: Path | None = None) -> pd.DataFrame:
+    """Parse MAS's decisions page. The page itself is not committed: in a fresh clone that has not run
+    `make download`, fall back to the committed table it was parsed into (data/mas_policy_decisions.csv)."""
+    if path is None and not (C.RAW / "mas_past_policy_decisions.html").exists():
+        return decisions_from_csv()
     path = path or C.RAW / "mas_past_policy_decisions.html"
     return parse_decisions(path.read_text(encoding="utf-8"))
+
+
+def decisions_from_csv(path: Path | None = None) -> pd.DataFrame:
+    """Read data/mas_policy_decisions.csv back into exactly the frame parse_decisions returns."""
+    df = pd.read_csv(path or C.DATA / "mas_policy_decisions.csv", keep_default_na=False, dtype=str)
+    df["date"] = pd.to_datetime(df["date"]).dt.date
+    df["off_cycle"] = df["off_cycle"].map({"True": True, "False": False}).astype(bool)
+    return df
 
 
 # --- S$NEER --------------------------------------------------------------------
