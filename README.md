@@ -16,8 +16,8 @@ and tracks where the S$NEER sits in it.
 | Merchandise trade by market | SingStat Table Builder M451491 / M451521 (Enterprise Singapore) | monthly, S$ million | Jan 2003 – latest |
 
 Every download is logged in [`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv) with URL, UTC
-timestamp, size and SHA-256. MAS daily FX rates are sourced by MAS from Refinitiv, so they are not
-redistributed here: `make download` fetches them.
+timestamp, size and SHA-256. The daily FX files are MAS's published rates, which MAS obtains from
+Refinitiv and disseminates for information; they are cached here unchanged so results reproduce offline.
 
 **Exchange-rate convention.** MAS quotes S$ per unit of foreign currency. The model uses the inverse,
 $e_{i,t}$ = units of currency $i$ per S$, so a rise is an SGD appreciation, like a rise in the S$NEER.
