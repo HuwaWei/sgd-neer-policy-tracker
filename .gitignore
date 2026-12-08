@@ -29,3 +29,5 @@ data/processed/
 # MAS web page HTML is not committed: only the parsed table (data/mas_policy_decisions.csv) is.
 # Re-download with `make download`; its checksum is in data/raw/MANIFEST.csv.
 data/raw/mas_past_policy_decisions.html
+# MAS statement pages: only the extracted band-position sentences are committed.
+data/raw/mps/

@@ -4,8 +4,8 @@ MAS runs monetary policy through the trade-weighted Singapore dollar (S$NEER), m
 undisclosed band (slope, width, centre). This project reconstructs the basket, estimates the band,
 and tracks where the S$NEER sits in it.
 
-> Status: data layer and basket reconstruction ([docs/basket.md](docs/basket.md)) are done. The band
-> estimate and the daily tracker are being added.
+> Status: data, basket reconstruction ([docs/basket.md](docs/basket.md)) and band inference
+> ([docs/band.md](docs/band.md)) are done. The daily tracker is being added.
 
 ## Data
 

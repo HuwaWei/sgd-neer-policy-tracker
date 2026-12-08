@@ -4,6 +4,7 @@ download   fetch every raw file (S$NEER, decisions page, daily FX 2003-today, tr
 update     refresh only S$NEER, decisions and the current year of FX
 data       rebuild data/mas_policy_decisions.csv and print a data-coverage report
 basket     estimate the basket (Phase 2): tables in output/tables, charts in output/figures
+band       estimate the policy band and position in band (Phase 3)
 """
 from __future__ import annotations
 
@@ -60,6 +61,10 @@ def main(argv: list[str]) -> int:
         import json
         from . import basket_report
         print(json.dumps(basket_report.run(), indent=1))
+    elif cmd == "band":
+        import json
+        from . import band_report
+        print(json.dumps(band_report.run(), indent=1, default=str))
     else:
         print(__doc__)
         return 1

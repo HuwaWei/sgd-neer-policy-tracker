@@ -198,3 +198,19 @@ def load_trade_by_currency(raw: Path | None = None) -> pd.DataFrame:
     by_ccy = pd.DataFrame({ccy: total[names].sum(axis=1, min_count=1) for ccy, names in C.TRADE_MARKETS.items()})
     by_ccy["TOTAL"] = total[C.TRADE_TOTAL_ROW]
     return by_ccy
+
+
+# --- band-position wording in each Monetary Policy Statement ----------------------------
+_POSITION = re.compile(
+    r"(?i)(upper|lower) (half|end|bound)|mid-?point|middle of the|centre of the policy band|top of the|"
+    r"in line with the (appreciating )?policy band")
+
+
+def position_sentences(html_text: str, max_chars: int = 400) -> str:
+    """Sentences of an MPS that describe where the S$NEER sits in the policy band."""
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html_text, flags=re.S)
+    t = re.sub(r"\s+", " ", htmlmod.unescape(_TAG.sub(" ", t)))
+    sents = [s.strip() for s in re.split(r"(?<=[.;])\s", t)
+             if _POSITION.search(s) and "NEER" in s and not s.strip().startswith("MAS will")]
+    sents = [re.sub(r"^(Chart 1 [^2]*?2 )", "", s) for s in sents]
+    return " | ".join(sents)[:max_chars]
