@@ -58,11 +58,34 @@ def daily_frame(ctx: dict, seed: int = 5) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     y = d.loc[recent, "ln_proxy"].values[None, :] + rng.normal(0, PROXY_SD, (len(mids), 1))
     q = np.nanquantile((y - mids) / hws, [0.10, 0.90], axis=0)
-    out.loc[recent, "pos_p10"], out.loc[recent, "pos_p90"] = q[0], q[1]
+    out.loc[recent, "pos_est_p10"], out.loc[recent, "pos_est_p90"] = q[0], q[1]
     return out
 
 
-def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float) -> pd.DataFrame:
+SENS_DELTAS = (0.0045, 0.005, 0.006)   # step sizes the two checks in band.md cannot tell apart (0.45-0.60pp)
+
+
+def delta_sensitivity(ctx: dict, daily: pd.DataFrame, deltas=SENS_DELTAS) -> pd.DataFrame:
+    """Latest pos_t and room to the band edges if the band is refitted with another step size delta.
+
+    MAS's wording agreement and the share of weeks outside the band are flat for delta in 0.45-0.60pp
+    (band_delta_scan), so the choice of 0.50pp within that range is a convention, not an estimate.
+    """
+    d = daily.index[-1]
+    ln = daily["ln_proxy"].iloc[-1]
+    hw = BD.half_width_path(ctx["st"], [d], HALF_WIDTH, HALF_WIDTH + WIDE_EXTRA)[0]
+    rows = []
+    for delta in deltas:
+        f = BD.fit_band(ctx["st"], ctx["wk"], delta)
+        mid = f.mid([d])[0]
+        rows.append({"delta_pp": 100 * delta, "slope_est_pct_pa": 100 * BD.slope_at(ctx["st"], f.theta, [d])[0],
+                     "mid_est": np.exp(mid), "pos_est": (ln - mid) / hw,
+                     "to_ceiling_pct_est": 100 * (mid + hw - ln), "to_floor_pct_est": 100 * (ln - mid + hw)})
+    return pd.DataFrame(rows).set_index("delta_pp")
+
+
+def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float,
+                  sens: pd.DataFrame | None = None) -> pd.DataFrame:
     """Latest reading. Changes are over 7 and 30 calendar days (last observation on or before)."""
     last = daily.iloc[-1]
     d = daily.index[-1]
@@ -78,11 +101,18 @@ def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float) -> pd
         ("Change over 1 week / 1 month (7 / 30 calendar days)", f"{chg(7, '', True):+.2f}% / {chg(30, '', True):+.2f}%"),
         ("Estimated mid-point", f"{last['mid_est']:.2f}"),
         ("Position in band, pos_t (ESTIMATE)",
-         f"{last['pos_est']:+.2f} (80% range {last['pos_p10']:+.2f} to {last['pos_p90']:+.2f})"),
+         f"{last['pos_est']:+.2f} (80% range {last['pos_est_p10']:+.2f} to {last['pos_est_p90']:+.2f})"),
         ("pos_t change over 1 week / 1 month (ESTIMATE)", f"{chg(7, 'pos_est', False):+.2f} / {chg(30, 'pos_est', False):+.2f}"),
         ("Distance to ceiling / floor (ESTIMATE)",
          f"{100 * np.log(last['upper_est'] / last['proxy']):.2f}% / {100 * np.log(last['proxy'] / last['lower_est']):.2f}%"),
         ("Slope of band (ESTIMATE)", f"{slope_pct:.2f}% p.a."),
+    ]
+    if sens is not None:
+        lo, hi = sens.index.min(), sens.index.max()
+        rows.append((f"pos_t if step size delta = {lo:.2f} / {hi:.2f}pp instead of 0.50pp (ESTIMATE)",
+                     f"{sens.loc[lo, 'pos_est']:+.2f} / {sens.loc[hi, 'pos_est']:+.2f} "
+                     f"(ceiling {sens.loc[lo, 'to_ceiling_pct_est']:.2f}% / {sens.loc[hi, 'to_ceiling_pct_est']:.2f}% away)"))
+    rows += [
         ("Next MAS statement", f"{NEXT_MPS['qualifier']} {pd.Timestamp(NEXT_MPS['date']):%d %b %Y} ({NEXT_MPS['source']})"),
     ]
     return pd.DataFrame(rows, columns=["", "value"]).set_index("")
@@ -131,7 +161,7 @@ def event_study(fx: pd.DataFrame, dec: pd.DataFrame, W: pd.DataFrame,
             paths.append({"date": D.date(), "stance": r["stance"], "kind": kind, "h": h, "move_pct": m, "pos": p})
         rows.append({"date": D.date(), "stance": r["stance"], "kind": kind, "off_cycle": r["off_cycle"],
                      "move_day0_pct": move[-lo], "move_to_t5_pct": move[-lo + 5], "move_to_t20_pct": move[-1],
-                     "pos_t_minus1": pos[-lo - 1], "pos_t20": pos[-1]})
+                     "pos_est_t_minus1": pos[-lo - 1], "pos_est_t20": pos[-1]})
     return pd.DataFrame(paths), pd.DataFrame(rows).set_index("date")
 
 
@@ -142,7 +172,9 @@ def run(ctx: dict | None = None) -> dict:
     daily = daily_frame(ctx)
     daily.to_csv(C.PROCESSED / "tracker_daily.csv", float_format="%.6f")
     slope = 100 * BD.slope_at(ctx["st"], ctx["fit"].theta, [daily.index[-1]])[0]
-    tab = summary_table(daily, ctx["sneer"], slope)
+    sens = delta_sensitivity(ctx, daily)
+    _write(sens, "tracker_delta_sensitivity", ".2f")
+    tab = summary_table(daily, ctx["sneer"], slope, sens)
     OUT_T.mkdir(parents=True, exist_ok=True)
     (OUT_T / "tracker_summary.md").write_text(tab.to_markdown() + "\n\nAll band quantities are ESTIMATES.\n")
     last = daily.iloc[-1]
@@ -150,9 +182,11 @@ def run(ctx: dict | None = None) -> dict:
                "last_mas_print": round(float(ctx["sneer"].iloc[-1]), 3),
                "last_mas_week": f"{ctx['sneer'].index[-1]:%Y-%m-%d}",
                "mid_est": round(float(last["mid_est"]), 3), "pos_est": round(float(last["pos_est"]), 3),
-               "pos_p10": round(float(last["pos_p10"]), 3), "pos_p90": round(float(last["pos_p90"]), 3),
+               "pos_est_p10": round(float(last["pos_est_p10"]), 3), "pos_est_p90": round(float(last["pos_est_p90"]), 3),
                "to_ceiling_pct_est": round(100 * float(np.log(last["upper_est"] / last["proxy"])), 3),
                "to_floor_pct_est": round(100 * float(np.log(last["proxy"] / last["lower_est"])), 3),
+               "delta_sensitivity": {f"{k:.2f}pp": {c: round(float(v), 3) for c, v in r.items()}
+                                     for k, r in sens.iterrows()},
                "next_mps": NEXT_MPS}
     (OUT_T / "tracker_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
@@ -189,13 +223,13 @@ def _charts(daily: pd.DataFrame, paths: pd.DataFrame, ctx: dict) -> None:
     last = x.iloc[-1]
     a1.set_title(f"S$NEER tracker to {x.index[-1]:%d %b %Y}: proxy {last['proxy']:.2f}, "
                  f"pos_t {last['pos_est']:+.2f} (ESTIMATES; dotted lines = MAS decisions)", loc="left", color=INK)
-    a2.fill_between(x.index, x["pos_p10"], x["pos_p90"], color="#84b9f3", lw=0, label="80% range")
+    a2.fill_between(x.index, x["pos_est_p10"], x["pos_est_p90"], color="#84b9f3", lw=0, label="80% range")
     a2.plot(x.index, x["pos_est"], color=SERIES[0], lw=1.5, label="pos_t, central estimate")
     for v in (-1, 1):
         a2.axhline(v, color=INK2, lw=0.9, ls="--")
     a2.axhline(0, color=INK2, lw=0.6)
     a2.set_ylim(-1.3, 1.3)
-    a2.set_ylabel("pos_t")
+    a2.set_ylabel("pos_t (ESTIMATE)")
     a2.legend(loc="lower left", fontsize=8, ncol=2)
     a2.xaxis.set_major_formatter(mdates.ConciseDateFormatter(a2.xaxis.get_major_locator()))
     fig.tight_layout()

@@ -2,6 +2,8 @@
  "delta_pp_used": 0.5,
  "delta_pp_free_ls": 0.715,
  "statements_agree": "48/55",
+ "labels_supported_by_mas_text": "55/55",
+ "labels_not_supported": [],
  "weeks_outside_band_pct": 1.37,
  "latest": {
   "week_ending": "2026-11-27",
@@ -9,11 +11,11 @@
   "mid_est": 140.03,
   "deviation_from_mid_pct_est": 1.43,
   "pos_est": 0.72,
-  "pos_80pct": [
+  "pos_est_80pct": [
    0.08,
    0.9
   ],
-  "pos_95pct": [
+  "pos_est_95pct": [
    -0.03,
    1.11
   ],

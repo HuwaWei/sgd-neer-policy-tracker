@@ -1,4 +1,4 @@
-from,to,mas_slope_wording,slope_est_pct_pa,slope_p10,slope_p90,slope_ls_free_delta
+from,to,mas_slope_wording,slope_est_pct_pa,slope_est_p10,slope_est_p90,slope_est_free_delta
 2001-07-12,2004-04-12,Set at 0%,0.000000,0.000000,0.000000,0.000000
 2004-04-12,2007-10-10,Increase,2.421551,2.372345,2.788349,2.415083
 2007-10-10,2008-10-10,Increase slightly,2.921551,2.909222,3.346303,3.129650

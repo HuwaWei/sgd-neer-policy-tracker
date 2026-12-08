@@ -33,7 +33,8 @@ r^{SGD} = \Big[\tfrac{F}{S}\big(1 + r^{USD} \tfrac{d}{360}\big) - 1\Big]\tfrac{3
 
 FRED, the usual source for EFFR and SOFR, timed out from this machine, so both come from the New York Fed,
 which publishes them (FRED re-publishes the same series). MAS's swap-points feed has no history, so every
-`make track` appends the latest fixes to `data/raw/mas_swap_points_archive.csv`. The archive starts on
+`make track` appends the latest fixes to a local archive, `data/raw/mas_swap_points_archive.csv`. It is not
+committed, because the fixes are Bloomberg data. The archive starts on
 23 Nov 2026. Before that, the historical CIP-implied swap points are represented by the SORA–USD rate gap they
 imply.
 

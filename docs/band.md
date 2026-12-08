@@ -45,8 +45,8 @@ then tilts the mid toward the S$NEER, which here pushes $\delta$ up to 0.715pp. 
 Oct 2022 – Nov 2026 the mid-point moves by about 2% between $\delta = 0.5$ and $0.715$, which is a whole
 half-band.
 
-So $\delta$ is fixed at the market convention of **0.50pp** and checked against two kinds of evidence the fit
-does not use ([`band_delta_scan`](../output/tables/band_delta_scan.md)):
+So $\delta$ is fixed at the market convention of **0.50pp**. Two kinds of evidence the fit does not use narrow
+the range but **do not pin $\delta$ down** ([`band_delta_scan`](../output/tables/band_delta_scan.md)):
 
 | $\delta$ (pp) | MAS wording agrees | weeks outside band | latest pos |
 |---|---|---|---|
@@ -56,10 +56,14 @@ does not use ([`band_delta_scan`](../output/tables/band_delta_scan.md)):
 | 0.60 | 48/55 | 1.5% | 0.23 |
 | 0.715 (free least squares) | 44/55 | 1.5% | −0.32 |
 
-1. **MAS's own description.** Every statement since 2002 says where the S$NEER has been ("upper half",
-   "close to the top", "slightly below the mid-point"). These descriptions were hand-coded from the statement
-   text ([`data/mas_band_position_statements.csv`](../data/mas_band_position_statements.csv); the extracted
-   sentences are kept next to each label). Each is compared with the estimated pos_t over the period since
+1. **MAS's own description.** 51 of the 59 statements after Jan 2002 say where the S$NEER has been
+   ("upper half", "close to the top", "slightly below the mid-point"), giving 55 labels. These were
+   **hand-coded by the author** from the statement text
+   ([`data/mas_band_position_statements.csv`](../data/mas_band_position_statements.csv), with MAS's sentences
+   stored next to each label). A mechanical check confirms that every label's stored sentence contains the
+   matching phrase (55/55, `labels_supported_by_mas_text` in
+   [`band_summary.json`](../output/tables/band_summary.json)). Whether a sentence describes the whole period
+   or the latest weeks is still a judgement, and no independent reader has checked the labels. Each is compared with the estimated pos_t over the period since
    the previous decision, or over the two weeks before the statement. Rules: upper means pos > 0, lower
    means pos < 0, top means pos > 0.5, and mid means |pos| < 0.5. Agreement falls once $\delta$ goes above
    about 0.65pp. With the free least-squares $\delta$, the S$NEER would now be in the lower half; MAS says
@@ -67,10 +71,14 @@ does not use ([`band_delta_scan`](../output/tables/band_delta_scan.md)):
 2. **Band consistency.** If $\delta \le 0.45$pp, the S$NEER spends 5–14% of weeks outside a ±2% band.
    MAS says it manages the S$NEER within the band, and at 0.50pp that share drops to 1.4%.
 
+Together the checks rule out $\delta \le 0.45$pp and $\delta \ge 0.65$pp. **Within 0.50–0.60pp both are flat**
+(48/55 agreement, 1.4–1.5% of weeks outside), so choosing 0.50pp inside that range is a convention, not an
+estimate. It matters: the latest pos is +0.72 at 0.50pp but +0.23 at 0.60pp, about 1.5% rather than 0.5% below
+the ceiling. The tracker reports this sensitivity next to every reading
+([`tracker_delta_sensitivity`](../output/tables/tracker_delta_sensitivity.md)).
+
 The uncertainty bands therefore draw $\delta$ from 0.45–0.65pp. The implied current slope is **1.25% p.a.**
-(1.17–1.57% at the 10th–90th percentiles). This equals the 1.25% bank economists estimated after the July 2026
-move (CIMB, JPMorgan, MUFG). Those estimates use the same 50bp convention, so this agreement is not independent
-evidence. The independent evidence is the two checks above.
+(1.17–1.57% at the 10th–90th percentiles).
 
 ## Width
 

@@ -19,10 +19,13 @@ table and chart.
 | Position in band, pos_t (ESTIMATE) | **+0.75**, 80% range +0.11 to +0.94 |
 | Distance to ceiling / floor (ESTIMATE) | 0.50% / 3.50% |
 | Slope (ESTIMATE) | 1.25% a year |
+| **Sensitivity:** if the step size is 0.60pp, not 0.50pp | pos_t +0.26, ceiling 1.48% away (ESTIMATE) |
 | Next MAS statement | no later than 29 Jan 2027 |
 
 The S$NEER is in the upper half of the band, matching MAS's own wording in October ("strengthened modestly
-within the upper half"). `make track` refreshes the data and regenerates this table in
+within the upper half"). **How close it is to the ceiling is much less certain than the central estimate
+suggests.** It hinges on the size of one "slight" slope change, $\delta$, which the data cannot pin down within
+0.50–0.60pp (see Methodology). At 0.60pp the S$NEER is only about a quarter of the way from the mid-point to the ceiling, not near the top. `make track` refreshes the data and regenerates this table in
 [`output/tables/tracker_summary.md`](output/tables/tracker_summary.md).
 
 ## Headline results
@@ -43,8 +46,10 @@ out of sample. Trade weights miss most on TWD: 13.9% of 2025 goods trade, but an
 
 **2. The band.** MAS's statements say how slope, width and centre changed, not their values. Turning that
 wording into parameters and fitting it to the weekly S$NEER gives the band below. Two checks were not used
-in the fit: the band agrees with MAS's own description of where the S$NEER was in 48 of 55 statements, and
-1.4% of weeks fall outside it. ([band.md](docs/band.md))
+in the fit: the band agrees with MAS's own description of where the S$NEER was in 48 of 55 cases (labels
+hand-coded by the author from the statement sentences, which are stored with each label), and 1.4% of weeks
+fall outside it. Neither check separates a 0.50pp from a 0.60pp step size, which moves the current reading a
+lot (see Latest reading). ([band.md](docs/band.md))
 
 ![band history](output/figures/band_history.png)
 
@@ -77,9 +82,10 @@ $$m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t
 
 "Re-centre at the prevailing level" fixes $L_s$ at the observed S$NEER. "Set at 0%" sets $g = 0$.
 "Increase slightly" adds one common step $\delta$, and an unqualified "increase" frees a new level. The rest
-is fitted by least squares. $\delta$ is fixed at 0.5pp rather than freely estimated (free: 0.715pp), because
-least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years. The 0.5pp value is
-checked against MAS's wording and band consistency. The half-width is ±2%, checked against the envelope of
+is fitted by least squares. $\delta$ is fixed at the 0.5pp market convention rather than freely estimated
+(free: 0.715pp), because least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years.
+Two checks the fit does not use (MAS's band-position wording, and the share of weeks outside ±2%) rule out
+$\delta \le 0.45$pp and $\delta \ge 0.65$pp but cannot separate 0.50 from 0.60pp, so 0.5pp is a convention. The half-width is ±2%, checked against the envelope of
 deviations. The uncertainty in pos_t comes from 1,000 draws over $\delta$, a block bootstrap of the slope
 levels, anchor error and the half-width.
 
@@ -114,10 +120,10 @@ Covered parity gives $r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d$ fr
 
 ```bash
 python3 -m pip install -r requirements.txt
-make download            # all raw files from MAS, SingStat and the New York Fed (a few minutes)
-make all                 # tests, then every table and chart from the cached files
+make download            # required first: raw files from MAS, SingStat and the New York Fed (about 5 minutes)
+make all                 # tests, then every table and chart from the downloaded files
 make track               # daily: fetch the latest data, rebuild, print the summary table
-make track OFFLINE=1     # the same without downloading
+make track OFFLINE=1     # the same from the files already downloaded
 ```
 
 Outputs go to [`output/tables`](output/tables) and [`output/figures`](output/figures). Pass
@@ -137,8 +143,14 @@ Outputs go to [`output/tables`](output/tables) and [`output/figures`](output/fig
 | Merchandise trade by market | SingStat Table Builder M451491 / M451521 (Enterprise Singapore) | monthly, S$ million | Jan 2003 – latest |
 
 Every download is logged in [`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv) with URL, UTC timestamp, size
-and SHA-256. The daily FX files are MAS's published rates, which MAS obtains from Refinitiv and disseminates
-for information. They are cached unchanged so the results reproduce offline.
+and SHA-256, so a fresh download can be checked byte for byte against the files behind these results.
+
+**Data rights.** MAS's datasets (S$NEER, SORA) are used under MAS's
+[Terms of Use](https://www.mas.gov.sg/terms-of-use), with attribution to MAS; NY Fed and SingStat data are
+public with attribution. MAS's daily FX rates (from Refinitiv) and swap points (from Bloomberg) are third-party
+data that MAS's licence does not extend to, so **they are not redistributed in this repository**:
+`make download` fetches them from MAS for your own use. Policy-statement excerpts are short quotations, with
+dates, from MAS's published statements.
 
 ## Layout
 

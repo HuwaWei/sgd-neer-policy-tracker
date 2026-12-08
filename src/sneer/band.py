@@ -291,6 +291,18 @@ _RULES = {
 }
 
 
+# A hand-coded label counts as supported only if its stored MAS sentence contains one of these phrases.
+LABEL_KEYWORDS = {"upper": ("upper half",), "lower": ("lower half",),
+                  "top": ("upper end", "upper bound", "top of the"),
+                  "mid": ("mid-point", "centre of the policy band", "middle of the policy band")}
+
+
+def label_supported(label: str, text: str) -> bool:
+    """Mechanical check that MAS's own stored sentence backs a hand-coded label."""
+    t = (text or "").lower()
+    return any(k in t for k in LABEL_KEYWORDS.get(label, ()))
+
+
 def score_statements(pos: pd.Series, labels: pd.DataFrame, decisions: pd.DataFrame,
                      wk: pd.DataFrame) -> pd.DataFrame:
     """Compare estimated pos_t with MAS's wording in each statement.
@@ -317,8 +329,9 @@ def score_statements(pos: pd.Series, labels: pd.DataFrame, decisions: pd.DataFra
             if sel.empty:
                 continue
             p = float(sel.mean())
-            rows.append({"date": D.date(), "kind": kind, "mas_label": lab, "model_pos": p,
-                         "agree": bool(_RULES[lab](p))})
+            rows.append({"date": D.date(), "kind": kind, "mas_label": lab, "model_pos_est": p,
+                         "agree": bool(_RULES[lab](p)),
+                         "text_supports_label": label_supported(lab, r.get("mas_text", ""))})
     return pd.DataFrame(rows)
 
 

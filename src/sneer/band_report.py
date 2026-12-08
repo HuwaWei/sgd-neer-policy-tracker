@@ -63,7 +63,7 @@ def run(ctx: dict | None = None) -> dict:
     weekly = pd.DataFrame({
         "sneer": np.exp(wk["y"]), "mid_est": np.exp(mid), "upper_est": np.exp(mid + hw),
         "lower_est": np.exp(mid - hw), "half_width_est": hw, "pos_est": pos,
-        "pos_p025": q[0], "pos_p10": q[1], "pos_p50": q[2], "pos_p90": q[3], "pos_p975": q[4],
+        "pos_est_p025": q[0], "pos_est_p10": q[1], "pos_est_p50": q[2], "pos_est_p90": q[3], "pos_est_p975": q[4],
         "decision_week": wk["decision_week"],
     }, index=wk.index)
     C.PROCESSED.mkdir(parents=True, exist_ok=True)
@@ -79,8 +79,8 @@ def run(ctx: dict | None = None) -> dict:
         slopes.append({"from": s_.date(), "to": min(e_, sneer.index[-1]).date(),
                        "mas_slope_wording": d["mas_slope_text"].iloc[0] if len(d) else "",
                        "slope_est_pct_pa": 100 * c @ fit.theta,
-                       "slope_p10": np.quantile(draws_g, 0.10), "slope_p90": np.quantile(draws_g, 0.90),
-                       "slope_ls_free_delta": 100 * c @ fit_free.theta})
+                       "slope_est_p10": np.quantile(draws_g, 0.10), "slope_est_p90": np.quantile(draws_g, 0.90),
+                       "slope_est_free_delta": 100 * c @ fit_free.theta})
     slopes = pd.DataFrame(slopes).set_index("from")
     _write(slopes, "band_slopes", ".2f")
 
@@ -99,7 +99,7 @@ def run(ctx: dict | None = None) -> dict:
         scan.append({"delta_pp": 100 * f.theta[0], "free_ls": d is None,
                      "mas_wording_agree": f"{int(sc['agree'].sum())}/{len(sc)}",
                      "weeks_outside_band_pct": 100 * (p[f.fit_mask].abs() > 1).mean(),
-                     "latest_pos": p.iloc[-1]})
+                     "latest_pos_est": p.iloc[-1]})
     scan = pd.DataFrame(scan).set_index("delta_pp")
     _write(scan, "band_delta_scan", ".2f")
 
@@ -108,8 +108,9 @@ def run(ctx: dict | None = None) -> dict:
     env = pd.DataFrame({
         k: {"weeks": len(x), "min": x.min(), "p01": x.quantile(0.01), "p05": x.quantile(0.05),
             "p95": x.quantile(0.95), "p99": x.quantile(0.99), "max": x.max(),
-            "share_outside_2pct": 100 * (x.abs() > 2).mean()}
+            "share_outside_2pct_est": 100 * (x.abs() > 2).mean()}
         for k, x in (("base band", dev[~is_wide]), ("wide band, Oct 2010-Apr 2012", dev[is_wide]))}).T
+    env.index.name = "deviation_from_mid_est_pct"
     _write(env, "band_width_envelope", ".2f")
 
     checks = BD.score_statements(pos, labels, dec, wk)
@@ -123,8 +124,8 @@ def run(ctx: dict | None = None) -> dict:
         "mid_est": round(float(last["mid_est"]), 2),
         "deviation_from_mid_pct_est": round(float(100 * np.log(last["sneer"] / last["mid_est"])), 2),
         "pos_est": round(float(last["pos_est"]), 2),
-        "pos_80pct": [round(float(last["pos_p10"]), 2), round(float(last["pos_p90"]), 2)],
-        "pos_95pct": [round(float(last["pos_p025"]), 2), round(float(last["pos_p975"]), 2)],
+        "pos_est_80pct": [round(float(last["pos_est_p10"]), 2), round(float(last["pos_est_p90"]), 2)],
+        "pos_est_95pct": [round(float(last["pos_est_p025"]), 2), round(float(last["pos_est_p975"]), 2)],
         "to_ceiling_pct_est": round(float(100 * np.log(last["upper_est"] / last["sneer"])), 2),
         "to_floor_pct_est": round(float(100 * np.log(last["sneer"] / last["lower_est"])), 2),
         "slope_now_pct_pa_est": round(g_now, 2),
@@ -148,6 +149,9 @@ def run(ctx: dict | None = None) -> dict:
     summary = {
         "delta_pp_used": 100 * DELTA, "delta_pp_free_ls": round(100 * fit_free.theta[0], 3),
         "statements_agree": f"{int(checks['agree'].sum())}/{len(checks)}",
+        "labels_supported_by_mas_text": f"{int(checks['text_supports_label'].sum())}/{len(checks)}",
+        "labels_not_supported": [f"{r.date} {r.kind} {r.mas_label}" for r in
+                                 checks[~checks["text_supports_label"]].itertuples()],
         "weeks_outside_band_pct": round(float(100 * (pos[fit.fit_mask].abs() > 1).mean()), 2),
         "latest": latest,
     }
@@ -206,8 +210,8 @@ def _charts(w: pd.DataFrame, dec: pd.DataFrame) -> None:
 
     fig, ax = plt.subplots(figsize=(9, 4.2))
     x = w.loc["2012":]
-    ax.fill_between(x.index, x["pos_p025"], x["pos_p975"], color=BAND_FILL, lw=0, label="95% range")
-    ax.fill_between(x.index, x["pos_p10"], x["pos_p90"], color="#84b9f3", lw=0, label="80% range")
+    ax.fill_between(x.index, x["pos_est_p025"], x["pos_est_p975"], color=BAND_FILL, lw=0, label="95% range")
+    ax.fill_between(x.index, x["pos_est_p10"], x["pos_est_p90"], color="#84b9f3", lw=0, label="80% range")
     ax.plot(x.index, x["pos_est"], color=SERIES[0], lw=1.6, label="Central estimate")
     for v in (-1, 1):
         ax.axhline(v, color=INK2, lw=0.9, ls="--")
