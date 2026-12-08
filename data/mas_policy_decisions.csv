@@ -1,0 +1,64 @@
+date,off_cycle,slope_change,slope_size,width_change,centre_change,centre_level,stance,mas_slope_text,mas_width_text,mas_centre_text,statement_url
+2001-02-22,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2001/monetary-policy-statement-22-feb-01
+2001-07-12,False,set_zero,,none,none,,ease,Set at 0%,,,https://www.mas.gov.sg/news/monetary-policy-statements/2001/monetary-policy-statement-12-jul-01
+2001-10-10,True,none,,widen,none,,unchanged,,Widen,,https://www.mas.gov.sg/news/monetary-policy-statements/2001/mas-press-statement-on-monetary-policy-10-oct-2001
+2002-01-02,False,none,,narrow,down,prevailing,ease,,Restore narrower band,"Re-centre downwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2002/monetary-policy-statement-2-jan-02
+2002-07-11,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2002/monetary-policy-statement-11-jul-02
+2003-01-02,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2003/monetary-policy-statement-2-jan-03
+2003-07-10,False,none,,none,down,prevailing,ease,,,"Re-centre downwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2003/monetary-policy-statement-10-jul-03
+2003-10-10,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2003/monetary-policy-statement-10-oct-03
+2004-04-12,False,increase,,none,none,,tighten,Increase,,,https://www.mas.gov.sg/news/monetary-policy-statements/2004/monetary-policy-statement-12-apr-04
+2004-10-11,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2004/monetary-policy-statement-11-oct-04
+2005-04-12,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2005/monetary-policy-statement-12-apr-05
+2005-10-11,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2005/monetary-policy-statement-11-oct-05
+2006-04-11,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2006/monetary-policy-statement-11-apr-06
+2006-10-10,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2006/monetary-policy-statement-10-oct-06
+2007-04-10,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2007/monetary-policy-statement-10-apr-07
+2007-10-10,False,increase,slightly,none,none,,tighten,Increase slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2007/monetary-policy-statement-10-oct-07
+2008-04-10,False,none,,none,up,prevailing,tighten,,,"Re-centre upwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2008/monetary-policy-statement-10-apr-08
+2008-10-10,False,set_zero,,none,none,,ease,Set at 0%,,,https://www.mas.gov.sg/news/monetary-policy-statements/2008/monetary-policy-statement-10-oct-08
+2009-04-14,False,none,,none,down,prevailing,ease,,,"Re-centre downwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2009/monetary-policy-statement-14-apr-09
+2009-10-12,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2009/monetary-policy-statement-12-oct-09
+2010-04-14,False,increase,,none,up,prevailing,tighten,Increase,,"Re-centre upwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2010/monetary-policy-statement-14-apr-10
+2010-10-14,False,increase,slightly,widen,none,,tighten,Increase slightly,Widen slightly,,https://www.mas.gov.sg/news/monetary-policy-statements/2010/monetary-policy-statement-14-oct-10
+2011-04-14,False,none,,none,up,below_prevailing,tighten,,,"Re-centre upwards, to below prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2011/monetary-policy-statement-14-apr-11
+2011-10-14,False,decrease,,none,none,,ease,Reduce,,,https://www.mas.gov.sg/news/monetary-policy-statements/2011/monetary-policy-statement-14-oct-11
+2012-04-13,False,increase,slightly,narrow,none,,tighten,Increase slightly,Restore narrower band,,https://www.mas.gov.sg/news/monetary-policy-statements/2012/monetary-policy-statement-13-apr-12
+2012-10-12,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2012/monetary-policy-statement-12-oct-12
+2013-04-12,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2013/monetary-policy-statement-12-apr-13
+2013-10-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2013/monetary-policy-statement-14-oct-13
+2014-04-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2014/monetary-policy-statement-14-apr-14
+2014-10-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2014/monetary-policy-statement-14-oct-14
+2015-01-28,True,decrease,,none,none,,ease,Reduce,,,https://www.mas.gov.sg/news/monetary-policy-statements/2015/monetary-policy-statement-28jan15
+2015-04-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2015/monetary-policy-statement-14apr15
+2015-10-14,False,decrease,slightly,none,none,,ease,Reduce slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2015/monetary-policy-statement-14oct15
+2016-04-14,False,set_zero,,none,none,,ease,Set at 0%,,,https://www.mas.gov.sg/news/monetary-policy-statements/2016/mas-monetary-policy-statement-14apr16
+2016-10-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2016/mas-monetary-policy-statement-14oct16
+2017-04-13,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2017/mas-monetary-policy-statement-13apr17
+2017-10-13,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2017/mas-monetary-policy-statement-13oct17
+2018-04-13,False,increase,slightly,none,none,,tighten,Increase slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2018/mas-monetary-policy-statement-13apr18
+2018-10-12,False,increase,slightly,none,none,,tighten,Increase slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2018/mas-monetary-policy-statement-12oct18
+2019-04-12,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2019/mas-monetary-policy-statement-12apr19
+2019-10-14,False,decrease,slightly,none,none,,ease,Reduce slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2019/mas-monetary-policy-statement-14oct19
+2020-03-30,False,set_zero,,none,down,prevailing,ease,Set at 0%,,"Re-centre downwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2020/mas-monetary-policy-statement-30mar20
+2020-10-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2020/mas-monetary-policy-statement-14oct20
+2021-04-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2021/mas-monetary-policy-statement-14apr21
+2021-10-14,False,increase,slightly,none,none,,tighten,Increase slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2021/mas-monetary-policy-statement-14oct21
+2022-01-25,True,increase,slightly,none,none,,tighten,Increase slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2022/mas-monetary-policy-statement-25jan22
+2022-04-14,False,increase,slightly,none,up,prevailing,tighten,Increase slightly,,"Re-centre upwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2022/mas-monetary-policy-statement-14apr22
+2022-07-14,True,none,,none,up,prevailing,tighten,,,"Re-centre upwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2022/mas-monetary-policy-statement-14jul22
+2022-10-14,False,none,,none,up,prevailing,tighten,,,"Re-centre upwards, at prevailing level of the S$NEER",https://www.mas.gov.sg/news/monetary-policy-statements/2022/mas-monetary-policy-statement-14oct22
+2023-04-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2023/mas-monetary-policy-statement-14apr23
+2023-10-13,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2023/mas-monetary-policy-statement-13oct23
+2024-01-29,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2024/mas-monetary-policy-statement-29jan24
+2024-04-12,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2024/mas-monetary-policy-statement-12apr24
+2024-07-26,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2024/mas-monetary-policy-statement-26jul24
+2024-10-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2024/mas-monetary-policy-statement-14oct24
+2025-01-24,False,decrease,slightly,none,none,,ease,Reduce slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2025/mas-monetary-policy-statement-24jan25
+2025-04-14,False,decrease,slightly,none,none,,ease,Reduce slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2025/mas-monetary-policy-statement-14apr25
+2025-07-30,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2025/mas-monetary-policy-statement-30jul25
+2025-10-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2025/mas-monetary-policy-statement-14oct25
+2026-01-29,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2026/mas-monetary-policy-statement-29jan26
+2026-04-14,False,increase,slightly,none,none,,tighten,Increase slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2026/mas-monetary-policy-statement-14apr26
+2026-07-27,False,increase,very slightly,none,none,,tighten,Increase very slightly,,,https://www.mas.gov.sg/news/monetary-policy-statements/2026/mas-monetary-policy-statement-27jul26
+2026-10-14,False,none,,none,none,,unchanged,,,,https://www.mas.gov.sg/news/monetary-policy-statements/2026/mas-monetary-policy-statement-14oct26
