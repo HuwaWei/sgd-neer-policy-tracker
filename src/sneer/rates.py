@@ -130,9 +130,9 @@ def regressions(m: pd.DataFrame) -> pd.DataFrame:
             X = np.column_stack([np.ones(len(d))] + [d[c].values for c in cols])
             b, se, r2 = ols_hac(d["gap"].values, X, NW_LAGS)
             row = {"sample": sname, "model": name, "months": len(d), "const": b[0], "const_se": se[0],
-                   "slope_coef": b[1], "slope_se": se[1], "r2": r2}
+                   "coef_on_slope_est": b[1], "coef_on_slope_est_se": se[1], "r2": r2}
             if len(cols) == 2:
-                row.update({"pos_coef": b[2], "pos_se": se[2]})
+                row.update({"coef_on_pos_est": b[2], "coef_on_pos_est_se": se[2]})
             rows.append(row)
     return pd.DataFrame(rows).set_index(["sample", "model"])
 
@@ -152,8 +152,8 @@ def run(ctx: dict | None = None) -> dict:
     corr = m[["gap", "slope_est", "pos_est"]].corr().loc["gap"]
     summary = {
         "months": len(m), "start": f"{m.index[0]:%Y-%m}", "end": f"{m.index[-1]:%Y-%m}",
-        "gap_mean": round(m["gap"].mean(), 2), "corr_gap_slope": round(corr["slope_est"], 2),
-        "corr_gap_pos": round(corr["pos_est"], 2),
+        "gap_mean": round(m["gap"].mean(), 2), "corr_gap_slope_est": round(corr["slope_est"], 2),
+        "corr_gap_pos_est": round(corr["pos_est"], 2),
         "latest_month": {k: round(float(v), 2) for k, v in m.iloc[-1].items()},
         "cip_latest": {k: (round(float(v), 3) if pd.notna(v) else None) for k, v in cip.dropna().iloc[-1].items()},
         "cip_latest_date": f"{cip.dropna().index[-1]:%Y-%m-%d}", "cip_days": int(cip.dropna().shape[0]),
@@ -195,7 +195,7 @@ def _chart(m: pd.DataFrame, cip: pd.DataFrame) -> None:
         a2.axhline(v, color=INK2, lw=0.9, ls="--")
     a2.axhline(0, color=INK2, lw=0.6)
     a2.set_ylim(-1.3, 1.3)
-    a2.set_ylabel("pos_t")
+    a2.set_ylabel("pos_t (ESTIMATE)")
     a2.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
     fig.savefig(OUT_F / "rates_link.png")

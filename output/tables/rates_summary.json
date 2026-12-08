@@ -3,8 +3,8 @@
  "start": "2006-01",
  "end": "2026-11",
  "gap_mean": -0.77,
- "corr_gap_slope": -0.09,
- "corr_gap_pos": -0.3,
+ "corr_gap_slope_est": -0.09,
+ "corr_gap_pos_est": -0.3,
  "latest_month": {
   "sora": 1.57,
   "effr": 3.88,

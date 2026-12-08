@@ -1,4 +1,4 @@
-date,stance,kind,off_cycle,move_day0_pct,move_to_t5_pct,move_to_t20_pct,pos_t_minus1,pos_t20
+date,stance,kind,off_cycle,move_day0_pct,move_to_t5_pct,move_to_t20_pct,pos_est_t_minus1,pos_est_t20
 2006-04-11,unchanged,hold,False,-0.404708,-0.122376,-0.019073,0.372182,0.250620
 2006-10-10,unchanged,hold,False,0.078327,0.319283,0.801992,0.064292,0.313074
 2007-04-10,unchanged,hold,False,-0.318081,-0.395776,-0.960023,0.390393,-0.192440

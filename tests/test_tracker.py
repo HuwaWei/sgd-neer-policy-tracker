@@ -27,7 +27,7 @@ def test_summary_changes_and_distances():
     mid = np.log(139.0)
     daily = pd.DataFrame({"ln_proxy": ln, "proxy": np.exp(ln), "mid_est": np.exp(mid),
                           "upper_est": np.exp(mid + 0.02), "lower_est": np.exp(mid - 0.02),
-                          "pos_est": (ln - mid) / 0.02, "pos_p10": 0.0, "pos_p90": 1.0}, index=days)
+                          "pos_est": (ln - mid) / 0.02, "pos_est_p10": 0.0, "pos_est_p90": 1.0}, index=days)
     sneer = pd.Series([140.0], index=[pd.Timestamp("2026-11-27")])
     tab = T.summary_table(daily, sneer, 1.25)["value"]
     # 30 Nov is a Monday: 7 calendar days back is Mon 23 Nov (5 business days), 30 days back is Fri 30 Oct (21)

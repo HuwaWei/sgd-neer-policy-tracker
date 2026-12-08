@@ -23,7 +23,7 @@ date,period_label,current_label,mas_text
 2010-10-14,upper,,"Since then, the S$NEER (Chart 1) has fluctuated in the upper half of the policy band, reflecting investors’ assessment of the more favourable growth outlook for Asia compared to the weaker prospects of the advanced economies."
 2011-04-14,upper,,"Since then, the S$NEER (Chart 1) has appreciated gradually within the upper half of the policy band."
 2011-10-14,,lower,"From April to early September 2011, the S$NEER (Chart 1) had generally appreciated and remained within the upper half of the policy band. | However, the S$NEER has since fallen to the lower half of the band, reflecting a pullback in investor risk appetite on concerns over the deepening debt crisis in the Eurozone and softer growth prospects for Asia."
-2012-04-13,lower,mid,"Over the last six months, the S$NEER was largely in the lower half of the policy band."
+2012-04-13,lower,mid,"Over the last six months, the S$NEER was largely in the lower half of the policy band. | However, it has since appreciated to around the mid-point of the policy band as investor sentiment picked up following improved macroeconomic data from the US and indications of some stabilisation in the Eurozone."
 2012-10-12,,top,"The S$NEER has appreciated towards the upper bound of the policy band over the last six months, reflecting positive risk sentiment arising from policy responses in the US and Europe."
 2013-04-12,upper,,The S$NEER has continued to fluctuate in the upper half of the policy band over the last six months.
 2013-10-14,upper,,"Over the last six months, the S$NEER remained in the upper half of the policy band."
@@ -41,7 +41,7 @@ date,period_label,current_label,mas_text
 2019-04-12,upper,,The S$NEER has appreciated in the upper half of the policy band since October 2018.
 2019-10-14,upper,,"Over the last six months, the S$NEER has fluctuated within the upper half of the policy band, reflecting shifts in global risk sentiment and capital inflows into Singapore."
 2020-03-30,,mid,"Between October 2019 and late January this year, the S$NEER hovered near the upper bound of the policy band amid broad-based US$ weakness. | The current level of the S$NEER is slightly below the mid-point of the policy band. | With the deterioration in macroeconomic conditions and expectations of a weaker outlook, the S$NEER has depreciated to a level slightly below the mid-point of the policy ban"
-2020-10-14,mid,,
+2020-10-14,mid,,"Since the MPS on 30 March, it has hovered slightly above the mid-point of the new policy band."
 2021-04-14,mid,,"Over the last six months, the S$NEER has fluctuated slightly above the mid-point of the policy band."
 2021-10-14,upper,,"Over the last six months, the S$NEER broadly fluctuated within the upper half of the policy band, reflecting in part shifting sentiments around Singapore’s macroeconomic outlook as the pandemic evolved."
 2022-01-25,upper,,"Over the last three months, the S$NEER has broadly appreciated within the upper half of the policy band."

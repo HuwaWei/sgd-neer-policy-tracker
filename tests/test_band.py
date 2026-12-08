@@ -119,3 +119,12 @@ def test_weights_asof_uses_last_reestimation():
     W = pd.DataFrame({"USD": [0.2, 0.3]}, index=pd.to_datetime(["2020-01-03", "2020-04-03"]))
     got = X.weights_asof(W, pd.to_datetime(["2019-12-01", "2020-03-01", "2020-04-03", "2020-06-01"]))
     assert got["USD"].tolist() == [0.2, 0.2, 0.3, 0.3]
+
+
+def test_label_supported_by_mas_text():
+    assert BD.label_supported("upper", "the S$NEER fluctuated within the Upper Half of the policy band")
+    assert BD.label_supported("mid", "it has hovered slightly above the mid-point of the new policy band")
+    assert BD.label_supported("top", "is currently close to the top of the policy band")
+    assert not BD.label_supported("lower", "the S$NEER fluctuated within the upper half")
+    assert not BD.label_supported("mid", "")
+
