@@ -1,0 +1,4 @@
+,oos_r2_changes,oos_weeks,h1_rmse_pct,h1_max_abs_pct,h2_rmse_pct,h2_max_abs_pct,h4_rmse_pct,h4_max_abs_pct,h13_rmse_pct,h13_max_abs_pct,unanchored_rmse_pct,unanchored_max_abs_pct
+"Rolling 156w, levels",0.954044,935.000000,0.053154,0.165539,0.069533,0.275467,0.077220,0.306993,0.106122,0.334045,0.090200,0.361872
+"Rolling 156w, changes",0.954063,935.000000,0.049515,0.122459,0.064848,0.215047,0.067764,0.224577,0.105605,0.388022,,
+"Trade weights, prior year",0.869832,935.000000,0.092334,0.360523,0.131684,0.478140,0.153772,0.512745,0.278643,0.788967,,

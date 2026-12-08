@@ -3,6 +3,7 @@
 download   fetch every raw file (S$NEER, decisions page, daily FX 2003-today, trade)
 update     refresh only S$NEER, decisions and the current year of FX
 data       rebuild data/mas_policy_decisions.csv and print a data-coverage report
+basket     estimate the basket (Phase 2): tables in output/tables, charts in output/figures
 """
 from __future__ import annotations
 
@@ -55,6 +56,10 @@ def main(argv: list[str]) -> int:
         download.update_recent()
     elif cmd == "data":
         build_data()
+    elif cmd == "basket":
+        import json
+        from . import basket_report
+        print(json.dumps(basket_report.run(), indent=1))
     else:
         print(__doc__)
         return 1

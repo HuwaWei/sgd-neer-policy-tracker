@@ -1,9 +1,9 @@
 PY ?= python3
 RUN := PYTHONPATH=src $(PY) -m sneer
 
-.PHONY: all install download update data test
-# `make all`: tests, then rebuild derived data from the cached raw files.
-all: test data
+.PHONY: all install download update data basket test
+# `make all`: tests, then rebuild everything from the cached raw files.
+all: test data basket
 
 install:
 	$(PY) -m pip install -q -r requirements.txt
@@ -16,6 +16,9 @@ update:     ## refresh S$NEER, decisions and the current year of daily FX
 
 data:
 	$(RUN) data
+
+basket:     ## Phase 2: basket weights, fit statistics, charts
+	$(RUN) basket
 
 test:
 	$(PY) -m pytest -q
