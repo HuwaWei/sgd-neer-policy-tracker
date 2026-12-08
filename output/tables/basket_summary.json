@@ -1,0 +1,89 @@
+{
+ "sample": "2006-01-06 to 2026-11-27 (1091 weeks)",
+ "in_sample": {
+  "In-sample, levels weights": {
+   "r2_levels": 0.9996,
+   "r2_changes": 0.9263,
+   "rmse_pct": 0.1771,
+   "max_abs_pct": 0.6425,
+   "durbin_watson": 0.15
+  },
+  "In-sample, changes weights (cumulated)": {
+   "r2_levels": 0.9862,
+   "r2_changes": 0.9456,
+   "rmse_pct": 1.0741,
+   "max_abs_pct": 1.9176,
+   "durbin_watson": 0.003
+  },
+  "Trade weights, prior year (cumulated, demeaned)": {
+   "r2_levels": 0.9968,
+   "r2_changes": 0.8656,
+   "rmse_pct": 0.5178,
+   "max_abs_pct": 1.279,
+   "durbin_watson": 0.032
+  }
+ },
+ "oos": {
+  "Rolling 156w, levels": {
+   "oos_r2_changes": 0.954,
+   "oos_weeks": 935.0,
+   "h1_rmse_pct": 0.0532,
+   "h1_max_abs_pct": 0.1655,
+   "h2_rmse_pct": 0.0695,
+   "h2_max_abs_pct": 0.2755,
+   "h4_rmse_pct": 0.0772,
+   "h4_max_abs_pct": 0.307,
+   "h13_rmse_pct": 0.1061,
+   "h13_max_abs_pct": 0.334,
+   "unanchored_rmse_pct": 0.0902,
+   "unanchored_max_abs_pct": 0.3619
+  },
+  "Rolling 156w, changes": {
+   "oos_r2_changes": 0.9541,
+   "oos_weeks": 935.0,
+   "h1_rmse_pct": 0.0495,
+   "h1_max_abs_pct": 0.1225,
+   "h2_rmse_pct": 0.0648,
+   "h2_max_abs_pct": 0.215,
+   "h4_rmse_pct": 0.0678,
+   "h4_max_abs_pct": 0.2246,
+   "h13_rmse_pct": 0.1056,
+   "h13_max_abs_pct": 0.388,
+   "unanchored_rmse_pct": NaN,
+   "unanchored_max_abs_pct": NaN
+  },
+  "Trade weights, prior year": {
+   "oos_r2_changes": 0.8698,
+   "oos_weeks": 935.0,
+   "h1_rmse_pct": 0.0923,
+   "h1_max_abs_pct": 0.3605,
+   "h2_rmse_pct": 0.1317,
+   "h2_max_abs_pct": 0.4781,
+   "h4_rmse_pct": 0.1538,
+   "h4_max_abs_pct": 0.5127,
+   "h13_rmse_pct": 0.2786,
+   "h13_max_abs_pct": 0.789,
+   "unanchored_rmse_pct": NaN,
+   "unanchored_max_abs_pct": NaN
+  }
+ },
+ "uob_window_2018_2020": {
+  "r2_levels": 0.9983,
+  "r2_changes": 0.9439,
+  "dw_levels": 1.9078,
+  "level_rmse_pct": 0.0325,
+  "level_max_abs_pct": 0.1291
+ },
+ "placebo": {
+  "r2_levels": {
+   "p05": 0.65,
+   "p50": 0.905,
+   "p95": 0.963
+  },
+  "r2_changes": {
+   "p05": -0.559,
+   "p50": -0.486,
+   "p95": -0.422
+  }
+ }
+}

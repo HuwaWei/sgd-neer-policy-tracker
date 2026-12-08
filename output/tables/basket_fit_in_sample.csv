@@ -1,0 +1,4 @@
+,r2_levels,r2_changes,rmse_pct,max_abs_pct,durbin_watson
+"In-sample, levels weights",0.999625,0.926260,0.177136,0.642543,0.150034
+"In-sample, changes weights (cumulated)",0.986209,0.945637,1.074055,1.917578,0.003009
+"Trade weights, prior year (cumulated, demeaned)",0.996785,0.865611,0.517763,1.278975,0.031971
