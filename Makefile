@@ -2,7 +2,7 @@ PY ?= python3
 RUN := PYTHONPATH=src $(PY) -m sneer
 
 .PHONY: all install download update data basket band tracker rates track test
-# `make all`: tests, then rebuild everything from the cached raw files.
+# `make all`: tests, then rebuild everything from the downloaded raw files (run `make download` first in a fresh clone).
 all: test data basket band tracker rates
 
 install:
