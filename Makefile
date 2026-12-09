@@ -8,7 +8,7 @@ all: test data basket band tracker rates
 install:
 	$(PY) -m pip install -q -r requirements.txt
 
-download:   ## fetch every raw file from MAS and SingStat (about 2 minutes)
+download:   ## fetch every raw file from MAS, SingStat and the New York Fed (about 5 minutes)
 	$(RUN) download
 
 update:     ## refresh S$NEER, decisions and the current year of daily FX
