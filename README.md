@@ -175,4 +175,5 @@ tests/          pytest, including hand-checked toy examples
 ## Related
 
 [sgs-mgs-rates-monitor](https://github.com/HuwaWei/sgs-mgs-rates-monitor): SGS and MGS curves and SGD–MYR
-relative value. [docs/rates.md](docs/rates.md) supplies the SORA and CIP-implied SGD money-market leg it lacked.
+relative value. Its FX-hedge cost now uses a SORA-based SGD rate (corrected on 9 Dec 2026), checked against the
+CIP-implied 3M SGD rate in [docs/rates.md](docs/rates.md).
