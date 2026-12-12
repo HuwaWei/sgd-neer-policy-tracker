@@ -21,7 +21,7 @@ table and chart.
 | Daily S$NEER proxy, 8 Dec 2026 | 142.21 (+0.06% over 1 week, +0.19% over 1 month) |
 | Estimated mid-point | 140.10 |
 | Position in band, pos_t (ESTIMATE) | **+0.75**, 80% range +0.11 to +0.94 |
-| Distance to ceiling / floor (ESTIMATE) | 0.50% / 3.50% |
+| Distance to ceiling / floor (ESTIMATE) | **0.50%–1.48% / 3.50%–2.52%** for a step size of 0.50–0.60pp (central: 0.50% / 3.50%) |
 | Slope (ESTIMATE) | 1.25% a year |
 | **Sensitivity:** if the step size is 0.60pp, not 0.50pp | pos_t +0.26, ceiling 1.48% away (ESTIMATE) |
 | Next MAS statement | no later than 29 Jan 2027 |
