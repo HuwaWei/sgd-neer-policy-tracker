@@ -1,0 +1,78 @@
+# MAS January 2027 preview: a hold, with the S\$ already in the upper half
+
+*Written 13 Dec 2026. Levels as of the 11 Dec 2026 close. MAS's statement is due no later than 29 Jan 2027.*
+*Independent research for information only, not investment advice. The band is an ESTIMATE (see [band.md](band.md)).*
+
+## The call
+
+**MAS holds in January: slope, width and centre unchanged.** I put the odds at about 75% hold and 25% a
+slight slope increase. Those odds are my judgement, not a model output.
+
+| | Level on 11 Dec 2026 (ESTIMATE) |
+|---|---|
+| S$NEER proxy | 142.26 (142.21 on 8 Dec, rolled forward by the basket's +0.03% move) |
+| Position in band | +0.76 at the central 0.50pp step size (+0.27 at 0.60pp) |
+| Room to the ceiling | 0.48% (1.46% at 0.60pp) |
+| USD/SGD at the ceiling / mid / floor | **1.2914 / 1.3175 / 1.3441** (0.60pp: 1.2788 / 1.3046 / 1.3310) |
+| Same edges on 29 Jan 2027, same cross rates | 1.2892 / 1.3152 / 1.3418 (0.60pp: 1.2762 / 1.3020 / 1.3283) |
+| USD/SGD close, 11 Dec | 1.2975 |
+
+The USD/SGD levels hold every other basket currency fixed against the US dollar, so the S$NEER and S\$/USD move
+one for one ([`usdsgd.py`](../src/sneer/usdsgd.py)). If the dollar moves against the rest of the basket,
+USD/SGD can move a long way while the S$NEER barely changes, so these are a reading at today's crosses, not
+levels MAS defends.
+
+## Why a hold
+
+- **Core inflation fell to 1.5% in October**, from 2.0% in September, the bottom of MAS's 1.5–2.0% forecast
+  for 2026. Headline CPI was 1.9%. The drop was mostly lower electricity tariffs and services
+  (MAS/MTI, 23 Nov 2026).
+- **MAS has already tightened twice this year**, in April (slope up "slightly") and July ("very slightly"),
+  and held in October. Its October statement says the current band already lets the S$NEER keep
+  strengthening to offset imported inflation.
+- **The S\$ is already in the upper half.** At the central estimate the S$NEER is about three quarters of the
+  way from the mid-point to the ceiling, which delivers the tightening MAS wants without a new move.
+- **Most of the Street expects a hold.** After October, Maybank, OCBC and JPMorgan expected a hold, and UOB
+  put the odds of a January slope increase at 30% (14 Oct 2026). OCBC repeated the hold call after the
+  October CPI (25 Nov 2026).
+
+## What argues for a tightening
+
+- **Growth is strong.** Q3 GDP grew 6.1% year on year and the 2026 forecast is about 6.0%, with 2.5–4.5% in
+  2027 (MTI, 24 Nov 2026). MAS expects the positive output gap to narrow through 2027 (14 Oct 2026).
+- **MAS expects core to pick up in Q1 2027** before easing from mid-2027, and calls the risks to inflation
+  "tilted to the upside".
+- **HSBC expects a slope increase in January**, to 1.5% (14 Oct 2026). That matches this project's own
+  estimate of the current slope, 1.25%, plus one 0.25pp step.
+
+## What each outcome means for the S\$
+
+- **Hold:** holds barely move the S$NEER on the day in this project's event study
+  ([tracker.md](tracker.md)). With only about 0.5% to the ceiling at the central estimate, there is little room
+  for further S\$ outperformance against the basket, so USD/SGD then follows the US dollar's broad direction.
+- **Slight slope increase:** slope-only tightenings lifted the S$NEER by about 0.2% on the day (n = 9). At fixed
+  crosses that is USD/SGD about 0.2% lower, around 1.295 from 1.2975, and a ceiling path rising
+  0.25pp a year faster.
+
+## What would make me wrong
+
+- November or December core CPI (due late December and late January) back above 2.0% and rising.
+- The S$NEER pressing against the ceiling: below about **1.291** in USD/SGD at today's crosses (central
+  estimate). MAS would then have to decide whether to re-centre the band, which a hold call does not cover.
+
+## How to reproduce
+
+```bash
+PYTHONPATH=src python3 -m sneer usdsgd --rate 1.29754 --asof 2026-12-11 --basket-move-pct 0.032 --forward-to 2027-01-29
+```
+
+This reads `output/tables/tracker_summary.json` (8 Dec 2026) and writes
+[`band_usdsgd.md`](../output/tables/band_usdsgd.md) and `band_usdsgd.json`. The +0.032% basket move from 8 to
+11 Dec is the basket's weighted log move in the 14 currencies' daily closes against the US dollar (Twelve Data,
+retrieved 13 Dec 2026), using the latest 156-week weights. MAS's own daily fixes for those days were not
+available when this was written. Re-running `make track` replaces the rolled-forward reading with MAS's fixes.
+
+**Sources.** MAS Monetary Policy Statement, 14 Oct 2026. MAS/MTI Consumer Price Developments in October 2026
+(23 Nov 2026), via Malay Mail. MTI GDP release and forecasts (24 Nov 2026), via Malay Mail. Economist views:
+Longbridge (14 Oct 2026) and FF News on OCBC (25 Nov 2026). USD/SGD and crosses: Twelve Data daily closes,
+retrieved 13 Dec 2026.

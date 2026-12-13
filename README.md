@@ -32,6 +32,18 @@ suggests.** It hinges on the size of one "slight" slope change, $\delta$, which 
 0.50–0.60pp (see Methodology). At 0.60pp the S$NEER is only about a quarter of the way from the mid-point to the ceiling, not near the top. `make track` refreshes the data and regenerates this table in
 [`output/tables/tracker_summary.md`](output/tables/tracker_summary.md).
 
+### In USD/SGD terms, and the January 2027 call
+
+Holding the other basket currencies fixed against the US dollar, the estimated band on 11 Dec 2026 (USD/SGD
+1.2975) sits at **1.2914 at the ceiling, 1.3175 at the mid-point and 1.3441 at the floor** for the central
+0.50pp step size (1.2788 / 1.3046 / 1.3310 at 0.60pp). These are ESTIMATES at one set of cross rates, not
+levels MAS defends ([`band_usdsgd.md`](output/tables/band_usdsgd.md), `python -m sneer usdsgd`).
+
+**Call for MAS's January 2027 statement: hold, about 75% (my judgement).** Core inflation fell to 1.5% in
+October, MAS tightened twice earlier in 2026, and the S\$ is already in the upper half of the band. The case
+against is 6% growth and MAS's expected pick-up in core in Q1 2027. Full preview, with what would make me
+wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
+
 ## Headline results
 
 **1. The basket.** Weights estimated on a rolling three-year window track MAS's weekly S$NEER out of sample

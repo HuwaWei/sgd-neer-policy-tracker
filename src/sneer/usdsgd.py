@@ -1,0 +1,105 @@
+r"""The estimated policy band in USD/SGD terms.
+
+MAS manages the trade-weighted S$NEER, not USD/SGD, so a band edge has no fixed USD/SGD level. This module
+gives the USD/SGD level at which the S$NEER would sit at the estimated floor, mid-point and ceiling **if every
+other currency in the basket stayed where it is against the US dollar**. Under that assumption the S\$ moves by
+the same percentage against every basket currency, so the S$NEER and S\$/USD move one for one:
+
+$$\ln \mathrm{USDSGD}_{edge} = \ln \mathrm{USDSGD}_d - (\ln B_{edge,d} - \ln \hat S_d).$$
+
+A rise in the S$NEER is a stronger S\$, so the ceiling maps to the **lowest** USD/SGD level and the floor to the
+highest. If the US dollar moves against the other basket currencies, the S$NEER moves by only about the USD
+weight (23.5%) of the USD/SGD move, and the levels below shift. They are a reading at one set of cross rates,
+not levels MAS defends. Every figure is an ESTIMATE, because the band itself is.
+
+Inputs are the tracker's own summary (``output/tables/tracker_summary.json``), a USD/SGD rate, and optionally
+the basket's move since the summary date, so the reading can be rolled forward a few days without MAS's
+daily fixes. The band's mid-point drifts at the estimated slope over those days.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import pandas as pd
+
+from . import config as C
+
+HALF_WIDTH_PCT = 2.0
+SUMMARY = C.ROOT / "output/tables/tracker_summary.json"
+
+
+def roll_forward(proxy: float, mid: float, slope_pct_pa: float, days: int, basket_move_pct: float = 0.0):
+    """Proxy and mid-point ``days`` calendar days after the summary date.
+
+    The proxy moves by the basket's log move; the mid-point drifts at the band slope."""
+    p = proxy * math.exp(basket_move_pct / 100)
+    m = mid * math.exp(slope_pct_pa / 100 * days / 365)
+    return p, m
+
+
+def band_levels(proxy: float, mid: float, usdsgd: float, half_width_pct: float = HALF_WIDTH_PCT) -> dict:
+    """S$NEER band edges and the USD/SGD level that puts the S$NEER at each, other crosses fixed."""
+    hw = half_width_pct / 100
+    ln_p = math.log(proxy)
+    out = {}
+    for name, k in (("ceiling", 1), ("mid", 0), ("floor", -1)):
+        ln_b = math.log(mid) + k * hw
+        out[name] = {
+            "sneer_est": round(math.exp(ln_b), 3),
+            "distance_pct_est": round(100 * (ln_b - ln_p), 3),       # + = S$ must strengthen to get there
+            "usdsgd_est": round(usdsgd * math.exp(-(ln_b - ln_p)), 4),
+        }
+    out["pos_est"] = round((ln_p - math.log(mid)) / hw, 3)
+    return out
+
+
+def translate(summary: dict, usdsgd: float, asof: str, basket_move_pct: float = 0.0,
+              forward_to: str | None = None) -> dict:
+    """Band in USD/SGD terms on ``asof`` for every step size in the tracker's sensitivity table.
+
+    ``basket_move_pct`` is the basket's log move (in %) from the summary date to ``asof``. If ``forward_to``
+    is given, the edges are also projected to that date at today's cross rates (the slope moves them; the
+    S$NEER is held where it is)."""
+    d0 = pd.Timestamp(summary["date"])
+    d1 = pd.Timestamp(asof)
+    days = (d1 - d0).days
+    if days < 0:
+        raise ValueError("asof is before the tracker summary date")
+    out = {"summary_date": summary["date"], "asof": asof, "usdsgd": usdsgd,
+           "basket_move_since_summary_pct": basket_move_pct, "by_step_size": {}}
+    for step, s in summary["delta_sensitivity"].items():
+        proxy, mid = roll_forward(summary["proxy"], s["mid_est"], s["slope_est_pct_pa"], days, basket_move_pct)
+        row = {"slope_est_pct_pa": s["slope_est_pct_pa"], "proxy_est": round(proxy, 3), **band_levels(proxy, mid, usdsgd)}
+        if forward_to:
+            fdays = (pd.Timestamp(forward_to) - d1).days
+            _, mid_f = roll_forward(proxy, mid, s["slope_est_pct_pa"], fdays)
+            f = band_levels(proxy, mid_f, usdsgd)
+            row["at_" + forward_to] = {k: f[k]["usdsgd_est"] for k in ("ceiling", "mid", "floor")}
+        out["by_step_size"][step] = row
+    return out
+
+
+def table_md(res: dict) -> str:
+    """Markdown table: one row per step size, USD/SGD at ceiling / mid / floor."""
+    lines = [f"Band in USD/SGD terms on {res['asof']} (USD/SGD {res['usdsgd']:.4f}; other currencies held "
+             "against USD; ESTIMATE)", "",
+             "| Step size | Slope | S$NEER proxy | pos | USD/SGD at ceiling | at mid | at floor |",
+             "|---|---|---|---|---|---|---|"]
+    for step, r in res["by_step_size"].items():
+        lines.append(f"| {step} | {r['slope_est_pct_pa']:.2f}% | {r['proxy_est']:.2f} | {r['pos_est']:+.2f} | "
+                     f"{r['ceiling']['usdsgd_est']:.4f} ({r['ceiling']['distance_pct_est']:+.2f}%) | "
+                     f"{r['mid']['usdsgd_est']:.4f} | {r['floor']['usdsgd_est']:.4f} "
+                     f"({r['floor']['distance_pct_est']:+.2f}%) |")
+    return "\n".join(lines) + "\n"
+
+
+def run(usdsgd: float, asof: str, basket_move_pct: float = 0.0, forward_to: str | None = None,
+        summary_path: Path = SUMMARY) -> dict:
+    summary = json.loads(Path(summary_path).read_text())
+    res = translate(summary, usdsgd, asof, basket_move_pct, forward_to)
+    out_t = C.ROOT / "output/tables"
+    (out_t / "band_usdsgd.json").write_text(json.dumps(res, indent=1) + "\n")
+    (out_t / "band_usdsgd.md").write_text(table_md(res))
+    return res

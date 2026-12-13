@@ -7,6 +7,7 @@ basket     estimate the basket (Phase 2): tables in output/tables, charts in out
 band       estimate the policy band and position in band (Phase 3)
 tracker    daily S$NEER proxy, daily position in band, event study (Phase 4)
 rates      SORA and USD rates against the estimated band slope and position; CIP check (Phase 5)
+usdsgd     the estimated band as USD/SGD levels (`usdsgd --rate 1.2975 --asof 2026-12-11`)
 track      one command: update the data, then rebuild basket, band and tracker
            (`track --offline` skips the download and uses the cached raw files)
 """
@@ -94,6 +95,18 @@ def main(argv: list[str]) -> int:
         import json
         from . import rates
         print(json.dumps(rates.run(), indent=1, default=str))
+    elif cmd == "usdsgd":
+        import argparse
+        import json
+        from . import usdsgd
+        ap = argparse.ArgumentParser(prog="sneer usdsgd", description="Estimated band in USD/SGD terms.")
+        ap.add_argument("--rate", type=float, required=True, help="USD/SGD on --asof")
+        ap.add_argument("--asof", required=True, help="date of the rate, YYYY-MM-DD")
+        ap.add_argument("--basket-move-pct", type=float, default=0.0,
+                        help="basket log move in %% since the tracker summary date (0 if none)")
+        ap.add_argument("--forward-to", default=None, help="also project the edges to this date")
+        a = ap.parse_args(argv[1:])
+        print(json.dumps(usdsgd.run(a.rate, a.asof, a.basket_move_pct, a.forward_to), indent=1))
     elif cmd == "track":
         track(offline="--offline" in argv[1:])
     else:
