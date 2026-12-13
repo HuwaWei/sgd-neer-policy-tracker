@@ -92,14 +92,18 @@ MAS's daily noon fixes. Each weekly regressor is the Mon–Fri mean of $\ln e_{i
 **Basket.** Weights on the simplex, by constrained least squares on weekly log changes (and on levels for
 comparison):
 
-$$\Delta \ln S_t = \sum_{i=1}^{N} w_i\, \Delta \ln e_{i,t} + u_t, \qquad \sum_i w_i = 1,\; w_i \ge 0 .$$
+```math
+\Delta \ln S_t = \sum_{i=1}^{N} w_i\, \Delta \ln e_{i,t} + u_t, \qquad \sum_i w_i = 1,\; w_i \ge 0 .
+```
 
 Out of sample, the weights from weeks before $T$ predict
 $\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i (\ln e_{i,T+h} - \ln e_{i,T})$.
 
 **Band.** The log mid-point is piecewise linear, re-anchored at each re-centring:
 
-$$m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t}{\tfrac12\,\text{width}_t} \in [-1, 1] \text{ inside the band}.$$
+```math
+m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t}{\tfrac12\,\text{width}_t} \in [-1, 1] \text{ inside the band}.
+```
 
 "Re-centre at the prevailing level" fixes $L_s$ at the observed S$NEER. "Set at 0%" sets $g = 0$.
 "Increase slightly" adds one common step $\delta$, and an unqualified "increase" frees a new level. The rest
@@ -113,13 +117,15 @@ levels, anchor error and the half-width.
 **Daily proxy.** Between prints, the basket's daily moves are chain-linked to the last weekly print $w^*$,
 relative to that week's average:
 
-$$\ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\big(\ln e_{i,d} - \bar\ell_{i,w^*}\big).$$
+```math
+\ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\big(\ln e_{i,d} - \bar\ell_{i,w^*}\big).
+```
 
 Out of sample, its weekly mean misses MAS's next print by 0.053% RMSE (2009–2026), or 0.061% when anchored
 two prints back, as it is in real time.
 
 **Rates.** Interest parity against the basket gives $i^{SGD} - i^{USD} \approx -g + (i^{*} - i^{USD}) + \rho$.
-Covered parity gives $r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d$ from US\$/S\$ swap points.
+Covered parity gives $`r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d`$ from US\$/S\$ swap points.
 
 ## Limitations
 

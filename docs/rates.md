@@ -8,12 +8,16 @@ parity says they should? **Slope and position are ESTIMATES** from [band.md](ban
 
 Uncovered interest parity against the basket, with $g$ the expected appreciation of the S$NEER:
 
-$$i^{SGD}_t \approx i^{*}_t - \mathbb{E}_t\big[\Delta \ln S_{t+1}\big] + \rho_t \;\approx\; i^{*}_t - g_t + \rho_t,$$
+```math
+i^{SGD}_t \approx i^{*}_t - \mathbb{E}_t\big[\Delta \ln S_{t+1}\big] + \rho_t \;\approx\; i^{*}_t - g_t + \rho_t,
+```
 
 where $i^*$ is the basket-weighted foreign rate and $\rho$ a risk premium. The second step assumes the S$NEER
 is expected to move with the band mid-point. Only a USD rate is used here, so the comparison is
 
-$$i^{SGD}_t - i^{USD}_t \;\approx\; -g_t + \underbrace{\big(i^{*}_t - i^{USD}_t\big)}_{\text{basket vs USD rates}} + \rho_t .$$
+```math
+i^{SGD}_t - i^{USD}_t \;\approx\; -g_t + \underbrace{\big(i^{*}_t - i^{USD}_t\big)}_{\text{basket vs USD rates}} + \rho_t .
+```
 
 Covered interest parity turns the same gap into FX swap points. With $S$ and $F$ in S\$ per US\$, swap points
 $p$ in pips ($F = S + p/10^4$), $d$ days, SGD on Act/365 and USD on Act/360:

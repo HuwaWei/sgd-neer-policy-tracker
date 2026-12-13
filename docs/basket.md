@@ -22,12 +22,16 @@ regressors almost perfectly collinear.
 
 Levels:
 
-$$\ln S_t = \alpha + \sum_{i=1}^{N} w_i \ln e_{i,t} + \varepsilon_t,
-\qquad \text{s.t. } \sum_i w_i = 1,\; w_i \ge 0 .$$
+```math
+\ln S_t = \alpha + \sum_{i=1}^{N} w_i \ln e_{i,t} + \varepsilon_t,
+\qquad \text{s.t. } \sum_i w_i = 1,\; w_i \ge 0 .
+```
 
 Weekly log changes (no intercept, since the index has no drift of its own):
 
-$$\Delta \ln S_t = \sum_{i=1}^{N} w_i\, \Delta \ln e_{i,t} + u_t, \qquad \text{same constraints.}$$
+```math
+\Delta \ln S_t = \sum_{i=1}^{N} w_i\, \Delta \ln e_{i,t} + u_t, \qquad \text{same constraints.}
+```
 
 Both are quadratic programmes on the simplex. The intercept is concentrated out by demeaning. SLSQP
 locates the set of zero weights, the weights on the remaining support are solved exactly from the
@@ -49,7 +53,7 @@ predicted and **anchored on the last MAS print**, which is how a desk would use 
 
 $$\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i \left(\ln e_{i,T+h} - \ln e_{i,T}\right), \qquad h = 1,\dots,13 .$$
 
-Tracking error at horizon $h$ is $100\,(\ln S_{T+h} - \widehat{\ln S}_{T+h})$ in %. The out-of-sample
+Tracking error at horizon $h$ is $`100\,(\ln S_{T+h} - \widehat{\ln S}_{T+h})`$ in %. The out-of-sample
 period is Jan 2009 – Nov 2026: 72 re-estimations and 935 weeks. In the table below, horizon $h$ means $h$
 weeks after a re-estimation, so each RMSE rests on only **72 forecasts** (one per block). The second table
 uses every week as a forecast origin, with only weights fitted on data up to that week.
@@ -99,7 +103,7 @@ What the numbers say:
 ## Why the change-based fit matters (spurious regression)
 
 The levels regression has an in-sample $R^2$ of 0.9996, but a Durbin–Watson statistic of 0.15 on its
-residuals. $R^2 > \text{DW}$ is the Granger–Newbold warning sign: the residual is highly persistent, and
+residuals. $`R^2 \gt \text{DW}`$ is the Granger–Newbold warning sign: the residual is highly persistent, and
 the levels $R^2$ mostly reflects the shared trend. As a placebo, the actual S$NEER was regressed, with the
 same constraints, on 14 **independent random walks** with each currency's weekly volatility. Over 200 draws:
 

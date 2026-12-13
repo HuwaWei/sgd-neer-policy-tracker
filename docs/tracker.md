@@ -22,7 +22,9 @@ Let $w^*$ be the last week with a MAS print strictly before day $d$, and $\bar{\
 of $\ln e_{i}$ in that week (the same weekly average MAS uses). The proxy chain-links the basket's daily moves
 to that print:
 
-$$\ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\,\big(\ln e_{i,d} - \bar{\ell}_{i,w^*}\big).$$
+```math
+\ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\,\big(\ln e_{i,d} - \bar{\ell}_{i,w^*}\big).
+```
 
 Subtracting the weekly mean, not the Friday fix, makes the proxy consistent with a weekly-average index: averaged
 over a week it estimates that week's print. The weights $w_{i,d}$ are the rolling change-based weights from
@@ -45,13 +47,15 @@ That error is small next to a ±2% band: 0.06% is about 0.03 in pos_t units.
 
 ## Daily position in the band
 
-$$\text{pos}_d = \frac{\ln \hat S_d - m_d}{\tfrac12\,\text{width}_d},$$
+```math
+\text{pos}_d = \frac{\ln \hat S_d - m_d}{\tfrac12\,\text{width}_d},
+```
 
 with $m_d$ the estimated mid-point extended day by day at the current estimated slope. This assumes policy is
 unchanged since the last statement (14 Oct 2026); an off-cycle move would break it.
 
 The 80% range combines the 1,000 band draws from [band.md](band.md) (step size, slope and level re-estimation,
-anchor error, half-width) with independent proxy error $\varepsilon \sim N(0, 0.07\%^2)$. The 0.07% is a little
+anchor error, half-width) with independent proxy error $`\varepsilon \sim N(0, 0.07\%^2)`$. The 0.07% is a little
 above the measured RMSE because the latest day can be up to two weeks past its anchor print. The band draws
 dominate: the 80% range is about 0.8 wide, against about 0.09 from the proxy error alone.
 
@@ -81,7 +85,9 @@ MAS fix on or after the announcement. MAS releases statements before the noon fi
 the reaction. The S$NEER move is a fixed-weight basket using the weights in force the day before the decision,
 so the path has no re-anchoring jumps:
 
-$$\Delta_h = 100 \times \sum_i w_{i}\,\big(\ln e_{i,t+h} - \ln e_{i,t-1}\big), \qquad h = -10,\dots,20.$$
+```math
+\Delta_h = 100 \times \sum_i w_{i}\,\big(\ln e_{i,t+h} - \ln e_{i,t-1}\big), \qquad h = -10,\dots,20.
+```
 
 Average moves ([`event_study_by_stance`](../output/tables/event_study_by_stance.md); per decision in
 [`event_study_by_decision`](../output/tables/event_study_by_decision.md)):

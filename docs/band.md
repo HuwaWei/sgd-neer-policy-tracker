@@ -9,7 +9,9 @@ below is an ESTIMATE.**
 
 Let $m_t$ be the log mid-point and $g(u)$ the annual slope (log points per year). Between re-centrings,
 
-$$m_t = L_s + \int_{A_s}^{t} g(u)\,du,$$
+```math
+m_t = L_s + \int_{A_s}^{t} g(u)\,du,
+```
 
 where $A_s$ is the date of the last re-centring and $L_s$ the mid-point set then.
 
@@ -35,7 +37,9 @@ out of the fit. The model starts at the Jan 2002 re-centring.
 
 **Position in band.**
 
-$$\text{pos}_t = \frac{\ln S_t - m_t}{\tfrac12\,\text{width}_t}, \qquad -1 = \text{floor},\; +1 = \text{ceiling}.$$
+```math
+\text{pos}_t = \frac{\ln S_t - m_t}{\tfrac12\,\text{width}_t}, \qquad -1 = \text{floor},\; +1 = \text{ceiling}.
+```
 
 ## Identification: the step size $\delta$
 
