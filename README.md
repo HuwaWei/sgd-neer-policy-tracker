@@ -97,7 +97,7 @@ comparison):
 ```
 
 Out of sample, the weights from weeks before $T$ predict
-$\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i (\ln e_{i,T+h} - \ln e_{i,T})$.
+$`\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i (\ln e_{i,T+h} - \ln e_{i,T})`$.
 
 **Band.** The log mid-point is piecewise linear, re-anchored at each re-centring:
 
@@ -110,7 +110,7 @@ m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t}{
 is fitted by least squares. $\delta$ is fixed at the 0.5pp market convention rather than freely estimated
 (free: 0.715pp), because least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years.
 Two checks the fit does not use (MAS's band-position wording, and the share of weeks outside ±2%) rule out
-$\delta \le 0.45$pp and $\delta \ge 0.65$pp but cannot separate 0.50 from 0.60pp, so 0.5pp is a convention. The half-width is ±2%, checked against the envelope of
+$`\delta \le 0.45`$pp and $`\delta \ge 0.65`$pp but cannot separate 0.50 from 0.60pp, so 0.5pp is a convention. The half-width is ±2%, checked against the envelope of
 deviations. The uncertainty in pos_t comes from 1,000 draws over $\delta$, a block bootstrap of the slope
 levels, anchor error and the half-width.
 

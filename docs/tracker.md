@@ -18,7 +18,7 @@ Outputs: [`tracker_summary.md`](../output/tables/tracker_summary.md) (also `.jso
 
 ## Daily proxy
 
-Let $w^*$ be the last week with a MAS print strictly before day $d$, and $\bar{\ell}_{i,w^*}$ the Mon–Fri mean
+Let $`w^*`$ be the last week with a MAS print strictly before day $d$, and $`\bar{\ell}_{i,w^*}`$ the Mon–Fri mean
 of $\ln e_{i}$ in that week (the same weekly average MAS uses). The proxy chain-links the basket's daily moves
 to that print:
 

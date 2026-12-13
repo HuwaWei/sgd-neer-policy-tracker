@@ -72,10 +72,10 @@ the range but **do not pin $\delta$ down** ([`band_delta_scan`](../output/tables
    means pos < 0, top means pos > 0.5, and mid means |pos| < 0.5. Agreement falls once $\delta$ goes above
    about 0.65pp. With the free least-squares $\delta$, the S$NEER would now be in the lower half; MAS says
    "upper half" (Oct 2026 MPS).
-2. **Band consistency.** If $\delta \le 0.45$pp, the S$NEER spends 5–14% of weeks outside a ±2% band.
+2. **Band consistency.** If $`\delta \le 0.45`$pp, the S$NEER spends 5–14% of weeks outside a ±2% band.
    MAS says it manages the S$NEER within the band, and at 0.50pp that share drops to 1.4%.
 
-Together the checks rule out $\delta \le 0.45$pp and $\delta \ge 0.65$pp. **Within 0.50–0.60pp both are flat**
+Together the checks rule out $`\delta \le 0.45`$pp and $`\delta \ge 0.65`$pp. **Within 0.50–0.60pp both are flat**
 (48/55 agreement, 1.4–1.5% of weeks outside), so choosing 0.50pp inside that range is a convention, not an
 estimate. It matters: the latest pos is +0.72 at 0.50pp but +0.23 at 0.60pp, about 1.5% rather than 0.5% below
 the ceiling. The tracker reports this sensitivity next to every reading
@@ -104,7 +104,7 @@ fits poorly; see Limitations.
 
 1,000 draws, each combining:
 
-1. $\delta \sim U(0.45, 0.65)$pp;
+1. $`\delta \sim U(0.45, 0.65)`$pp;
 2. the free slope and mid levels re-estimated on a moving-block bootstrap of the weekly residuals (26-week
    blocks, to keep the autocorrelation);
 3. measurement error on each anchor: σ = 0.15% for the daily proxy, 0.30% for a weekly print;
