@@ -1,6 +1,6 @@
 # MAS January 2027 preview: a hold, with the S\$ already in the upper half
 
-*Written 13 Dec 2026. Levels as of the 11 Dec 2026 close. MAS's statement is due no later than 29 Jan 2027.*
+*Written 13 Dec 2026; step sizes corrected 15 Dec 2026. Levels as of the 11 Dec 2026 close. MAS's statement is due no later than 29 Jan 2027.*
 *Independent research for information only, not investment advice. The band is an ESTIMATE (see [band.md](band.md)).*
 
 ## The call
@@ -42,8 +42,9 @@ levels MAS defends.
   2027 (MTI, 24 Nov 2026). MAS expects the positive output gap to narrow through 2027 (14 Oct 2026).
 - **MAS expects core to pick up in Q1 2027** before easing from mid-2027, and calls the risks to inflation
   "tilted to the upside".
-- **HSBC expects a slope increase in January**, to 1.5% (14 Oct 2026). That matches this project's own
-  estimate of the current slope, 1.25%, plus one 0.25pp step.
+- **HSBC expects a slope increase in January**, to 1.5% (14 Oct 2026). On this project's estimate of the
+  current slope (1.25%), that is a "very slight" step of δ/2 = 0.25pp. A "slight" step (δ = 0.50pp) would
+  take the slope to 1.75%. MAS does not publish the slope, so HSBC may start from a different estimate.
 
 ## What each outcome means for the S\$
 
@@ -52,7 +53,7 @@ levels MAS defends.
   for further S\$ outperformance against the basket, so USD/SGD then follows the US dollar's broad direction.
 - **Slight slope increase:** slope-only tightenings lifted the S$NEER by about 0.2% on the day (n = 9). At fixed
   crosses that is USD/SGD about 0.2% lower, around 1.295 from 1.2975, and a ceiling path rising
-  0.25pp a year faster.
+  0.50pp a year faster (0.25pp for a "very slight" step).
 
 ## What would make me wrong
 
