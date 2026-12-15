@@ -1,5 +1,7 @@
 # S$NEER Policy-Band Tracker
 
+[![tests](https://github.com/HuwaWei/sgd-neer-policy-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/HuwaWei/sgd-neer-policy-tracker/actions/workflows/tests.yml)
+
 MAS steers the trade-weighted Singapore dollar (S$NEER) inside a band whose slope, width and centre it does
 not publish. This project reconstructs the basket from MAS's own data, estimates the band from MAS's policy
 wording, and tracks daily where the S$NEER sits in it.
