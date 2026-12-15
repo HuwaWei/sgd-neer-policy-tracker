@@ -19,7 +19,11 @@ from . import parse
 
 
 def weights_asof(weights: pd.DataFrame, dates: pd.DatetimeIndex) -> pd.DataFrame:
-    """Weights in force on each date: last re-estimation on or before it (first set before that)."""
+    """Weights in force on each date: last re-estimation on or before it.
+
+    Dates before the first re-estimation get the FIRST set (back-filled). Those rows use weights estimated
+    later, so they are retrospective, not live: `daily_proxy` flags them (`weights_backfilled`) and every
+    scored window starts after them (the proxy check from 2009; the first fit is dated 2 Jan 2009)."""
     pos = np.searchsorted(weights.index.values, dates.values, side="right") - 1
     return pd.DataFrame(weights.values[np.clip(pos, 0, None)], index=dates, columns=weights.columns)
 
@@ -48,6 +52,7 @@ def daily_proxy(fx_sgd_per_unit: pd.DataFrame, sneer: pd.Series, weights: pd.Dat
         "ln_proxy": lns.loc[anchor].values + (W * move).sum(axis=1),
         "anchor_week": anchor,
         "ln_anchor": lns.loc[anchor].values,
+        "weights_backfilled": days < weights.index[0],
     }, index=days)
     out.index.name = "date"
     return out

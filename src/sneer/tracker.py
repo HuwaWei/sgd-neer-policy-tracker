@@ -33,12 +33,24 @@ EVENT_WINDOW = (-10, 20)
 EVENT_START = "2006-02-01"
 
 
-def tracker_weights(ctx: dict) -> pd.DataFrame:
-    """Rolling weights, plus the latest 156-week fit applied from the day after the last MAS week."""
+def tracker_weights(ctx: dict, as_published: bool = False) -> pd.DataFrame:
+    """Rolling weights, plus the latest 156-week fit.
+
+    Retrospective (default): each rolling fit applies from the first week it forecasts, and the latest fit
+    from the day after the last MAS week. A fit's sample ends with the print for the week before, which MAS
+    only posts about 10 days after that week ends, so the retrospective series uses each fit a few days
+    before it could have been known.
+    as_published=True (the vintage check): each fit applies only once the last print in its sample has
+    been published (week end + C.PUB_LAG_DAYS)."""
     P = ctx["panel"]
     W = ctx["rolling_weights"].copy()
     latest = B.fit(P.iloc[-156:], "changes", ccys=list(W.columns)).weights
-    W.loc[P.index[-1] + pd.Timedelta(days=1)] = latest
+    if as_published:
+        # fit dated week k uses prints up to week k-1 (Friday k-7 days), published 10 days after that
+        W.index = W.index + pd.Timedelta(days=C.PUB_LAG_DAYS - 7)
+        W.loc[P.index[-1] + pd.Timedelta(days=C.PUB_LAG_DAYS)] = latest
+    else:
+        W.loc[P.index[-1] + pd.Timedelta(days=1)] = latest
     return W.sort_index()
 
 
@@ -51,7 +63,8 @@ def daily_frame(ctx: dict, seed: int = 5) -> pd.DataFrame:
     hw = BD.half_width_path(st, dates, HALF_WIDTH, HALF_WIDTH + WIDE_EXTRA)
     out = pd.DataFrame({"proxy": np.exp(d["ln_proxy"]), "ln_proxy": d["ln_proxy"], "anchor_week": d["anchor_week"],
                         "mid_est": np.exp(mid), "upper_est": np.exp(mid + hw), "lower_est": np.exp(mid - hw),
-                        "pos_est": BD.position(d["ln_proxy"].values, mid, hw)}, index=dates)
+                        "pos_est": BD.position(d["ln_proxy"].values, mid, hw),
+                        "weights_backfilled": d["weights_backfilled"]}, index=dates)
     # uncertainty over the last ~13 months only (enough for the chart and summary)
     recent = dates[dates >= dates[-1] - pd.Timedelta(days=400)]
     mids, hws = BD.band_paths(fit, draws, recent, WIDE_EXTRA)
@@ -119,10 +132,12 @@ def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float,
 
 
 def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
-                daily_lag2: pd.DataFrame | None = None) -> pd.DataFrame:
+                daily_lag2: pd.DataFrame | None = None, daily_vintage: pd.DataFrame | None = None) -> pd.DataFrame:
     r"""Out-of-sample check of the daily proxy: the Mon-Fri mean of the daily proxy in week w against MAS's
     print for w, in % of the index. `daily` is anchored on the print for w-1 (weights fixed before w);
-    `daily_lag2`, if given, on the print for w-2, which is what is known in real time."""
+    `daily_lag2`, if given, on the print for w-2, which is what is known in real time; `daily_vintage` is
+    the same with weights that count only once their last print was published (as-of / vintage check).
+    This is a nowcast: weights come from earlier weeks, the exchange rates are those of week w itself."""
     def errors(d):
         ln = d["ln_proxy"]
         g = ln.groupby(ln.index.to_period("W-FRI").end_time.normalize()).agg(["mean", "size"])
@@ -131,6 +146,8 @@ def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
     cases = [("anchored 1 week back", errors(daily))]
     if daily_lag2 is not None:
         cases.append(("anchored 2 weeks back (real time)", errors(daily_lag2)))
+    if daily_vintage is not None:
+        cases.append(("anchored 2 weeks back, weights as published (vintage)", errors(daily_vintage)))
     rows = []
     for name, e in cases:
         for k, x in ((f"{start}-{e.index[-1]:%Y}", e), (f"2024-{e.index[-1]:%Y}", e.loc["2024":])):
@@ -199,7 +216,8 @@ def run(ctx: dict | None = None) -> dict:
     (OUT_T / "tracker_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
     lag2 = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx), lag_weeks=2)
-    _write(proxy_check(daily, ctx["sneer"], daily_lag2=lag2), "tracker_proxy_check", ".3f")
+    vintage = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx, as_published=True), lag_weeks=2)
+    _write(proxy_check(daily, ctx["sneer"], daily_lag2=lag2, daily_vintage=vintage), "tracker_proxy_check", ".3f")
     paths, ev = event_study(ctx["fx"], ctx["dec"], tracker_weights(ctx), daily["pos_est"])
     _write(ev, "event_study_by_decision", ".2f")
     # Split by mechanism: a re-centring moves the band itself (an easing re-centred "at the prevailing level"

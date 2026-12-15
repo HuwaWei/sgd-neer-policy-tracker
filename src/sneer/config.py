@@ -24,6 +24,10 @@ MAS_SNEER_API = "https://www.mas.gov.sg/api/v1/MAS/chart/rev/sneer"
 # Bilateral SGD rates: MAS Financial Database (Monthly Statistical Bulletin), daily,
 # S$ per unit (EUR, GBP, USD) or per 100 units (all others), interbank mid around noon SGT.
 MAS_FX_FORM = "https://eservices.mas.gov.sg/Statistics/msb/ExchangeRates.aspx"
+# MAS posts each weekly S$NEER print about 10 days after the week ends (the week ending Fri 27 Nov 2026
+# appeared on Mon 7 Dec 2026). Used for the as-of (vintage) check: a print for week w counts only from w + 10 days.
+PUB_LAG_DAYS = 10
+
 MAS_FX_FIRST_YEAR = 2003  # first year requested; daily coverage per currency is checked on parse
 
 # Phase 5 (rates link). SGD money-market rates: MAS domestic interest rates form (daily).

@@ -26,7 +26,7 @@ levels MAS defends.
 
 - **Core inflation fell to 1.5% in October**, from 2.0% in September, the bottom of MAS's 1.5–2.0% forecast
   for 2026. Headline CPI was 1.9%. The drop was mostly lower electricity tariffs and services
-  (MAS/MTI, 23 Nov 2026).
+  (MAS and the Ministry of Energy, Trade and Industry, METI, 23 Nov 2026).
 - **MAS has already tightened twice this year**, in April (slope up "slightly") and July ("very slightly"),
   and held in October. Its October statement says the current band already lets the S$NEER keep
   strengthening to offset imported inflation.
@@ -39,7 +39,7 @@ levels MAS defends.
 ## What argues for a tightening
 
 - **Growth is strong.** Q3 GDP grew 6.1% year on year and the 2026 forecast is about 6.0%, with 2.5–4.5% in
-  2027 (MTI, 24 Nov 2026). MAS expects the positive output gap to narrow through 2027 (14 Oct 2026).
+  2027 (METI, 24 Nov 2026). MAS expects the positive output gap to narrow through 2027 (14 Oct 2026).
 - **MAS expects core to pick up in Q1 2027** before easing from mid-2027, and calls the risks to inflation
   "tilted to the upside".
 - **HSBC expects a slope increase in January**, to 1.5% (14 Oct 2026). On this project's estimate of the
@@ -73,7 +73,7 @@ This reads `output/tables/tracker_summary.json` (8 Dec 2026) and writes
 retrieved 13 Dec 2026), using the latest 156-week weights. MAS's own daily fixes for those days were not
 available when this was written. Re-running `make track` replaces the rolled-forward reading with MAS's fixes.
 
-**Sources.** MAS Monetary Policy Statement, 14 Oct 2026. MAS/MTI Consumer Price Developments in October 2026
-(23 Nov 2026), via Malay Mail. MTI GDP release and forecasts (24 Nov 2026), via Malay Mail. Economist views:
+**Sources.** MAS Monetary Policy Statement, 14 Oct 2026. MAS/METI Consumer Price Developments in October 2026
+(23 Nov 2026), via Malay Mail. METI GDP release and forecasts (24 Nov 2026), via Malay Mail. Economist views:
 Longbridge (14 Oct 2026) and FF News on OCBC (25 Nov 2026). USD/SGD and crosses: Twelve Data daily closes,
 retrieved 13 Dec 2026.

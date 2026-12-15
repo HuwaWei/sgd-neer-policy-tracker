@@ -51,7 +51,9 @@ wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
 **1. The basket.** Weights estimated on a rolling three-year window track MAS's weekly S$NEER out of sample
 (Jan 2009 – Nov 2026). Using every week as a forecast origin, anchored on the last MAS print, the error is
 **0.053% one week ahead (935 forecasts) and 0.061% two weeks ahead**. Two weeks is the real-time case, because
-MAS posts each print about 10 days after the week ends. The comparison below counts $h$ weeks from each of the
+MAS posts each print about 10 days after the week ends; with weights counted only once their data were published
+(a vintage check) the error is still 0.061%. These are nowcasts: earlier weeks' weights applied to the same week's
+exchange rates. The comparison below counts $h$ weeks from each of the
 72 re-estimations, so each RMSE rests on 72 forecasts:
 
 | Basket (72 forecasts per horizon) | $R^2$, weekly changes (935 weeks) | RMSE 1 week after re-estimation | max abs 1 week | RMSE 13 weeks after | max abs 13 weeks |

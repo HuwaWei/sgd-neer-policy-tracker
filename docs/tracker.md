@@ -42,6 +42,15 @@ MAS's print for $w$ is out of sample. MAS posts each print about 10 days after t
 | print for $w-1$ | 2024–2026, 152 weeks | 0.041% | 0.032% | 0.16% | −0.001% |
 | print for $w-2$ (real time) | 2009–2026, 935 weeks | 0.061% | 0.047% | 0.26% | −0.005% |
 | print for $w-2$ (real time) | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
+| print for $w-2$, weights as published (vintage) | 2009–2026, 935 weeks | 0.061% | 0.048% | 0.26% | −0.005% |
+| print for $w-2$, weights as published (vintage) | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
+
+The last two rows are the as-of (vintage) check: each rolling fit counts only once the last print in its sample
+has been published (week end + 10 days), so nothing is used before MAS posted it. It changes the error by less
+than 0.001pp. This is a nowcast, not a forecast: the weights come from earlier weeks, but the exchange rates are
+those of week $w$ itself. The daily series in the chart and the event study are retrospective: they anchor on the
+latest print as if it were known at the week's end, and the daily proxy before the first rolling fit (2 Jan 2009)
+uses back-filled weights (flagged `weights_backfilled`; no scored window includes those days).
 
 That error is small next to a ±2% band: 0.06% is about 0.03 in pos_t units.
 
