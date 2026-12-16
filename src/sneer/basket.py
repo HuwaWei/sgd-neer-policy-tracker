@@ -15,7 +15,6 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
-from . import config as C
 from . import parse
 
 # HKD, AED, SAR and QAR are pegged to the USD: their weight is absorbed by USD (and their trade added to it).
