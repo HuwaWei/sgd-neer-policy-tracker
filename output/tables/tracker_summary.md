@@ -9,7 +9,7 @@
 | pos_t change over 1 week / 1 month (ESTIMATE)                         | +0.02 / +0.04                                            |
 | Distance to ceiling / floor (ESTIMATE)                                | 0.50% / 3.50%                                            |
 | Slope of band (ESTIMATE)                                              | 1.25% p.a.                                               |
-| pos_t if step size delta = 0.45 / 0.60pp instead of 0.50pp (ESTIMATE) | +0.99 / +0.26 (ceiling 0.01% / 1.48% away)               |
+| pos_t at 0.45pp (stress) / 0.60pp (central range endpoint), estimated | +0.99 / +0.26 (ceiling 0.01% / 1.48% away)               |
 | Next MAS statement                                                    | no later than 29 Jan 2027 (MAS advance release calendar) |
 
 All band quantities are ESTIMATES.
