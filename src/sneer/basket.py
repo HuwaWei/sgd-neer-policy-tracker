@@ -205,7 +205,9 @@ def rolling_oos(panel: pd.DataFrame, mode: str, window: int = 156, step: int = 1
 def oos_summary(pred: pd.DataFrame, horizons=(1, 2, 4, 13)) -> dict:
     out = {"oos_r2_changes": r2(pred["dy"], pred["dy_hat"]), "oos_weeks": int(len(pred))}
     for h in horizons:
-        s = level_stats(pred.loc[pred["h"] == h, "dev_anchored"])
+        errors = pred.loc[pred["h"] == h, "dev_anchored"].dropna()
+        out[f"h{h}_n"] = len(errors)
+        s = level_stats(errors)
         out[f"h{h}_rmse_pct"], out[f"h{h}_max_abs_pct"] = s["rmse_pct"], s["max_abs_pct"]
     if pred["dev_unanchored"].notna().any():
         s = level_stats(pred["dev_unanchored"])
