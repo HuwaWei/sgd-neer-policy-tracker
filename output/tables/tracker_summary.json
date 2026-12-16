@@ -1,9 +1,9 @@
 {
  "date": "2026-12-08",
- "proxy": 142.214,
+ "proxy": 142.2136786688957,
  "last_mas_print": 142.05,
  "last_mas_week": "2026-11-27",
- "mid_est": 140.095,
+ "mid_est": 140.09542830754458,
  "pos_est": 0.75,
  "pos_est_p10": 0.112,
  "pos_est_p90": 0.945,
@@ -12,26 +12,34 @@
  "delta_sensitivity": {
   "0.45pp": {
    "slope_est_pct_pa": 1.125,
-   "mid_est": 139.413,
-   "pos_est": 0.994,
-   "to_ceiling_pct_est": 0.011,
-   "to_floor_pct_est": 3.989
+   "mid_est": 139.41301582347288,
+   "pos_est": 0.9944920809919822,
+   "to_ceiling_pct_est": 0.01101583801599304,
+   "to_floor_pct_est": 3.9889841619839648
   },
   "0.50pp": {
    "slope_est_pct_pa": 1.25,
-   "mid_est": 140.095,
-   "pos_est": 0.75,
-   "to_ceiling_pct_est": 0.499,
-   "to_floor_pct_est": 3.501
+   "mid_est": 140.09542830754458,
+   "pos_est": 0.7503442370494717,
+   "to_ceiling_pct_est": 0.4993115259010139,
+   "to_floor_pct_est": 3.500688474098944
   },
   "0.60pp": {
    "slope_est_pct_pa": 1.5,
-   "mid_est": 141.47,
-   "pos_est": 0.262,
-   "to_ceiling_pct_est": 1.476,
-   "to_floor_pct_est": 2.524
+   "mid_est": 141.47029064469788,
+   "pos_est": 0.26204854916445086,
+   "to_ceiling_pct_est": 1.4759029016710556,
+   "to_floor_pct_est": 2.5240970983289017
+  },
+  "0.65pp": {
+   "slope_est_pct_pa": 1.625,
+   "mid_est": 142.16277327905547,
+   "pos_est": 0.017900705221984836,
+   "to_ceiling_pct_est": 1.9641985895559877,
+   "to_floor_pct_est": 2.0358014104439697
   }
  },
+ "half_width_pct": 2.0,
  "next_mps": {
   "date": "2027-01-29",
   "qualifier": "no later than",

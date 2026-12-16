@@ -57,8 +57,8 @@
    "h13_n": 71.0,
    "h13_rmse_pct": 0.1056,
    "h13_max_abs_pct": 0.388,
-   "unanchored_rmse_pct": NaN,
-   "unanchored_max_abs_pct": NaN
+   "unanchored_rmse_pct": null,
+   "unanchored_max_abs_pct": null
   },
   "Trade weights, prior year": {
    "oos_r2_changes": 0.8698,
@@ -75,8 +75,8 @@
    "h13_n": 71.0,
    "h13_rmse_pct": 0.2786,
    "h13_max_abs_pct": 0.789,
-   "unanchored_rmse_pct": NaN,
-   "unanchored_max_abs_pct": NaN
+   "unanchored_rmse_pct": null,
+   "unanchored_max_abs_pct": null
   }
  },
  "oos_every_week_changes": {

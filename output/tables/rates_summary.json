@@ -3,8 +3,8 @@
  "start": "2006-01",
  "end": "2026-11",
  "gap_mean": -0.77,
- "corr_gap_slope_est": -0.09,
- "corr_gap_pos_est": -0.3,
+ "corr_gap_slope_est": -0.15,
+ "corr_gap_pos_est": -0.29,
  "latest_month": {
   "sora": 1.57,
   "effr": 3.88,
@@ -13,8 +13,6 @@
   "gap": -2.31
  },
  "cip_latest": {
-  "usd_sgd_spot": 1.295,
-  "points_3m": -77.38,
   "sofr": 3.91,
   "sora": 1.558,
   "implied_sgd_3m": 1.544,

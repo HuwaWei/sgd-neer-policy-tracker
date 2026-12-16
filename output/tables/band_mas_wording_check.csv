@@ -38,10 +38,10 @@ date,kind,mas_label,model_pos_est,agree,text_supports_label
 2019-10-14,period,upper,0.320181,True,True
 2020-03-30,current,mid,-0.873782,False,True
 2020-10-14,period,mid,0.315975,True,True
-2021-04-14,period,mid,0.279226,True,True
+2021-04-14,period,mid,0.279225,True,True
 2021-10-14,period,upper,0.412607,True,True
-2022-01-25,period,upper,0.545918,True,True
-2022-04-14,period,upper,0.882977,True,True
+2022-01-25,period,upper,0.545917,True,True
+2022-04-14,period,upper,0.882976,True,True
 2022-04-14,current,top,0.986727,True,True
 2022-07-14,period,upper,0.611200,True,True
 2022-10-14,current,top,0.686562,True,True

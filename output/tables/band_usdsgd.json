@@ -1,7 +1,6 @@
 {
  "summary_date": "2026-12-08",
  "asof": "2026-12-08",
- "usdsgd": 1.29335,
  "basket_move_since_summary_pct": 0.0,
  "by_step_size": {
   "0.45pp": {
@@ -10,48 +9,48 @@
    "ceiling": {
     "sneer_est": 142.229,
     "distance_pct_est": 0.011,
-    "usdsgd_est": 1.2932
+    "usdsgd_est": 1.2937
    },
    "mid": {
     "sneer_est": 139.413,
     "distance_pct_est": -1.989,
-    "usdsgd_est": 1.3193
+    "usdsgd_est": 1.3198
    },
    "floor": {
     "sneer_est": 136.652,
     "distance_pct_est": -3.989,
-    "usdsgd_est": 1.346
+    "usdsgd_est": 1.3465
    },
-   "pos_est": 0.995,
+   "pos_est": 0.994,
    "at_2027-01-29": {
-    "ceiling": 1.2911,
-    "mid": 1.3172,
-    "floor": 1.3438
+    "ceiling": 1.2916,
+    "mid": 1.3177,
+    "floor": 1.3443
    }
   },
   "0.50pp": {
    "slope_est_pct_pa": 1.25,
    "proxy_est": 142.214,
    "ceiling": {
-    "sneer_est": 142.925,
+    "sneer_est": 142.926,
     "distance_pct_est": 0.499,
-    "usdsgd_est": 1.2869
+    "usdsgd_est": 1.2874
    },
    "mid": {
     "sneer_est": 140.095,
     "distance_pct_est": -1.501,
-    "usdsgd_est": 1.3129
+    "usdsgd_est": 1.3134
    },
    "floor": {
     "sneer_est": 137.321,
     "distance_pct_est": -3.501,
-    "usdsgd_est": 1.3394
+    "usdsgd_est": 1.3399
    },
-   "pos_est": 0.751,
+   "pos_est": 0.75,
    "at_2027-01-29": {
-    "ceiling": 1.2846,
-    "mid": 1.3106,
-    "floor": 1.3371
+    "ceiling": 1.2851,
+    "mid": 1.311,
+    "floor": 1.3375
    }
   },
   "0.60pp": {
@@ -59,25 +58,51 @@
    "proxy_est": 142.214,
    "ceiling": {
     "sneer_est": 144.328,
-    "distance_pct_est": 1.475,
-    "usdsgd_est": 1.2744
+    "distance_pct_est": 1.476,
+    "usdsgd_est": 1.2748
    },
    "mid": {
     "sneer_est": 141.47,
-    "distance_pct_est": -0.525,
-    "usdsgd_est": 1.3002
+    "distance_pct_est": -0.524,
+    "usdsgd_est": 1.3006
    },
    "floor": {
     "sneer_est": 138.669,
-    "distance_pct_est": -2.525,
-    "usdsgd_est": 1.3264
+    "distance_pct_est": -2.524,
+    "usdsgd_est": 1.3269
    },
    "pos_est": 0.262,
    "at_2027-01-29": {
-    "ceiling": 1.2717,
-    "mid": 1.2974,
-    "floor": 1.3236
+    "ceiling": 1.2721,
+    "mid": 1.2978,
+    "floor": 1.324
+   }
+  },
+  "0.65pp": {
+   "slope_est_pct_pa": 1.625,
+   "proxy_est": 142.214,
+   "ceiling": {
+    "sneer_est": 145.035,
+    "distance_pct_est": 1.964,
+    "usdsgd_est": 1.2686
+   },
+   "mid": {
+    "sneer_est": 142.163,
+    "distance_pct_est": -0.036,
+    "usdsgd_est": 1.2943
+   },
+   "floor": {
+    "sneer_est": 139.348,
+    "distance_pct_est": -2.036,
+    "usdsgd_est": 1.3204
+   },
+   "pos_est": 0.018,
+   "at_2027-01-29": {
+    "ceiling": 1.2657,
+    "mid": 1.2913,
+    "floor": 1.3174
    }
   }
- }
+ },
+ "source": "MAS noon USD/SGD fix on the proxy date"
 }
