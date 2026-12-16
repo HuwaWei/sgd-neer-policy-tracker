@@ -55,7 +55,7 @@ $$\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i \left(\ln e_{i,T+h} - \ln e_{i,T}
 
 Tracking error at horizon $h$ is $`100\,(\ln S_{T+h} - \widehat{\ln S}_{T+h})`$ in %. The out-of-sample
 period is Jan 2009 – Nov 2026: 72 re-estimations and 935 weeks. In the table below, horizon $h$ means $h$
-weeks after a re-estimation, so each RMSE rests on only **72 weeks** (one per block). The second table
+weeks after a re-estimation. The final block has 12 weeks, so weeks 1, 2 and 4 have 72 observations each and week 13 has 71. The second table
 uses every week as the anchor, with only weights fitted on data up to that week. Both are nowcasts, not
 forecasts: the exchange rates of the scored week are known.
 
@@ -63,7 +63,7 @@ forecasts: the exchange rates of the scored week are known.
 
 Tables: [`output/tables/`](../output/tables). Out of sample:
 
-| Basket (72 weeks per horizon) | $R^2$ of weekly changes (935 weeks) | RMSE, 1 week after re-estimation | max abs, 1 week | RMSE, 13 weeks after | max abs, 13 weeks |
+| Basket | $R^2$ of weekly changes (935 weeks) | Week 1 RMSE (n=72) | max abs, 1 week | Week 13 RMSE (n=71) | max abs, 13 weeks |
 |---|---|---|---|---|---|
 | Rolling, weekly changes (used by the tracker) | 0.954 | 0.050% | 0.12% | 0.106% | 0.39% |
 | Rolling, levels | 0.954 | 0.053% | 0.17% | 0.106% | 0.33% |
@@ -79,14 +79,14 @@ Every week as origin, rolling weekly-changes basket
 | 4 weeks | 932 | 0.076% | 0.31% |
 | 13 weeks | 923 | 0.126% | 0.53% |
 
-The 2-week line is the one that matters in real time: MAS posts each weekly print about 10 days after the
+The 2-week line approximates the publication lag. MAS posts each weekly print about 10 days after the
 week ends (the week ending 27 Nov 2026 appeared on 7 Dec), so the latest print is usually two weeks old.
 
 ![weights](../output/figures/basket_weights.png)
 
 What the numbers say:
 
-* The statistical basket tracks the S$NEER out of sample to about 0.05% a week (0.06% at the real-time
+* The statistical basket tracks the S$NEER out of sample to about 0.05% a week (0.06% at the assumed
   two-week lag), and to about 0.13% a quarter ahead. Trade weights alone do about half as well. MAS's weights are
   therefore not a simple function of goods trade. MAS has said it also weighs trade competition; services
   are missing from goods trade; and the trade data are gross, re-exports included.
