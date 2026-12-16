@@ -87,7 +87,7 @@ week ends (the week ending 27 Nov 2026 appeared on 7 Dec), so the latest print i
 What the numbers say:
 
 * The statistical basket tracks the S$NEER out of sample to about 0.05% a week (0.06% at the assumed
-  two-week lag), and to about 0.13% a quarter ahead. Trade weights alone do about half as well. MAS's weights are
+  two-week lag), and to about 0.13% a quarter ahead. Trade weights alone give errors nearly twice as large (0.092% against 0.050% a week ahead). MAS's weights are
   therefore not a simple function of goods trade. MAS has said it also weighs trade competition; services
   are missing from goods trade; and the trade data are gross, re-exports included.
 * **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade with the 14 basket economies (shares renormalised over
@@ -117,8 +117,8 @@ So a levels $R^2$ around 0.9 says nothing, while unrelated series fail completel
 $R^2$ is negative because the sum-to-one constraint forces a full-size prediction. That is why this
 project leads with out-of-sample, change-based statistics.
 
-For comparison with bank research: UOB (Apr 2021) reports an in-sample levels fit of 0.998 over
-Jan 2018 – Dec 2020. The same statistic from this model over that window is **0.998** (0.9983). That
+For comparison with bank research: UOB (15 Apr 2021) reports a levels $R^2$ of 0.998 for its basket,
+built on Jan 2018 – Dec 2020 data (the note does not say over which weeks it measured the fit). The same statistic from this model over that window is **0.998** (0.9983). That
 number is in-sample and in levels, so it overstates how well a basket tracks in real time. The
 out-of-sample numbers above are the relevant ones.
 
