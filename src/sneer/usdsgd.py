@@ -85,6 +85,8 @@ def table_md(res: dict) -> str:
     """Markdown table: one row per step size, USD/SGD at ceiling / mid / floor."""
     lines = [f"Band in USD/SGD terms on {res['asof']} (USD/SGD {res['usdsgd']:.4f}; other currencies held "
              "against USD; ESTIMATE)", "",
+             "0.45pp is a stress case. The central range is 0.50–0.60pp. The supplied basket move is "
+             f"{res['basket_move_since_summary_pct']:+.3f}% from {res['summary_date']}.", "",
              "| Step size | Slope | S$NEER proxy | pos | USD/SGD at ceiling | at mid | at floor |",
              "|---|---|---|---|---|---|---|"]
     for step, r in res["by_step_size"].items():
@@ -103,3 +105,24 @@ def run(usdsgd: float, asof: str, basket_move_pct: float = 0.0, forward_to: str 
     (out_t / "band_usdsgd.json").write_text(json.dumps(res, indent=1) + "\n")
     (out_t / "band_usdsgd.md").write_text(table_md(res))
     return res
+
+
+def basket_contributions(weights_pct: pd.Series, start: pd.Series, end: pd.Series) -> pd.Series:
+    """Return log-move contributions in percentage points from currency units per USD.
+
+    Each quote series must include SGD per USD, USD=1 and all the basket currencies.
+    Weights are percentages from the dated changes_last156w column.
+    """
+    if (not weights_pct.index.is_unique or "SGD" in weights_pct or "USD" not in weights_pct
+            or not math.isclose(weights_pct.sum(), 100, abs_tol=1e-4)
+            or not all(math.isfinite(x) and x >= 0 for x in weights_pct)):
+        raise ValueError("Expected unique, nonnegative basket weights summing to 100%")
+    needed = [*weights_pct.index, "SGD"]
+    def log_cross(q):
+        if not q.index.is_unique or any(c not in q for c in needed) or q["USD"] != 1:
+            raise ValueError("Provide every currency in units per USD, with USD=1")
+        if not all(math.isfinite(q[c]) and q[c] > 0 for c in needed):
+            raise ValueError("Quotes must be positive and finite")
+        return (q.loc[weights_pct.index] / q["SGD"]).map(math.log)
+
+    return (weights_pct * (log_cross(end) - log_cross(start))).rename("contribution_pct")
