@@ -11,7 +11,7 @@ MANIFEST = RAW / "MANIFEST.csv"
 
 # Generic client name: no personal details are sent to any source.
 USER_AGENT = "Mozilla/5.0 (compatible; sgd-neer-policy-tracker/1.0)"
-# MAS serves a "Maintenance" HTML page to user agents that do not start with Mozilla/5.0 (compatible ...).
+# MAS may return maintenance HTML even with HTTP 200. Validate the payload before use.
 # This is the standard crawler convention (as in "Mozilla/5.0 (compatible; Googlebot/2.1)"): it names this
 # client openly and does not pose as a browser, in line with MAS's API terms on not masking client identity.
 
@@ -32,7 +32,7 @@ MAS_FX_FIRST_YEAR = 2003  # first year requested; daily coverage per currency is
 
 # Phase 5 (rates link). SGD money-market rates: MAS domestic interest rates form (daily).
 MAS_RATES_FORM = "https://eservices.mas.gov.sg/Statistics/dir/DomesticInterestRates.aspx"
-MAS_RATES_COLUMNS = ["SORA"]   # checkbox label; compounded rates are computed in rates.py
+MAS_RATES_COLUMNS = ["SORA"]   # overnight SORA by value date
 MAS_RATES_FIRST_YEAR = 2005
 # US$/S$ forward swap points (Bloomberg fixings, published by MAS). The API serves only the latest ~10
 # fixes, so every update also appends them to an archive.

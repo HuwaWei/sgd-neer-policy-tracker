@@ -41,15 +41,13 @@ accepted. Tests check the solver against hand-computed projections onto the simp
 Two comparison baskets:
 
 * **Trade weights.** Singapore's total merchandise trade (imports + exports, SingStat/Enterprise
-  Singapore) by partner. Each year uses the previous calendar year's shares, so there is no
-  look-ahead. Pegged partners are added to the USD and the euro area to the EUR. The index is
+  Singapore) by partner. Each year uses the previous calendar year's shares, using today’s historical series. December trade may only be published after the January reset. This is a retrospective comparator. Pegged partners are added to the USD and the euro area to the EUR. The index is
   chain-linked each January.
 * **Rolling weights.** Both estimators are re-run on a 156-week window every 13 weeks.
 
 ## Out-of-sample test
 
-At each re-estimation date $T$ the weights use only weeks before $T$. The next 13 weeks are then
-predicted and **anchored on the last MAS print**, which is how a desk would use the proxy between releases:
+Let $T$ denote the final training week. Fit weights through $T$, then anchor the following 13 weekly nowcasts on that print. This comparison assumes immediate release. The [daily check](tracker.md) also simulates publication delay.
 
 $$\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i \left(\ln e_{i,T+h} - \ln e_{i,T}\right), \qquad h = 1,\dots,13 .$$
 
@@ -87,10 +85,9 @@ week ends (the week ending 27 Nov 2026 appeared on 7 Dec), so the latest print i
 What the numbers say:
 
 * The statistical basket tracks the S$NEER out of sample to about 0.05% a week (0.06% at the assumed
-  two-week lag), and to about 0.13% a quarter ahead. Trade weights alone give errors nearly twice as large (0.092% against 0.050% a week ahead). MAS's weights are
-  therefore not a simple function of goods trade. MAS has said it also weighs trade competition; services
+  two-week lag), and about 0.13% with a 13-week-old anchor. Trade weights alone give errors nearly twice as large (0.092% against 0.050% with a one-week anchor). The specified goods-trade benchmark fits worse. The comparison cannot identify the actual weighting rule. MAS has said it also weighs trade competition; services
   are missing from goods trade; and the trade data are gross, re-exports included.
-* **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade with the 14 basket economies (shares renormalised over
+* **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade with the markets grouped under the 14 currencies (shares renormalised over
   the basket), mainly electronics, but its estimated weight is 2.5–4.6% depending on the fit. The fit gives more weight than trade does to EUR, JPY, AUD and GBP,
   and to USD in the levels fit.
   These are estimates. The likely reasons (invoicing currency, competitor weights, MAS updating weights
@@ -105,7 +102,7 @@ What the numbers say:
 
 The levels regression has an in-sample $R^2$ of 0.9996, but a Durbin–Watson statistic of 0.15 on its
 residuals. $`R^2 \gt \text{DW}`$ is the Granger–Newbold warning sign: the residual is highly persistent, and
-the levels $R^2$ mostly reflects the shared trend. As a placebo, the actual S$NEER was regressed, with the
+common trends can inflate the levels fit. As a placebo, the actual S$NEER was regressed, with the
 same constraints, on 14 **independent random walks** with each currency's weekly volatility. Over 200 draws:
 
 | Placebo (no true relation) | 5th pct | median | 95th pct |
@@ -118,8 +115,7 @@ $R^2$ is negative because the sum-to-one constraint forces a full-size predictio
 project leads with out-of-sample, change-based statistics.
 
 For comparison with bank research: UOB (15 Apr 2021) reports a levels $R^2$ of 0.998 for its basket,
-built on Jan 2018 – Dec 2020 data (the note does not say over which weeks it measured the fit). The same statistic from this model over that window is **0.998** (0.9983). That
-number is in-sample and in levels, so it overstates how well a basket tracks in real time. The
+built on Jan 2018 – Dec 2020 data (the note does not say over which weeks it measured the fit). The same statistic from this model over that window is **0.998** (0.9983). A levels statistic alone cannot measure real-time accuracy. The
 out-of-sample numbers above are the relevant ones.
 
 ## Limitations
@@ -127,5 +123,5 @@ out-of-sample numbers above are the relevant ones.
 * Weights, basket membership and stability are estimates. MAS can change its basket at any time without saying so.
 * The KRW is published as S\$ per 100 KRW to 4 decimal places (tick ≈ 0.1%). This adds noise to daily
   KRW moves; weekly averaging removes most of it.
-* Noon-SGT fixes may not match the time of day MAS uses; the effect is absorbed in the weekly average.
+* Noon-SGT fixes may not match the time of day MAS uses; weekly averaging can reduce the timing mismatch.
 * Trade weights cover goods only, with the euro area fixed at its 2026 membership for the whole sample.

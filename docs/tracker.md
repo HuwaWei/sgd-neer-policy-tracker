@@ -1,10 +1,10 @@
 # Daily tracker
 
-MAS publishes the S$NEER once a week, as a **weekly average** (Mon–Fri, week ending Friday), with a lag of
-about a week. The tracker fills the gap with a daily proxy built from MAS's own noon fixes, and places it in
+MAS publishes the S$NEER once a week, as a **weekly average** (Mon–Fri, week ending Friday), with a publication lag.
+The simulation assumes ten calendar days from Friday to release. The tracker fills the gap with a daily proxy built from MAS's own noon fixes, and places it in
 the estimated band from [band.md](band.md). **The mid-point, band edges, slope and position are ESTIMATES.**
 
-One command refreshes the data and rebuilds every table and chart:
+For the first run use `make snapshot` for the 8 December study or `make download` for a new vintage. With an existing cache:
 
 ```bash
 make track PY=python3              # download the latest MAS data, then rebuild everything
@@ -28,8 +28,7 @@ to that print:
 
 Subtracting the weekly mean, not the Friday fix, makes the proxy consistent with a weekly-average index: averaged
 over a week it estimates that week's print. The weights $w_{i,d}$ are the rolling change-based weights from
-[basket.md](basket.md) in force on day $d$ (156-week window, re-estimated every 13 weeks, never using data after
-$d$). After the last print, the basket re-estimated on the latest 156 weeks is used.
+[basket.md](basket.md) in force on day $d$ (156-week window, re-estimated every 13 weeks, back-filled before January 2009). After the last print, the basket re-estimated on the latest 156 weeks is used.
 
 **Check against MAS prints** ([`tracker_proxy_check`](../output/tables/tracker_proxy_check.md)). The Mon–Fri mean
 of the daily proxy for week $w$ uses only an earlier print and weights fixed beforehand, so comparing it with
@@ -64,15 +63,15 @@ with $m_d$ the estimated mid-point extended day by day at the current estimated 
 unchanged since the last statement (14 Oct 2026); an off-cycle move would break it.
 
 The 80% range combines the 1,000 band draws from [band.md](band.md) (step size, slope and level re-estimation,
-anchor error, half-width) with independent proxy error $`\varepsilon \sim N(0, 0.07\%^2)`$. The 0.07% is a little
+anchor error, half-width) with a proxy error drawn once per simulated path, independently of the band parameters, $`\varepsilon \sim N(0, 0.07\%^2)`$. The 0.07% is a little
 above the measured RMSE because the latest day can be up to two weeks past its anchor print. The band draws
 dominate: the 80% range is about 0.8 wide, against about 0.09 from the proxy error alone.
 
-## Latest reading
+## Reading on 8 December 2026
 
 ![tracker](../output/figures/tracker_daily.png)
 
-| 8 Dec 2026 (latest MAS fix) | |
+| 8 Dec 2026 (study cutoff) | |
 |---|---|
 | Last MAS weekly print | 142.05 (week ending 27 Nov 2026) |
 | S$NEER proxy | 142.21 |
@@ -90,8 +89,7 @@ just to hold its position.
 ## Event study around MAS decisions
 
 For each decision from 2006 onward (51 statements, 3 of them off-cycle), business day $t = 0$ is the first
-MAS fix on or after the announcement. MAS releases statements before the noon fix, so $t = 0$ already contains
-the reaction. The S$NEER move is a fixed-weight basket using the weights in force the day before the decision,
+MAS fix on or after the announcement. This assumes a pre-noon announcement. Any later reaction would enter a subsequent fix. The S$NEER move is a fixed-weight basket using the weights in force the day before the decision,
 so the path has no re-anchoring jumps:
 
 ```math
@@ -111,26 +109,24 @@ Average moves ([`event_study_by_stance`](../output/tables/event_study_by_stance.
 
 The two kinds of decision work differently, so they are shown apart. A re-centring moves the band itself; a
 slope change only tilts it from that day on. An easing that re-centres "at the prevailing level" puts the
-mid-point where the S$NEER already is, so the S$NEER has no room to fall by construction. The chart below
+mid-point where the S$NEER already is, leaving roughly a half-band of room in either direction. The chart below
 still pools each stance. Every group is small, and the two easing re-centrings (Apr 2009, Mar 2020) are a
 sample of two.
 
 ![event study](../output/figures/event_study.png)
 
-* **Tightenings** move the S$NEER about +0.4% on the day on average (15 events) and +0.7% after a month.
+* **Tightenings** coincided with an average +0.4% basket move on the day (15 events) and +0.7% after a month.
   Most of that comes from re-centrings up (+0.75% on the day, +1.3% after a month); slope-only tightenings
   move it about +0.2%. The S$NEER had also risen about 0.2% in the ten days before, which looks like
   anticipation.
 * **Easings** do not, on average, weaken the S$NEER on the day. Slope-only easings average −0.04% (median
-  +0.11%). The two re-centrings down rose, because the band moved to the S$NEER rather than the other way
-  round. Some easings may also have been smaller than expected, but without consensus data that cannot be
+  +0.11%). The basket rose on average across the two downward re-centrings. These two events cannot establish why. Some easings may also have been smaller than expected, but without consensus data that cannot be
   tested.
 * **Holds** barely move it.
-* pos_t jumps at re-centrings by construction: the mid moves to the S$NEER. That is why the easing line jumps up
-  at $t = 0$.
+* pos_t jumps at re-centrings by construction: the estimated mid changes. The measured position therefore combines policy mechanics and market moves.
 
-**What this cannot say.** There is no free history of economist consensus for MAS decisions, so the study
-cannot split expected from surprise moves. A tightening that was fully priced shows up as a small day-0 move.
+**What this cannot say.** The study has no matched economist consensus data, so the study
+cannot split expected from surprise moves. A small move could reflect prior pricing or unrelated news.
 The samples are small (10–26 events), the windows overlap other news (the GFC, Covid), and pos_t uses the band
 estimated on the full sample, so it is ex post.
 
@@ -147,4 +143,4 @@ to +0.18% (n=8) and re-centrings up from +0.75% to +0.71% (n=5); the tightening 
 * **Unchanged policy.** The daily mid assumes no change since the last statement. An off-cycle move (as in
   Jan 2015, Jan and Jul 2022) invalidates the band until the next statement is parsed.
 * **Noon fixes.** MAS's daily rates are around noon SGT, so an afternoon move shows up the next day.
-* **Band uncertainty dominates.** Day-to-day changes in pos_t are measured far more precisely than its level.
+* **Band uncertainty dominates.** The range depends on the assumed step, width and anchor errors.

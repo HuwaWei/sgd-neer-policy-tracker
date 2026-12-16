@@ -53,3 +53,10 @@ def test_ols_hac_matches_least_squares_and_white_at_zero_lags():
     assert 0 < r2 < 1
     _, se12, _ = R.ols_hac(y, X, lags=12)
     assert np.all(np.isfinite(se12))
+
+
+def test_hac_does_not_treat_separate_years_as_adjacent_months():
+    x = np.column_stack([np.ones(5), np.arange(5)])
+    y = np.array([1., 5., 3., 1., 3.])
+    dates = pd.date_range("2000-01-01", periods=5, freq="YS")
+    np.testing.assert_allclose(R.ols_hac(y, x, 1, dates)[1], R.ols_hac(y, x, 0)[1])

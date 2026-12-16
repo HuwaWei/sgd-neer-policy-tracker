@@ -38,9 +38,7 @@ r^{SGD} = \Big[\tfrac{F}{S}\big(1 + r^{USD} \tfrac{d}{360}\big) - 1\Big]\tfrac{3
 FRED, the usual source for EFFR and SOFR, timed out from this machine, so both come from the New York Fed,
 which publishes them (FRED re-publishes the same series). MAS's swap-points feed has no history, so every
 `make track` appends the latest fixes to a local archive, `data/raw/mas_swap_points_archive.csv`. It is not
-committed, because the fixes are Bloomberg data. The archive starts on
-23 Nov 2026. Before that, the historical CIP-implied swap points are represented by the SORA–USD rate gap they
-imply.
+committed. The dated study covers 23 November to 4 December 2026. On a fresh snapshot build the code uses the [derived SGD rate estimates](../data/cip_estimates_2026-12-04.csv) saved from the original calculation. This recovers the table without independently recovering the original forward prices. Earlier overnight spreads provide historical context only.
 
 ## CIP check on the swap points MAS publishes
 
@@ -54,22 +52,20 @@ print. The 3M points are about −77 pips on a spot of about 1.29.
 | implied 3M SGD − USD gap | −2.45pp | −2.35pp | −2.40pp |
 | SORA − SOFR (overnight) | −2.65pp | −2.30pp | −2.47pp |
 
-The swap market prices SGD money about 2.4pp below USD, in line with the overnight gap; the two differ by 7bp
-on average. Two shortcuts are involved: overnight SOFR stands in for a 3M USD rate (term SOFR is not free), and
-the spot is MAS's noon rate while the points are Bloomberg fixings. 91 days is assumed for 3M.
+The two mean gaps differ by about 7bp. The formula requires matched maturities. Here I assume a flat USD rate at overnight SOFR for 91 days and combine noon spot with swap points fixed at a potentially different time. This produces an illustrative SGD rate conditional on those inputs. It cannot establish an arbitrage opportunity or measure the cross-currency basis.
 
 ## SGD rates against the band
 
 ![rates link](../output/figures/rates_link.png)
 
 Monthly averages, Jan 2006 – Nov 2026 ([`rates_regression`](../output/tables/rates_regression.md)); Newey–West
-standard errors with 12 lags in brackets:
+standard errors with 12 calendar-month lags in brackets. Excluded months contribute zero to the covariance sums so that filtering preserves calendar distance.
 
 | sample | months | coefficient on slope | coefficient on pos_t | R² |
 |---|---|---|---|---|
-| all months | 251 | −0.06 (0.14) | | 0.01 |
-| all months | 251 | −0.05 (0.14) | −0.60 (0.35) | 0.09 |
-| EFFR ≥ 0.5% (exploratory) | 129 | −0.43 (0.18) | | 0.19 |
+| all months | 251 | −0.12 (0.17) | | 0.02 |
+| all months | 251 | −0.10 (0.17) | −0.57 (0.36) | 0.10 |
+| EFFR ≥ 0.5% (exploratory) | 129 | −0.43 (0.19) | | 0.19 |
 | EFFR ≥ 0.5% (exploratory) | 129 | −0.42 (0.19) | −0.42 (0.51) | 0.23 |
 
 **The 0.5% cut was chosen after seeing the data**, so the second sample is exploratory, not a test. To show how
@@ -78,38 +74,30 @@ re-runs the slope-only regression for other cut-offs:
 
 | months used | EFFR at least | months | coefficient on slope | t |
 |---|---|---|---|---|
-| all | 0% | 251 | −0.06 (0.14) | −0.5 |
+| all | 0% | 251 | −0.12 (0.17) | −0.7 |
 | all | 0.25% | 142 | −0.50 (0.16) | −3.1 |
-| all | 0.5% | 129 | −0.43 (0.18) | −2.4 |
-| all | 1.0% | 121 | −0.37 (0.20) | −1.8 |
-| all | 1.5% | 110 | −0.26 (0.26) | −1.0 |
+| all | 0.5% | 129 | −0.43 (0.19) | −2.3 |
+| all | 1.0% | 121 | −0.37 (0.21) | −1.7 |
+| all | 1.5% | 110 | −0.26 (0.27) | −1.0 |
 | all | 2.0% | 94 | −0.14 (0.31) | −0.5 |
-| excl. 2010–12 | 0% | 215 | −0.51 (0.16) | −3.3 |
+| excl. 2010–12 | 0% | 215 | −0.52 (0.16) | −3.3 |
 
-The negative sign holds at every cut, but it is significant only for cut-offs up to about 0.5–1%, and it
-fades as higher cuts leave fewer months. The full-sample null comes almost entirely from 2010–12: drop those
-36 months, where the slope is poorly identified (about 5%), and the full sample gives −0.51 (0.16). That was
-also found after looking, so treat it as a lead, not a result.
+Among the six full-period cuts, only 0.25% and 0.5% give absolute t-statistics above 1.96. Dropping 2010–12, when the slope is poorly identified, gives −0.52 (0.16) without an EFFR cutoff. Both sample choices followed inspection of the data. These standard errors condition on the estimated band and do not adjust for model selection.
 
 The dependent variable is SORA − EFFR in percentage points; slope is in % a year. UIP with an unchanged
 basket-versus-USD term would give a slope coefficient of −1.
 
 **What the data say.**
 
-1. **The average level fits UIP when USD rates are off zero.** In those months SGD overnight rates averaged
-   1.48pp below USD, against an average estimated slope of 1.32% a year. Over the full sample the gap averages
-   only −0.77pp, because at the zero bound (grey in the chart) neither rate can fall, so the gap is pinned
-   near zero whatever the slope.
-2. **Month to month, the slope may explain part of the gap (exploratory).** Away from the zero bound, 1pp more
-   slope goes with SGD rates about 0.4pp lower relative to USD (t ≈ 2.4). That is the right sign but well short
-   of one-for-one. Over the full sample there is no relation, mainly because of the poorly identified 2010–12
-   slope (about 5%, see [band.md](band.md)). Both sample choices were made after seeing the data (see above).
+1. **Average gap.** When EFFR was at least 0.5%, SORA averaged 1.48 percentage points below EFFR and the estimated slope averaged 1.32% a year. The full-sample gap averaged −0.77pp. These averages alone cannot test uncovered parity.
+2. **Monthly association.** With EFFR at least 0.5%, a one-point increase in slope is associated with a 0.43pp lower spread (t ≈ −2.26). The full-sample estimate is −0.12 (0.17), too imprecise to distinguish from zero at conventional levels.
+
 3. **Position in the band adds little.** A target-zone argument says that near the ceiling, expected
    appreciation is capped, so SGD rates should rise towards USD rates: a positive coefficient. The estimate is
    negative and not significant. Strong-SGD periods may coincide with inflows that push SORA down, but this
    data cannot separate the two.
 4. **2025–26 is the clearest miss.** The gap reached −2.96pp (−2.46pp on average since Jan 2025) while the
-   estimated slope was 0.5–1.5%. The USD-only comparison is the likely reason: the relevant foreign rate is the
+   estimated slope was 0.5–1.5%. One possible explanation is the USD-only comparison: the relevant foreign rate is the
    basket average, not the USD rate. If basket partners' short rates were on average well below US rates,
    $i^* - i^{USD}$ was strongly negative. **This is a hypothesis, not checked here:** the repo has no foreign
    rates other than USD, and testing it needs basket-weighted short rates for about 14 economies.
@@ -120,6 +108,5 @@ basket-versus-USD term would give a slope coefficient of −1.
 * Overnight rates, not term rates. SORA and EFFR are overnight. The parity conditions are about the horizon
   of the expected move, and 3M term rates are not freely available as a history.
 * The swap-point history starts in Nov 2026 and grows only as `make track` runs.
-* Slope and position are model estimates, so their errors (see [band.md](band.md)) bias the coefficients
-  toward zero.
+* Slope and position are model estimates, so their errors can bias coefficients in either direction.
 * Correlation only: rates, slope and position all respond to the same shocks (inflation, the global cycle).

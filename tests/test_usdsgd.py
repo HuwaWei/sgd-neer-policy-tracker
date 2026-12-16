@@ -28,7 +28,7 @@ def test_at_the_proxy_the_rate_is_unchanged():
 
 def test_roll_forward_moves_mid_at_the_slope():
     p, m = U.roll_forward(142.0, 140.0, 1.25, 365, basket_move_pct=0.1)
-    assert m == pytest.approx(140.0 * math.exp(0.0125))
+    assert m == pytest.approx(140.0 * math.exp(0.0125 * 365 / 365.25))
     assert p == pytest.approx(142.0 * math.exp(0.001))
 
 

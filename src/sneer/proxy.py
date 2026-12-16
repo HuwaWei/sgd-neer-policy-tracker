@@ -35,14 +35,23 @@ def daily_proxy(fx_sgd_per_unit: pd.DataFrame, sneer: pd.Series, weights: pd.Dat
     lag_weeks = 1 anchors on the last week that has ended (the print is assumed known). lag_weeks = 2
     anchors one week further back, under a simulated release lag. MAS posts each weekly print about 10 days
     after the week ends, so during week w the latest print is for w - 2."""
+    if lag_weeks not in (1, 2):
+        raise ValueError("Expected one or two weeks")
     loge = np.log(parse.foreign_per_sgd(fx_sgd_per_unit[ccys])).dropna()
     grp = loge.resample("W-FRI")
     week_mean = grp.mean().where(grp.count() >= B.MIN_DAYS)
     lns = np.log(sneer)
     weeks = lns.index.intersection(week_mean.dropna().index)
-    days = loge.index[loge.index > weeks[0] + pd.Timedelta(days=0)]
+    days = loge.index
     # anchor: the last MAS week whose Friday is strictly before d (lag_weeks = 1), or the one before it
-    k = np.searchsorted(weeks.values, days.values, side="left") - lag_weeks
+    if not len(weeks):
+        raise ValueError("No overlapping weekly observations")
+    k = np.searchsorted(weeks.values, days.values, side="left") - 1
+    if lag_weeks == 2:
+        # Use the actual calendar. A missing print or a truncated file must
+        # not cost an extra week once the most recent release is available.
+        from .config import PUB_LAG_DAYS
+        k = weeks.searchsorted(days - pd.Timedelta(days=PUB_LAG_DAYS), side="right") - 1
     ok = k >= 0
     days, k = days[ok], k[ok]
     anchor = weeks[k]

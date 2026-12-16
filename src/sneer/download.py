@@ -35,6 +35,8 @@ def _request(method: str, url: str, retries: int = 3, **kw) -> requests.Response
         try:
             r = _http().request(method, url, timeout=TIMEOUT, **kw)
             r.raise_for_status()
+            if re.search(br"<title>\s*Maintenance\s*</title>", r.content[:10000], re.I):
+                raise RuntimeError(f"{url} returned a maintenance page. Use make snapshot for the dated study.")
             return r
         except requests.RequestException as exc:  # network or HTTP error
             last = exc
@@ -111,7 +113,7 @@ def _form_fields(html: str) -> dict[str, str]:
     return fields
 
 
-def fx_daily_year(year: int) -> Path:
+def fx_export(year: int) -> bytes:
     """One calendar year of daily SGD exchange rates from the MAS Financial Database form."""
     page = _request("GET", C.MAS_FX_FORM).text
     fields = _form_fields(page)
@@ -128,7 +130,11 @@ def fx_daily_year(year: int) -> Path:
     r = _request("POST", C.MAS_FX_FORM, data=fields)
     if "text/csv" not in r.headers.get("content-type", ""):
         raise RuntimeError(f"MAS FX download for {year} did not return CSV")
-    return _save(f"mas_fx_daily_{year}.csv", r.content, "MAS Financial Database: exchange rates (daily)",
+    return r.content
+
+
+def fx_daily_year(year: int) -> Path:
+    return _save(f"mas_fx_daily_{year}.csv", fx_export(year), "MAS Financial Database: exchange rates (daily)",
                  C.MAS_FX_FORM, f"POST form; {year}-01..{year}-12; frequency=Daily; all 21 currencies")
 
 
@@ -246,6 +252,8 @@ def download_all(fx_years: list[int] | None = None) -> None:
         time.sleep(1)
     for t in C.SINGSTAT_TABLES:
         print("Trade", t, "...", trade_by_market(t).name)
+    from .parse import load_decisions
+    load_decisions().to_csv(C.DATA / "mas_policy_decisions.csv", index=False)
     print("Policy statements ...", len(policy_statements()))
     rates_all()
 
@@ -260,5 +268,42 @@ def update_recent() -> None:
     domestic_rates_year(y); swap_points()
     for rate in C.NYFED_RATES:
         nyfed_rate(rate)
+    if dt.date.today().month in (1, 2):
+        for table in C.SINGSTAT_TABLES:
+            trade_by_market(table)
     if dt.date.today().month == 1:
         fx_daily_year(y - 1); domestic_rates_year(y - 1)
+
+def snapshot_fx() -> None:
+    """Restore only the missing private FX inputs for the 8 December 2026 snapshot.
+
+    Verify every byte against the published manifest before writing anything.
+    Never replace an existing file from another vintage.
+    """
+    with C.MANIFEST.open(newline="") as f:
+        expected = {r["file"]: r["sha256"] for r in csv.DictReader(f)}
+    if expected.get("mas_sneer_weekly.json") != "c55f20d1d880244ade866e7f1e482a5dc3e51b028324fe06011235ac1d8d3099":
+        raise ValueError("Snapshot requires the original 8 Dec manifest in a fresh checkout")
+    pending = {}
+    for name, digest in expected.items():
+        path = C.RAW / name
+        if name.startswith("mas_fx_daily_") and not path.exists():
+            year = int(path.stem[-4:])
+            data = fx_export(year)
+            if year == 2026:
+                # Keep header, rows through 8 Dec and the two original footnotes.
+                lines = data.splitlines(keepends=True)
+                december = next(i for i, line in enumerate(lines) if b",Dec," in line)
+                end = next(i for i in range(december, len(lines)) if b",08," in lines[i])
+                footer = next(i for i in range(end+1, len(lines)) if not lines[i].strip())
+                data = b"".join(lines[:end+1] + lines[footer:])
+            pending[path] = data
+            time.sleep(1)
+        elif name.startswith(("mas_fx_daily_", "mas_rates_daily_", "mas_sneer_", "nyfed_", "singstat_")):
+            data = path.read_bytes()
+        else:
+            continue
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"{name} differs from the manifest. Use a fresh checkout of the study revision.")
+    for path, data in pending.items():
+        path.write_bytes(data)

@@ -46,7 +46,7 @@ def tracker_weights(ctx: dict, as_published: bool = False) -> pd.DataFrame:
     latest = B.fit(P.iloc[-156:], "changes", ccys=list(W.columns)).weights
     if as_published:
         # fit dated week k uses prints up to week k-1 (Friday k-7 days), published 10 days after that
-        W.index = W.index + pd.Timedelta(days=C.PUB_LAG_DAYS - 7)
+        W.index = P.index[P.index.get_indexer(W.index) - 1] + pd.Timedelta(days=C.PUB_LAG_DAYS)
         W.loc[P.index[-1] + pd.Timedelta(days=C.PUB_LAG_DAYS)] = latest
     else:
         W.loc[P.index[-1] + pd.Timedelta(days=1)] = latest
@@ -74,7 +74,7 @@ def daily_frame(ctx: dict, seed: int = 5) -> pd.DataFrame:
     return out
 
 
-SENS_DELTAS = (0.0045, 0.005, 0.006)   # 0.45pp stress case plus the endpoints of the 0.50–0.60pp central range
+SENS_DELTAS = (0.0045, 0.005, 0.006, 0.0065)   # alternative slope assumptions
 
 
 def delta_sensitivity(ctx: dict, daily: pd.DataFrame, deltas=SENS_DELTAS) -> pd.DataFrame:
@@ -121,12 +121,11 @@ def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float,
     ]
     if sens is not None:
         lo, hi = sens.index.min(), sens.index.max()
-        rows.append((f"pos_t at {lo:.2f}pp (stress) / {hi:.2f}pp (central range endpoint), estimated",
+        rows.append((f"pos_t at {lo:.2f}pp (stress) / {hi:.2f}pp (high step), estimated",
                      f"{sens.loc[lo, 'pos_est']:+.2f} / {sens.loc[hi, 'pos_est']:+.2f} "
                      f"(ceiling {sens.loc[lo, 'to_ceiling_pct_est']:.2f}% / {sens.loc[hi, 'to_ceiling_pct_est']:.2f}% away)"))
-    rows += [
-        ("Next MAS statement", f"{NEXT_MPS['qualifier']} {pd.Timestamp(NEXT_MPS['date']):%d %b %Y} ({NEXT_MPS['source']})"),
-    ]
+    if pd.Timestamp("2026-10-14") <= d < pd.Timestamp(NEXT_MPS["date"]):
+        rows.append(("Next MAS statement", f"{NEXT_MPS['qualifier']} {pd.Timestamp(NEXT_MPS['date']):%d %b %Y} ({NEXT_MPS['source']})"))
     return pd.DataFrame(rows, columns=["", "value"]).set_index("")
 
 
@@ -196,33 +195,40 @@ def run(ctx: dict | None = None) -> dict:
     from .band_report import build
     ctx = ctx or build()
     daily = daily_frame(ctx)
+    C.PROCESSED.mkdir(parents=True, exist_ok=True)
     daily.to_csv(C.PROCESSED / "tracker_daily.csv", float_format="%.6f")
     slope = 100 * BD.slope_at(ctx["st"], ctx["fit"].theta, [daily.index[-1]])[0]
     sens = delta_sensitivity(ctx, daily)
-    _write(sens, "tracker_delta_sensitivity", ".2f")
+    _write(sens, "tracker_delta_sensitivity", ".3f")
     tab = summary_table(daily, ctx["sneer"], slope, sens)
+    if max(pd.to_datetime(ctx["dec"]["date"])) > pd.Timestamp("2026-10-14"):
+        tab = tab.drop(index="Next MAS statement", errors="ignore")
     OUT_T.mkdir(parents=True, exist_ok=True)
     (OUT_T / "tracker_summary.md").write_text(tab.to_markdown() + "\n\nAll band quantities are ESTIMATES.\n")
     last = daily.iloc[-1]
-    summary = {"date": f"{daily.index[-1]:%Y-%m-%d}", "proxy": round(float(last["proxy"]), 3),
+    summary = {"date": f"{daily.index[-1]:%Y-%m-%d}", "proxy": float(last["proxy"]),
                "last_mas_print": round(float(ctx["sneer"].iloc[-1]), 3),
                "last_mas_week": f"{ctx['sneer'].index[-1]:%Y-%m-%d}",
-               "mid_est": round(float(last["mid_est"]), 3), "pos_est": round(float(last["pos_est"]), 3),
+               "mid_est": float(last["mid_est"]), "pos_est": round(float(last["pos_est"]), 3),
                "pos_est_p10": round(float(last["pos_est_p10"]), 3), "pos_est_p90": round(float(last["pos_est_p90"]), 3),
                "to_ceiling_pct_est": round(100 * float(np.log(last["upper_est"] / last["proxy"])), 3),
                "to_floor_pct_est": round(100 * float(np.log(last["proxy"] / last["lower_est"])), 3),
-               "delta_sensitivity": {f"{k:.2f}pp": {c: round(float(v), 3) for c, v in r.items()}
+               "delta_sensitivity": {f"{k:.2f}pp": {c: float(v) for c, v in r.items()}
                                      for k, r in sens.iterrows()},
-               "next_mps": NEXT_MPS}
+               "half_width_pct": round(100 * float(np.log(last["upper_est"] / last["mid_est"])), 8),
+               "next_mps": NEXT_MPS if "Next MAS statement" in tab.index else None}
     (OUT_T / "tracker_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
+    from . import usdsgd
+    usdsgd.run(float(ctx["fx"].loc[daily.index[-1], "USD"]), summary["date"],
+               forward_to=(summary["next_mps"] or {}).get("date"), matched_fix=True)
     lag2 = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx), lag_weeks=2)
     vintage = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx, as_published=True), lag_weeks=2)
     _write(proxy_check(daily, ctx["sneer"], daily_lag2=lag2, daily_vintage=vintage), "tracker_proxy_check", ".3f")
     paths, ev = event_study(ctx["fx"], ctx["dec"], tracker_weights(ctx), daily["pos_est"])
     _write(ev, "event_study_by_decision", ".2f")
     # Split by mechanism: a re-centring moves the band itself (an easing re-centred "at the prevailing level"
-    # leaves no room for the S$NEER to fall), a slope change only tilts it.
+    # places the mid near the proxy), a slope change only tilts it.
     def by_stance(e: pd.DataFrame) -> pd.DataFrame:
         g = e.groupby(["stance", "kind"]).agg(n=("move_day0_pct", "size"), day0_mean=("move_day0_pct", "mean"),
                                               t5_mean=("move_to_t5_pct", "mean"), t20_mean=("move_to_t20_pct", "mean"),
@@ -291,7 +297,7 @@ def _charts(daily: pd.DataFrame, paths: pd.DataFrame, ctx: dict) -> None:
     a2.set_ylabel("pos_t (ESTIMATE)")
     a2.set_title("Average position in band", loc="left", color=INK, fontsize=10)
     a1.legend(fontsize=8, loc="upper left")
-    fig.suptitle("Event study, 2006-2026 decisions (re-centrings move pos_t mechanically at t = 0)",
+    fig.suptitle(f"Event study, 2006-{max(paths.date).year} decisions (re-centrings move pos_t mechanically at t = 0)",
                  x=0.02, ha="left", color=INK, fontsize=10.5)
     fig.tight_layout()
     save(fig, "event_study.png", daily.index[-1])

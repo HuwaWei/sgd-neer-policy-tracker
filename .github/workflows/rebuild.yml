@@ -2,7 +2,7 @@ name: rebuild with MAS data
 
 # One-off: rebuild the outputs of this branch, and of main as a baseline, from the MAS files
 # that are not committed (daily FX, swap points). Trimmed to the 8 Dec 2026 download so the
-# committed figures are reproduced. Removed again before the branch is merged.
+# committed figures are reproduced. Removed again before the branch is merged. Second run: review fixes folded in.
 on:
   push:
     branches: [band-direction-constraints]
@@ -85,6 +85,7 @@ jobs:
           cat base_changes.txt
       - name: This branch
         run: |
+          rm -f data/raw/mas_swap_points_archive.csv   # use the archived CIP estimates, as a fresh checkout does
           make all PY=python > branch.log 2>&1 || (tail -80 branch.log; exit 1)
           (git status --porcelain && git diff --stat) > branch_changes.txt
           cat branch_changes.txt

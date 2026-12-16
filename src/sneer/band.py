@@ -5,9 +5,9 @@ Mid-point (log) path. Between re-centrings the mid grows at the policy slope g(u
     m_t = L_s + \int_{A_s}^{t} g(u)\,du ,
 
 where A_s is the date of the last re-centring before t and L_s the mid set then. When MAS re-centres
-"at the prevailing level of the S$NEER", L_s is observed: the daily proxy on the business day before the
+"at the prevailing level of the S$NEER", L_s is approximated with the daily proxy on the business day before the
 announcement (MAS releases before the noon fix). Before 2006 (no daily basket) the last weekly print is used.
-Apr 2011 ("to below prevailing level") gives no anchor, so that level is a free parameter.
+Apr 2011 ("to below prevailing level") gives no anchor, so that level is fitted between the old mid and the prevailing proxy.
 
 Slope path. MAS's own wording is mapped to a small set of parameters theta:
   * "Set at 0%"                    -> g = 0 (known exactly)
@@ -332,13 +332,16 @@ def bootstrap(fit: BandFit, wk: pd.DataFrame, n: int = 1000, block: int = 26,
     Z, seg, off = design(st, wk["t"])
     mask = fit.fit_mask.values
     e = fit.resid.values[mask]
+    if not 1 <= block <= len(e):
+        raise ValueError("Invalid residual block length")
+    e = e - e.mean()
     Zm, offm, segm = Z[mask], off[mask], seg[mask]
     yhat = offm + Zm @ fit.theta
     base_levels = [a["level"] for a in st.anchors]
     thetas, levels, hws = [], [], []
     nb = int(np.ceil(len(e) / block))
     for _ in range(n):
-        starts = rng.integers(0, len(e) - block, nb)
+        starts = rng.integers(0, len(e) - block + 1, nb)
         estar = np.concatenate([e[s_:s_ + block] for s_ in starts])[:len(e)]
         lv = []
         for a in st.anchors:
@@ -413,7 +416,7 @@ def score_statements(pos: pd.Series, labels: pd.DataFrame, decisions: pd.DataFra
             if kind == "period":
                 sel = pos[(wk["t"] > prev) & (wk.index < D) & ok]
             else:
-                sel = pos[(wk.index < D - pd.Timedelta(days=2)) & ok].iloc[-2:]
+                sel = pos[(wk.index < D) & ok].iloc[-2:]
             if sel.empty:
                 continue
             p = float(sel.mean())

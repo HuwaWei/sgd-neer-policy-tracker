@@ -15,11 +15,11 @@ m_t = L_s + \int_{A_s}^{t} g(u)\,du,
 
 where $A_s$ is the date of the last re-centring and $L_s$ the mid-point set then.
 
-**Anchors.** When MAS re-centres "at the prevailing level of the S$NEER", $L_s$ is observed. It is taken as
+**Anchors.** When MAS re-centres "at the prevailing level of the S$NEER", $L_s$ is estimated using
 the daily basket proxy on the business day before the announcement, chain-linked to the last weekly MAS print
 ([`proxy.py`](../src/sneer/proxy.py)); MAS releases the statement before the noon fix. The proxy is used from
 2006 onward; Jan 2002 and Jul 2003 use the last weekly print. In Apr 2011 MAS re-centred "to below the
-prevailing level", so that mid-point is a free parameter.
+prevailing level", so I fit its mid-point above the prior mid and below the pre-announcement proxy.
 
 **Slope path.** MAS's wording is mapped to a small parameter vector $\theta$:
 
@@ -28,7 +28,7 @@ prevailing level", so that mid-point is a free parameter.
 | "Set at 0%" | $g = 0$, known exactly |
 | "increase / reduce slightly" | $g \pm \delta$, one common step size |
 | "increase very slightly" | $g + \delta/2$ (assumption) |
-| unqualified "increase" / "reduce" (Apr 2004, Apr 2010, Oct 2011, Jan 2015) | $g$ jumps to a new free level |
+| unqualified "increase" / "reduce" (Apr 2004, Apr 2010, Oct 2011, Jan 2015) | $g$ moves in the stated direction to a fitted level |
 | "–" (unchanged) | $g$ unchanged |
 
 With this mapping $m_t$ is linear in $\theta$, so it is fitted by least squares to the weekly $\ln S_t$,
@@ -41,6 +41,8 @@ the mid down. With them, the Jan 2015 slope stops at 1bp below the one before it
 are unchanged. Each
 weekly print is timed at mid-week, since it is a Mon–Fri average, and weeks that contain a decision are left
 out of the fit. The model starts at the Jan 2002 re-centring.
+
+I impose nonnegative slopes and a minimum 1bp move in the stated direction for free slope changes and re-centrings. For centres this is 0.0001 in log index units. The minimum is a numerical convention. It binds for the April 2011 upward re-centring (new mid 114.435 against a prevailing proxy of 115.195) and the January 2015 reduction (1.6054% to 1.5954% a year). Neither fitted change identifies its actual size. Unconstrained estimates reversed both directions. I apply the same restrictions in each bootstrap draw.
 
 **Position in band.**
 
@@ -65,7 +67,8 @@ the range but **do not pin $\delta$ down** ([`band_delta_scan`](../output/tables
 | 0.45 | 48/55 | 5.4% | 0.96 |
 | **0.50** | **48/55** | **1.4%** | **0.72** |
 | 0.60 | 48/55 | 1.5% | 0.23 |
-| 0.714 (free least squares) | 44/55 | 1.5% | −0.32 |
+| 0.65 | 48/55 | 1.5% | −0.01 |
+| 0.714 (estimated step) | 44/55 | 1.5% | −0.32 |
 
 1. **MAS's own description.** 51 of the 59 statements after Jan 2002 say where the S$NEER has been
    ("upper half", "close to the top", "slightly below the mid-point"), giving 55 labels. These were
@@ -74,21 +77,21 @@ the range but **do not pin $\delta$ down** ([`band_delta_scan`](../output/tables
    stored next to each label). A mechanical check confirms that every label's stored sentence contains the
    matching phrase (55/55, `labels_supported_by_mas_text` in
    [`band_summary.json`](../output/tables/band_summary.json)). Whether a sentence describes the whole period
-   or the latest weeks is still a judgement, and no independent reader has checked the labels. Each is compared with the estimated pos_t over the period since
-   the previous decision, or over the two weeks before the statement. Rules: upper means pos > 0, lower
+   or the latest weeks is still a judgement, and the keyword check alone cannot validate that judgement. Each is compared with the estimated pos_t over the period since
+   the previous decision, or over the last two complete non-decision weeks before the statement. Rules: upper means pos > 0, lower
    means pos < 0, top means pos > 0.5, and mid means |pos| < 0.5. Agreement falls once $\delta$ goes above
-   0.65pp. With the free least-squares $\delta$, the S$NEER would now be in the lower half; MAS says
+   about 0.65pp. With the estimated $\delta$, the S$NEER would now be in the lower half; MAS says
    "upper half" (Oct 2026 MPS).
 2. **Band consistency.** If $`\delta \le 0.45`$pp, the S$NEER spends 5–14% of weeks outside a ±2% band.
    MAS says it manages the S$NEER within the band, and at 0.50pp that share drops to 1.4%.
 
-Together the checks count clearly against $`\delta \le 0.45`$pp and more weakly against $`\delta \ge 0.70`$pp,
-where agreement slips from 48/55 to 45/55 (0.70pp) and 44/55 (0.80pp). They are informal checks
+Agreement is 48/55 at 0.50, 0.55, 0.60 and 0.65pp, and slips to 45/55 at 0.70pp and 44/55 at 0.80pp, so
+the checks count clearly against $`\delta \le 0.45`$pp and more weakly against $`\delta \ge 0.70`$pp. They are informal checks
 on hand-coded labels, not statistical tests, so they narrow the range rather than rule values out. **Within
-0.50–0.60pp both are flat**
+0.50–0.65pp both are flat**
 (48/55 agreement, 1.4–1.5% of weeks outside), so choosing 0.50pp inside that range is a convention, not an
-estimate. It matters: the latest pos is +0.72 at 0.50pp but +0.23 at 0.60pp, about 1.5% rather than 0.5% below
-the ceiling. The tracker reports this sensitivity next to every reading
+estimate. It matters: the latest pos is +0.72 at 0.50pp, +0.23 at 0.60pp and about −0.01 at 0.65pp, where the
+S$NEER sits at the mid-point. The tracker reports this sensitivity next to every reading
 ([`tracker_delta_sensitivity`](../output/tables/tracker_delta_sensitivity.md)).
 
 For a wider stress test, the uncertainty bands also include values outside the central range. They draw $\delta$ from 0.45–0.65pp. The implied current slope is **1.25% p.a.**
@@ -96,7 +99,7 @@ For a wider stress test, the uncertainty bands also include values outside the c
 
 ## Width
 
-With the mid-point fixed, the spread of the S$NEER around it shows the band edges
+With the mid-point fixed, the spread around it provides a check on the assumed edges
 ([`band_width_envelope`](../output/tables/band_width_envelope.md)):
 
 | Deviation from estimated mid (%) | min | 1st pct | 99th pct | max | outside ±2% |
@@ -115,12 +118,12 @@ fits poorly; see Limitations.
 1,000 draws, each combining:
 
 1. $`\delta \sim U(0.45, 0.65)`$pp;
-2. the free slope and mid levels re-estimated on a moving-block bootstrap of the weekly residuals (26-week
+2. the free slope and mid levels re-estimated on a moving-block bootstrap of centred weekly residuals (26-week
    blocks, to keep the autocorrelation);
 3. measurement error on each anchor: σ = 0.15% for the daily proxy, 0.30% for a weekly print;
 4. a half-width drawn from U(1.5%, 2.5%).
 
-The chart shows 80% and 95% ranges.
+The chart shows central 80% and 95% simulation ranges conditional on these assumptions. They have no established frequentist coverage.
 
 ![position](../output/figures/band_position.png)
 
@@ -134,7 +137,7 @@ The chart shows 80% and 95% ranges.
 | Room to ceiling / floor | 0.57% / 3.43% |
 | Slope | 1.25% p.a. |
 
-This matches MAS's own description in Oct 2026: "strengthened modestly within the upper half".
+For context, MAS described the earlier period in October as "strengthened modestly within the upper half".
 
 ## Episodes
 
@@ -156,14 +159,15 @@ This matches MAS's own description in Oct 2026: "strengthened modestly within th
 
 ## Limitations
 
-* **2010–12 fits poorly.** The unqualified "increase" of Apr 2010 is estimated at about 4.2% p.a., which is
+* **2010–12 fits poorly.** The unqualified "increase" of Apr 2010 is estimated at 4.23% p.a., which is
   implausibly steep. The S$NEER then falls up to 3.9% below the estimated mid in late 2011. In that period
   least squares chases a strong rally (Apr 2010 – Apr 2011) inside a short anchored segment. Treat 2010–12 as
   poorly identified.
-* **2016–2020 has no anchor.** The mid-point from the Apr 2011 free level is carried forward nine years
-  without an observed re-centring. Five of the seven disagreements with MAS's wording fall in 2016–17 and on
-  30 Mar 2020: MAS said "slightly below the mid-point", the model says −0.88. This suggests the estimated mid
-  is too high in that period by roughly 1%.
+* **No new anchor between April 2011 and March 2020.** The fit carries the April 2011 level forward for
+  nearly nine years. Four of seven disagreements with MAS wording occur in 2016–17. A fifth concerns the
+  position just before the 30 March 2020 re-centring. MAS said "slightly below the mid-point" while the
+  model places the index at −0.87 on the −1 to +1 scale. The estimated mid may be too high, but these
+  descriptions cannot establish the size of the error.
 * **Assumed sizes.** "Very slightly" = δ/2, "widen slightly" = +0.5pp, and one δ for all years are
   assumptions, not estimates.
 * **Weekly averages.** The S$NEER is a weekly average, so intra-week moves toward the edges are smoothed out,

@@ -32,3 +32,13 @@ def test_proxy_check_reports_the_vintage_case():
     real = t[t.iloc[:, 0].str.contains(r"assumed lag\), 2009")]
     assert len(vint) == 2
     assert abs(float(vint.iloc[0]["rmse_pct"]) - float(real.iloc[0]["rmse_pct"])) < 0.005
+
+
+def test_truncated_vintage_keeps_latest_available_print():
+    days = pd.bdate_range("2026-11-16", "2026-12-08")
+    s = pd.Series([140., 141.], index=pd.to_datetime(["2026-11-20", "2026-11-27"]))
+    fx = pd.DataFrame({"USD": 1.3}, index=days)
+    w = pd.DataFrame({"USD": [1.]}, index=[days[0]])
+    d = proxy.daily_proxy(fx, s, w, ["USD"], lag_weeks=2)
+    assert d.loc["2026-12-04", "anchor_week"] == s.index[0]
+    assert d.loc["2026-12-07", "anchor_week"] == s.index[1]

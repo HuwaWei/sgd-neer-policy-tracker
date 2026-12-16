@@ -47,7 +47,14 @@ def save(fig, name: str, asof, y: float = -0.01) -> None:
 def _write(df: pd.DataFrame, name: str, floatfmt: str = ".3f") -> None:
     OUT_T.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_T / f"{name}.csv", float_format="%.6f")
-    (OUT_T / f"{name}.md").write_text(df.to_markdown(floatfmt=floatfmt) + "\n")
+    show = df.reset_index()
+    for col in show:
+        if pd.api.types.is_float_dtype(show[col]):
+            fmt = ".0f" if col.endswith("_n") or col in ("weeks", "oos_weeks") else floatfmt
+            show[col] = show[col].map(lambda v: "—" if pd.isna(v) else format(v, fmt))
+        elif pd.api.types.is_datetime64_any_dtype(show[col]):
+            show[col] = show[col].dt.strftime("%Y-%m-%d")
+    (OUT_T / f"{name}.md").write_text(show.to_markdown(index=False, disable_numparse=True) + "\n")
 
 
 def drop_one(panel: pd.DataFrame) -> pd.DataFrame:
@@ -147,7 +154,11 @@ def run() -> dict:
         "uob_window_2018_2020": {k: round(v, 4) for k, v in uob.items()},
         "placebo": plq.round(3).to_dict("index"),
     }
-    (OUT_T / "basket_summary.json").write_text(json.dumps(summary, indent=1))
+    for row in summary["oos"].values():
+        for key, value in row.items():
+            if pd.isna(value):
+                row[key] = None
+    (OUT_T / "basket_summary.json").write_text(json.dumps(summary, indent=1, allow_nan=False) + "\n")
     return summary
 
 
@@ -156,7 +167,8 @@ def _charts(P, W, roll, preds, tw) -> None:
 
     # 1. Weights: statistical (levels, changes) vs trade
     tcol = [c for c in W.columns if c.startswith("trade_")][0]
-    cols = [("levels_full", "Levels fit, 2006-26"), ("changes_full", "Weekly-changes fit, 2006-26"),
+    period = f"{P.index[0]:%Y}-{P.index[-1]:%y}"
+    cols = [("levels_full", f"Levels fit, {period}"), ("changes_full", f"Weekly-changes fit, {period}"),
             (tcol, f"Trade weights, {tw.index.max() - 1} goods trade")]
     fig, ax = plt.subplots(figsize=(8, 5.2))
     y = np.arange(len(W))
@@ -181,7 +193,7 @@ def _charts(P, W, roll, preds, tw) -> None:
     ax.legend(ncol=6, loc="upper left", bbox_to_anchor=(0, -0.08))
     ax.set_title("Rolling basket weights: 156-week window, re-estimated every 13 weeks (ESTIMATES)",
                  loc="left", color=INK)
-    save(fig, "basket_rolling_weights.png", P.index[-1])
+    save(fig, "basket_rolling_weights.png", P.index[-1], y=-0.065)
     plt.close(fig)
 
     # 3. Out-of-sample tracking error (anchored on the last MAS print before each 13-week block)
@@ -193,7 +205,7 @@ def _charts(P, W, roll, preds, tw) -> None:
                 zorder=3 if m == "changes" else 2)
     ax.axhline(0, color=INK2, lw=0.8)
     ax.set_ylabel("Actual minus proxy (%)")
-    ax.legend(loc="upper left")
+    ax.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.95)
     ax.set_title("Out-of-sample S$NEER tracking error, 1-13 weeks after each re-estimation",
                  loc="left", color=INK)
     save(fig, "basket_tracking_oos.png", P.index[-1])

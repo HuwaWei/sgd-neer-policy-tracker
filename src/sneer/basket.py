@@ -117,7 +117,7 @@ def fit(panel: pd.DataFrame, mode: str, ccys=BASKET) -> Fit:
 def trade_weights(trade_by_ccy: pd.DataFrame, ccys=BASKET) -> pd.DataFrame:
     """Calendar-year total-trade shares (pegs added to USD), renormalised over the basket.
 
-    Row Y holds the weights *used in year Y*, i.e. computed from trade in year Y-1 (no look-ahead).
+    Row Y holds the weights *used in year Y*, i.e. computed from trade in year Y-1 using the downloaded vintage.
     """
     t = trade_by_ccy.copy()
     t["USD"] = t["USD"] + t[USD_PEGS].sum(axis=1)
@@ -243,7 +243,7 @@ def every_origin_errors(panel: pd.DataFrame, weights: pd.DataFrame, horizons=(1,
 def placebo_r2(panel: pd.DataFrame, n_sims: int = 200, seed: int = 7, ccys=BASKET) -> pd.DataFrame:
     """Fit the actual S$NEER on independent random walks with each currency's weekly volatility.
 
-    Any levels R^2 here is spurious by construction; the change-based R^2 should be ~0.
+    Any levels R^2 here is spurious by construction; the constrained change-based R^2 can be negative.
     """
     rng = np.random.default_rng(seed)
     vol = panel[ccys].diff().std().values

@@ -1,5 +1,6 @@
 """Command line entry point: `python -m sneer <command>`.
 
+snapshot   fetch and verify the dated FX inputs, then rebuild the study
 download   fetch every raw file (S$NEER, decisions page, daily FX 2003-today, trade)
 update     refresh only S$NEER, decisions and the current year of FX
 data       rebuild data/mas_policy_decisions.csv and print a data-coverage report
@@ -73,7 +74,10 @@ def track(offline: bool = False) -> None:
 
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "data"
-    if cmd == "download":
+    if cmd == "snapshot":
+        download.snapshot_fx()
+        track(offline=True)
+    elif cmd == "download":
         download.download_all()
     elif cmd == "update":
         download.update_recent()

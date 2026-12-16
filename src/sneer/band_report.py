@@ -33,6 +33,10 @@ def build() -> dict:
     FX date, assuming no policy change since the last MAS decision."""
     fx, sneer, dec = parse.load_fx_daily(), parse.load_sneer(), parse.load_decisions()
     P = B.weekly_panel(fx, sneer)
+    if len(P) < 157 or not (P.index.to_series().diff().dropna() == pd.Timedelta(days=7)).all():
+        raise ValueError("Incomplete weekly panel. Check cached FX and MAS prints.")
+    if P.index[-1] != sneer.index[-1] or (fx.index[-1] - sneer.index[-1]).days > 17:
+        raise ValueError("Inconsistent FX and weekly cutoffs. Refresh both series.")
     _, W = B.rolling_oos(P, "changes")
     daily = proxy.daily_proxy(fx, sneer, W)
     end = max(sneer.index[-1], fx.index[-1])
@@ -72,7 +76,7 @@ def run(ctx: dict | None = None) -> dict:
     # --- tables
     slopes = []
     for s_, e_, c in st.slope_regimes:
-        if e_ <= BD.START:
+        if e_ <= BD.START or s_ > sneer.index[-1]:
             continue
         d = dec[pd.to_datetime(dec["date"]) == s_]
         draws_g = 100 * draws["theta"] @ c
@@ -85,7 +89,7 @@ def run(ctx: dict | None = None) -> dict:
     _write(slopes, "band_slopes", ".2f")
 
     anchors = pd.DataFrame([{"date": a["date"].date(), "mas_centre_wording": a["kind"],
-                             "anchor_source": a.get("source", "free parameter"),
+                             "anchor_source": a.get("source", "direction-constrained fit"),
                              "mid_index_est": np.exp(a["level"]) if a["level"] is not None
                              else np.exp(fit.theta[st.params.index(a["free_param"])])}
                             for a in st.anchors]).set_index("date")
@@ -172,7 +176,7 @@ EPISODES = [
 
 def _band_axes(ax, w: pd.DataFrame, dec: pd.DataFrame, lo, hi, show_legend=False):
     x = w.loc[lo:hi]
-    ax.fill_between(x.index, x["lower_est"], x["upper_est"], color=BAND_FILL, lw=0, label="Estimated band (±2%)")
+    ax.fill_between(x.index, x["lower_est"], x["upper_est"], color=BAND_FILL, lw=0, label="Estimated band (±2%, wider Oct 2010–Apr 2012)")
     ax.plot(x.index, x["mid_est"], color=SERIES[0], lw=1.2, ls="--", label="Estimated mid-point")
     ax.plot(x.index, x["sneer"], color=INK, lw=1.6, label="S$NEER (MAS, weekly average)")
     for _, r in dec.iterrows():
@@ -181,7 +185,7 @@ def _band_axes(ax, w: pd.DataFrame, dec: pd.DataFrame, lo, hi, show_legend=False
             col = SERIES[1] if r["stance"] == "tighten" else SERIES[2]
             ax.axvline(d, color=col, lw=1.2, ls=":" if r["off_cycle"] else "-", alpha=0.9)
     if show_legend:
-        ax.legend(loc="upper left", fontsize=8)
+        ax.legend(loc="upper left", fontsize=8, frameon=True, facecolor="white", framealpha=0.96)
 
 
 def _charts(w: pd.DataFrame, dec: pd.DataFrame) -> None:
@@ -189,7 +193,7 @@ def _charts(w: pd.DataFrame, dec: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(9, 4.6))
     _band_axes(ax, w, dec, w.index[0], w.index[-1], show_legend=True)
     ax.set_ylabel("Index, Jan 1999 = 100")
-    ax.set_title("S$NEER and its ESTIMATED policy band, 2002-2026 (orange: tightening, green: easing)",
+    ax.set_title(f"S$NEER and its ESTIMATED policy band, 2002-{w.index[-1]:%Y} (orange: tightening, green: easing)",
                  loc="left", color=INK)
     save(fig, "band_history.png", w.index[-1])
     plt.close(fig)
@@ -216,7 +220,7 @@ def _charts(w: pd.DataFrame, dec: pd.DataFrame) -> None:
     for v in (-1, 1):
         ax.axhline(v, color=INK2, lw=0.9, ls="--")
     ax.axhline(0, color=INK2, lw=0.6)
-    ax.text(x.index[-1], 1.03, "ceiling", color=INK2, fontsize=8, va="bottom", ha="right")
+    ax.text(x.index[-1], 1.03, "ceiling", color=INK2, fontsize=8, va="bottom", ha="right", backgroundcolor="white")
     ax.text(x.index[-1], -1.03, "floor", color=INK2, fontsize=8, va="top", ha="right")
     ax.set_ylabel("pos_t (-1 floor, +1 ceiling)")
     ax.legend(loc="lower left", ncol=3, fontsize=8)

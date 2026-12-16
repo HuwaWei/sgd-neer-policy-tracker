@@ -11,7 +11,7 @@ table and chart.
 
 > **Disclaimer.** This is independent research for information only. It is not investment advice, a
 > recommendation or an offer to trade. MAS does not publish its basket or band, and nothing here is endorsed
-> by MAS. Figures are as of the dates shown and are not updated unless `make track` is re-run.
+> by MAS. Figures are as of the dates shown and the research notes remain dated. A refresh changes the generated files only.
 
 ## Reading the evidence
 
@@ -19,9 +19,9 @@ table and chart.
 
 The 14-currency proxy estimates the index. Inferring the policy band is a separate problem. A low error against MAS’s weekly index cannot establish the location of an unpublished ceiling. The simulated ten-day publication lag gives 0.061% weekly root mean squared error over 934 weeks using same-week FX observations. This is a nowcast. The model agrees with 48 of 55 hand-coded descriptions from 51 MAS statements. Those descriptions helped select the slope range, so this is an in-sample consistency check.
 
-On 8 December the estimated room to the ceiling was 0.50% under a 0.50 percentage point slope step and 1.48% under a 0.60 point step. I would be cautious about treating the first reading alone as a reason to position for a reversal.
+On 8 December the estimated room to the ceiling was 0.50% under a 0.50 percentage point slope step, 1.48% at 0.60pp and 1.96% at 0.65pp. I would be cautious about treating the first reading alone as a reason to position for a reversal.
 
-## Latest reading (8 Dec 2026)
+## Dated study (8 Dec 2026)
 
 ![tracker](output/figures/tracker_daily.png)
 
@@ -31,27 +31,19 @@ On 8 December the estimated room to the ceiling was 0.50% under a 0.50 percentag
 | Daily S$NEER proxy, 8 Dec 2026 | 142.21 (+0.06% over 1 week, +0.19% over 1 month) |
 | Estimated mid-point | 140.10 |
 | Position in band, pos_t (ESTIMATE) | **+0.75**, 80% range +0.11 to +0.94 |
-| Distance to ceiling / floor (ESTIMATE) | **0.50%–1.48% / 3.50%–2.52%** for a step size of 0.50–0.60pp (central: 0.50% / 3.50%) |
+| Distance to ceiling / floor (ESTIMATE) | **0.50% / 3.50%** at the reference step of 0.50pp |
 | Slope (ESTIMATE) | 1.25% a year |
-| **Sensitivity:** if the step size is 0.60pp, not 0.50pp | pos_t +0.26, ceiling 1.48% away (ESTIMATE) |
+| **Sensitivity at 0.60pp** | pos_t +0.26, ceiling 1.48% away (ESTIMATE) |
 | Next MAS statement | no later than 29 Jan 2027 |
 
-The S$NEER is in the upper half of the band, matching MAS's own wording in October ("strengthened modestly
-within the upper half"). **How close it is to the ceiling is much less certain than the central estimate
-suggests.** It hinges on the size of one "slight" slope change, $\delta$, which the data cannot pin down within
-0.50–0.60pp (see Methodology). At 0.60pp the S$NEER is only about a quarter of the way from the mid-point to the ceiling, not near the top. `make track` refreshes the data and regenerates this table in
-[`output/tables/tracker_summary.md`](output/tables/tracker_summary.md).
+At 0.65pp, estimated position is just +0.02, close to the mid-point. All three assumptions match 48 of 55 descriptions. October’s language concerns a previous period. It cannot verify December’s position. See the [step sensitivity](output/tables/tracker_delta_sensitivity.md) and [generated reading](output/tables/tracker_summary.md).
 
-### In USD/SGD terms, and the January 2027 call
+### USD/SGD scenarios and the January 2027 call
 
-Holding the other basket currencies fixed against the US dollar, the estimated band on 8 Dec 2026 (USD/SGD
-1.2934, daily close) sits at **1.2869 at the ceiling, 1.3129 at the mid-point and 1.3394 at the floor** for the central
-0.50pp step size (1.2744 / 1.3002 / 1.3264 at 0.60pp). These are ESTIMATES at one set of cross rates, not
-levels MAS defends. If the US dollar moves against the rest of the basket, the S$NEER moves by only about its
-23.5% weight of the USD/SGD move, so the levels shift ([`band_usdsgd.md`](output/tables/band_usdsgd.md), `python -m sneer usdsgd`).
+Using the **same noon fix** as the proxy on 8 December and holding the other currencies fixed against USD, the estimated S$NEER ceiling, centre and floor map to **1.2874, 1.3134 and 1.3399** at the reference 0.50pp step. At 0.60pp they are **1.2748, 1.3006 and 1.3269**. If USD alone strengthens while SGD stays fixed against all non-USD currencies, S$NEER falls by about 23.5% of the USD/SGD log rise. [These levels](output/tables/band_usdsgd.md) change with cross rates.
 
 **Call for MAS's January 2027 statement: hold, about 75% (my judgement).** Core inflation fell to 1.5% in
-October, MAS tightened twice earlier in 2026, and the S\$ is already in the upper half of the band. The case
+October, MAS tightened twice earlier in 2026, and the reference estimate puts the S$NEER in the upper half. The case
 against is 6% growth and MAS's expected pick-up in core in Q1 2027. In MAS's December 2026 survey of professional
 forecasters, 89.5% expect no change and 10.5% a steeper slope. Full preview, with what would make me
 wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
@@ -74,34 +66,30 @@ The last of the 72 estimation blocks has only 12 weeks. This leaves 72 observati
 
 The in-sample levels $R^2$ of 0.9996 is not a headline: the Durbin–Watson is 0.15, and baskets of pure
 random walks reach a median levels $R^2$ of 0.905 against the S$NEER. So the test that counts is changes,
-out of sample. Trade weights miss most on TWD: 13.9% of 2025 goods trade with the 14 basket economies, but an estimated weight of
+out of sample. Trade weights miss most on TWD: 13.9% of 2025 goods trade with the markets grouped under the 14 currencies, but an estimated weight of
 2.5–4.6% depending on the fit. ([basket.md](docs/basket.md))
 
 **2. The band.** MAS's statements say how slope, width and centre changed, not their values. Turning that
 wording into parameters and fitting it to the weekly S$NEER gives the band below. Two checks are not part of
 the least-squares fit, though they were used to choose the range of step sizes: the band agrees with MAS's own description of where the S$NEER was in 48 of 55 cases (labels
 hand-coded by the author from the statement sentences, which are stored with each label), and 1.4% of weeks
-fall outside it. Neither check separates a 0.50pp from a 0.60pp step size, which moves the current reading a
-lot (see Latest reading). ([band.md](docs/band.md))
+fall outside it. Neither check separates a 0.50pp from a 0.60pp step size, which moves the dated reading a
+lot (see the dated study). ([band.md](docs/band.md))
 
 ![band history](output/figures/band_history.png)
 
-**3. Around decisions.** Tightenings lift the S$NEER by about 0.4% on the day and 0.7% after a month, mostly
-through re-centrings up (+0.75% on the day, n=6); slope-only tightenings move it about +0.2% (n=9). Slope-only
+**3. Around decisions.** The basket rose an average 0.42% on tightening days and 0.67% through day 20, mostly
+through re-centrings up (+0.75% on the day, n=6); slope-only tightenings averaged about +0.2% (n=9). Slope-only
 easings barely move it on the day (−0.04%, n=8; +0.05%, n=7, counting only decisions from the first rolling
 fit in 2009), and holds barely move it. Samples are small and there is no
 consensus data, so expected and surprise moves cannot be separated. ([tracker.md](docs/tracker.md))
 
-**4. Rates.** From 23 Nov to 4 Dec 2026, before the Fed's 9 Dec hike, the 3M SGD rate implied by MAS's swap points (1.56% on
-average) was in line with overnight SORA (1.50%), about 2.4pp below USD rates. When USD rates are off zero, SGD rates sit below USD rates by about the band slope on average. Month to
-month the link is weak and **exploratory**: over the full sample there is none, and the significant −0.4 to
-−0.5 coefficient appears only after cuts chosen after seeing the data (dropping zero-bound months, or
-2010–12). ([rates.md](docs/rates.md))
+**4. Rates.** For nine matched observations from 23 November to 4 December, the three-month SGD proxy averaged 1.56% assuming a flat USD rate at overnight SOFR. Overnight SORA averaged 1.50%. Over 251 months the estimated slope coefficient for SORA minus EFFR was −0.12 (calendar-month HAC standard error 0.17). With EFFR at least 0.5%, the estimate was −0.43 (0.19). This comparison is exploratory because I selected the cutoff after inspecting the data. [Rates analysis](docs/rates.md)
 
 ## Methodology
 
-**Data alignment.** MAS's S$NEER $S_t$ is the **average for the week ending Friday** $t$, published about a
-week later. Bilateral rates $e_{i,d}$ (units of currency $i$ per S\$, so a rise is SGD appreciation) are
+**Data alignment.** MAS's S$NEER $S_t$ is the **average for the week ending Friday** $t$. The simulated vintage assumes release ten calendar days later.
+Bilateral rates $e_{i,d}$ (units of currency $i$ per S\$, so a rise is SGD appreciation) are
 MAS's daily noon fixes. Each weekly regressor is the Mon–Fri mean of $\ln e_{i,d}$, never a Friday spot rate.
 
 **Basket.** Weights on the simplex, by constrained least squares on weekly log changes (and on levels for
@@ -111,7 +99,7 @@ comparison):
 \Delta \ln S_t = \sum_{i=1}^{N} w_i\, \Delta \ln e_{i,t} + u_t, \qquad \sum_i w_i = 1,\; w_i \ge 0 .
 ```
 
-Out of sample, the weights from weeks before $T$ predict
+Out of sample, the weights fitted through the anchor week $T$ give
 $`\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i (\ln e_{i,T+h} - \ln e_{i,T})`$.
 
 **Band.** The log mid-point is piecewise linear, re-anchored at each re-centring:
@@ -123,11 +111,11 @@ m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t}{
 "Re-centre at the prevailing level" fixes $L_s$ at the observed S$NEER. "Set at 0%" sets $g = 0$.
 "Increase slightly" adds one common step $\delta$, and an unqualified "increase" frees a new level. The rest
 is fitted by least squares, subject to the directions MAS stated (an unqualified "reduce" must lower the slope, a re-centring "upwards" must raise the mid). $\delta$ is fixed at the 0.5pp market convention rather than freely estimated
-(free: 0.714pp), because least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years.
+(estimated: 0.714pp), because least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years.
 Two checks the fit does not use (MAS's band-position wording, and the share of weeks outside ±2%) count against
 $`\delta \le 0.45`$pp (5.4% of weeks outside the band, against 1.4% at 0.50pp) and, more weakly, against
 $`\delta \ge 0.70`$pp (45/55 labels agree at 0.70pp and 44/55 at 0.80pp, against 48/55 at 0.50–0.65pp). They
-are informal checks, not tests, and cannot separate 0.50 from 0.60pp, so 0.5pp is a convention. The half-width is ±2%, checked against the envelope of
+are informal checks, not tests, and cannot separate 0.50 from 0.65pp, so 0.5pp is a convention. The half-width is ±2%, checked against the envelope of
 deviations. The uncertainty in pos_t comes from 1,000 draws over $\delta$, a block bootstrap of the slope
 levels, anchor error and the half-width.
 
@@ -150,10 +138,11 @@ Covered parity gives $`r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d`$ 
   be wrong in ways the fit cannot reveal.
 * **Spurious levels fit.** All series are near random walks. Inference uses changes and out-of-sample
   tests, and a random-walk placebo calibrates the levels $R^2$.
-* **2010–12 is poorly identified.** The unqualified "increase" of Apr 2010 is estimated at about 5% a year,
-  and the S$NEER falls 3.9% below the estimated mid in late 2011. **2016–2020 has no re-centring anchor.**
-  Five of the seven disagreements with MAS's wording fall there, which suggests the mid is about 1% too high.
-* **Assumptions, not estimates:** "very slightly" = $\delta/2$, "widen slightly" = +0.5pp, one $\delta$ for
+* **2010–12 is poorly identified.** The unqualified "increase" of Apr 2010 is estimated at 4.23% a year,
+  and the S$NEER falls 3.9% below the estimated mid in late 2011. **There is no fresh anchor between April 2011 and March 2020.**
+  Five of seven disagreements with MAS wording occur in 2016–17 or just before the March 2020 re-centring.
+  They suggest the estimated mid may be too high. The wording alone cannot quantify the error.
+* **Scenario assumptions.** "very slightly" = $\delta/2$, "widen slightly" = +0.5pp, one $\delta$ for
   all years, and ±2% width.
 * **The tracker assumes policy is unchanged since the last statement.** An off-cycle move invalidates the
   band until the statement is parsed.
@@ -165,14 +154,14 @@ Covered parity gives $`r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d`$ 
 
 ```bash
 python3 -m pip install -r requirements.txt
-make download            # required first: raw files from MAS, SingStat and the New York Fed (about 5 minutes)
-make all                 # tests, then every table and chart from the downloaded files
-make track               # daily: fetch the latest data, rebuild, print the summary table
-make track OFFLINE=1     # the same from the files already downloaded
+make test
+make snapshot            # download and hash-check the 24 historical FX files, rebuild 8 Dec
+make track OFFLINE=1     # repeat with the cached files
 ```
 
-Outputs go to [`output/tables`](output/tables) and [`output/figures`](output/figures). Pass
-`PY=path/to/python` to use a specific interpreter.
+`make snapshot` retrieves the missing FX inputs from the MAS Financial Database, trims 2026 at 8 December and checks the dated manifest. For the separate swap check it reuses the [archived estimates](data/cip_estimates_2026-12-04.csv) if the raw private archive is absent. The latest-ten feed cannot recover historical quotes. The dated weekly print ends 27 November and the complete monthly sample ends November. The analysis is a historical snapshot.
+
+For a new vintage use a separate checkout. Run `make download` once, then `make all` to test and rebuild. Use `make track` for subsequent updates. These depend on the live MAS, SingStat and New York Fed services. They update the raw cache and manifest. If a source is unavailable, retry the full update before using the results. The hand-coded wording and research notes have to be reviewed separately when new statements arrive. The tracker regenerates the [tables](output/tables) and [charts](output/figures), including the aligned USD/SGD translation. Pass `PY=path/to/python` to select an interpreter.
 
 ## Data
 
@@ -187,13 +176,13 @@ Outputs go to [`output/tables`](output/tables) and [`output/figures`](output/fig
 | US$/S$ forward swap points | [MAS](https://www.mas.gov.sg/statistics/exchange-rates/swap-points) | daily fixes | only the latest 10 are published; archived from 23 Nov 2026 |
 | Merchandise trade by market | SingStat Table Builder M451491 / M451521 (Enterprise Singapore) | monthly, S$ million | Jan 2003 – latest |
 
-Every download is logged in [`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv) with URL, UTC timestamp, size
+The latest download of each source is logged in [`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv) with URL, UTC timestamp, size
 and SHA-256, so a fresh download can be checked byte for byte against the files behind these results.
 
 **Data rights.** MAS's datasets (S$NEER, SORA) are used under MAS's
 [Terms of Use](https://www.mas.gov.sg/terms-of-use), with attribution to MAS; NY Fed and SingStat data are
 public with attribution. MAS's daily FX rates (from Refinitiv) and swap points (from Bloomberg) are third-party
-data that MAS's licence does not extend to, so **they are not redistributed in this repository**:
+data that MAS's licence does not extend to, so the current tables omit the raw daily quotes:
 `make download` fetches them from MAS for your own use. Policy-statement excerpts are short quotations, with
 dates, from MAS's published statements.
 
@@ -203,6 +192,6 @@ dates, from MAS's published statements.
 src/sneer/      download, parse, basket, band, proxy, tracker, rates, usdsgd (+ *_report.py for tables and charts)
 docs/           basket.md, band.md, tracker.md, rates.md: full methodology, results and limitations
 data/           raw downloads + manifest, MAS decision history, hand-coded band-position wording
-output/         tables (md/csv/json) and figures, generated by `make all` except the separate USD/SGD translation
+output/         tables (md/csv/json) and figures, generated by `make all` including USD/SGD estimates
 tests/          pytest, including hand-checked toy examples
 ```

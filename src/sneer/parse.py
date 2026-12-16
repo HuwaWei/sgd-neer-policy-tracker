@@ -122,6 +122,8 @@ def decisions_from_csv(path: Path | None = None) -> pd.DataFrame:
     """Read data/mas_policy_decisions.csv back into exactly the frame parse_decisions returns."""
     df = pd.read_csv(path or C.DATA / "mas_policy_decisions.csv", keep_default_na=False, dtype=str)
     df["date"] = pd.to_datetime(df["date"]).dt.date
+    if not df["off_cycle"].isin(["True", "False"]).all() or df["date"].duplicated().any():
+        raise ValueError("Invalid policy table")
     df["off_cycle"] = df["off_cycle"].map({"True": True, "False": False}).astype(bool)
     return df
 
@@ -130,7 +132,10 @@ def decisions_from_csv(path: Path | None = None) -> pd.DataFrame:
 def parse_sneer(payload: dict) -> pd.Series:
     """Weekly S$NEER; the index date is the Friday that ends the averaging week."""
     el = payload["elements"]
-    s = pd.Series({pd.Timestamp(e["date"]): float(e["value"]) for e in el}, name="sneer").sort_index()
+    s = pd.Series([float(e["value"]) for e in el],
+                  index=pd.to_datetime([e["date"] for e in el]), name="sneer").sort_index()
+    if s.empty or not (s.index.day_of_week == 4).all() or not s.between(0, float("inf"), inclusive="neither").all():
+        raise ValueError("Expected positive Friday S$NEER observations")
     s.index.name = "week_ending"
     if s.index.duplicated().any():
         raise ValueError("Duplicate S$NEER dates")
@@ -178,6 +183,11 @@ def load_fx_daily(raw: Path | None = None) -> pd.DataFrame:
     if not files:
         raise FileNotFoundError("No MAS FX files in data/raw; run `python -m sneer download`")
     df = pd.concat([parse_fx_csv(f.read_text(encoding="utf-8-sig")) for f in files]).sort_index()
+    years = [int(f.stem[-4:]) for f in files]
+    if years != list(range(C.MAS_FX_FIRST_YEAR, years[-1] + 1)) or set(df.index.year) != set(years):
+        raise ValueError("Incomplete FX cache. Fetch all years with make download or make snapshot.")
+    if (df <= 0).any().any() or (df == float("inf")).any().any():
+        raise ValueError("Invalid FX rate")
     if df.index.duplicated().any():
         raise ValueError("Duplicate FX dates across files")
     return df
@@ -206,8 +216,8 @@ def load_trade_by_currency(raw: Path | None = None) -> pd.DataFrame:
     total = None
     for table in C.SINGSTAT_TABLES:
         df = _trade_rows(json.loads((raw / f"singstat_{table}.json").read_text()))
-        total = df if total is None else total.add(df, fill_value=0.0)
-    by_ccy = pd.DataFrame({ccy: total[names].sum(axis=1, min_count=1) for ccy, names in C.TRADE_MARKETS.items()})
+        total = df if total is None else total + df
+    by_ccy = pd.DataFrame({ccy: total[names].sum(axis=1, min_count=len(names)) for ccy, names in C.TRADE_MARKETS.items()})
     by_ccy["TOTAL"] = total[C.TRADE_TOTAL_ROW]
     return by_ccy
 

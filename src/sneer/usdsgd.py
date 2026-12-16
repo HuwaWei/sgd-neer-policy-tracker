@@ -10,7 +10,7 @@ $$\ln \mathrm{USDSGD}_{edge} = \ln \mathrm{USDSGD}_d - (\ln B_{edge,d} - \ln \ha
 A rise in the S$NEER is a stronger S\$, so the ceiling maps to the **lowest** USD/SGD level and the floor to the
 highest. The mapping breaks when the US dollar itself moves. If the US dollar moves by x% against every other
 basket currency while the S\$ holds its value against them, USD/SGD moves by x% but the S$NEER moves by only
-the USD weight times x (about 0.235x at the 23.5% USD weight in the latest 156-week basket), and the levels
+minus the USD weight times x (about -0.235x at the 23.5% USD weight in the latest 156-week basket), and the levels
 below shift. They are a reading at one set of cross rates, not levels MAS defends. Every figure is an
 ESTIMATE, because the band itself is.
 
@@ -43,7 +43,7 @@ def roll_forward(proxy: float, mid: float, slope_pct_pa: float, days: int, baske
 
     The proxy moves by the basket's log move; the mid-point drifts at the band slope."""
     p = proxy * math.exp(basket_move_pct / 100)
-    m = mid * math.exp(slope_pct_pa / 100 * days / 365)
+    m = mid * math.exp(slope_pct_pa / 100 * days / 365.25)
     return p, m
 
 
@@ -76,6 +76,10 @@ def translate(summary: dict, usdsgd: float, asof: str, basket_move_pct: float = 
         raise ValueError("basket_move_pct must be finite")
     d0 = pd.Timestamp(summary["date"])
     d1 = pd.Timestamp(asof)
+    dates = [d0, d1] + ([pd.Timestamp(forward_to)] if forward_to is not None else [])
+    if any(pd.isna(d) or d.tz is not None or d != d.normalize() for d in dates):
+        raise ValueError("Expected calendar dates")
+    hw = summary.get("half_width_pct", HALF_WIDTH_PCT)
     days = (d1 - d0).days
     if days < 0:
         raise ValueError("asof is before the tracker summary date")
@@ -87,11 +91,11 @@ def translate(summary: dict, usdsgd: float, asof: str, basket_move_pct: float = 
            "basket_move_since_summary_pct": basket_move_pct, "by_step_size": {}}
     for step, s in summary["delta_sensitivity"].items():
         proxy, mid = roll_forward(summary["proxy"], s["mid_est"], s["slope_est_pct_pa"], days, basket_move_pct)
-        row = {"slope_est_pct_pa": s["slope_est_pct_pa"], "proxy_est": round(proxy, 3), **band_levels(proxy, mid, usdsgd)}
+        row = {"slope_est_pct_pa": s["slope_est_pct_pa"], "proxy_est": round(proxy, 3), **band_levels(proxy, mid, usdsgd, hw)}
         if forward_to:
             fdays = (pd.Timestamp(forward_to) - d1).days
             _, mid_f = roll_forward(proxy, mid, s["slope_est_pct_pa"], fdays)
-            f = band_levels(proxy, mid_f, usdsgd)
+            f = band_levels(proxy, mid_f, usdsgd, hw)
             row["at_" + forward_to] = {k: f[k]["usdsgd_est"] for k in ("ceiling", "mid", "floor")}
         out["by_step_size"][step] = row
     return out
@@ -99,14 +103,15 @@ def translate(summary: dict, usdsgd: float, asof: str, basket_move_pct: float = 
 
 def table_md(res: dict) -> str:
     """Markdown table: one row per step size, USD/SGD at ceiling / mid / floor."""
-    lines = [f"Band in USD/SGD terms on {res['asof']} (USD/SGD {res['usdsgd']:.5f}; other currencies held "
+    source = f"USD/SGD {res['usdsgd']:.5f}" if "usdsgd" in res else "matched MAS noon fix"
+    lines = [f"Band in USD/SGD terms on {res['asof']} ({source}, other currencies held "
              "against USD; ESTIMATE)", "",
-             "0.45pp is a stress case. The central range is 0.50–0.60pp. The supplied basket move is "
+             "Step sizes are assumptions. The reference case is 0.50pp. The supplied basket move is "
              f"{res['basket_move_since_summary_pct']:+.3f}% from {res['summary_date']}.", "",
              "| Step size | Slope | S$NEER proxy | pos | USD/SGD at ceiling | at mid | at floor |",
              "|---|---|---|---|---|---|---|"]
     for step, r in res["by_step_size"].items():
-        lines.append(f"| {step} | {r['slope_est_pct_pa']:.2f}% | {r['proxy_est']:.2f} | {r['pos_est']:+.2f} | "
+        lines.append(f"| {step} | {r['slope_est_pct_pa']:.3f}% | {r['proxy_est']:.2f} | {r['pos_est']:+.2f} | "
                      f"{r['ceiling']['usdsgd_est']:.4f} ({r['ceiling']['distance_pct_est']:+.2f}%) | "
                      f"{r['mid']['usdsgd_est']:.4f} | {r['floor']['usdsgd_est']:.4f} "
                      f"({r['floor']['distance_pct_est']:+.2f}%) |")
@@ -114,9 +119,12 @@ def table_md(res: dict) -> str:
 
 
 def run(usdsgd: float, asof: str, basket_move_pct: float = 0.0, forward_to: str | None = None,
-        summary_path: Path = SUMMARY) -> dict:
+        summary_path: Path = SUMMARY, matched_fix: bool = False) -> dict:
     summary = json.loads(Path(summary_path).read_text())
     res = translate(summary, usdsgd, asof, basket_move_pct, forward_to)
+    if matched_fix:
+        res.pop("usdsgd")
+        res["source"] = "MAS noon USD/SGD fix on the proxy date"
     out_t = C.ROOT / "output/tables"
     (out_t / "band_usdsgd.json").write_text(json.dumps(res, indent=1) + "\n")
     (out_t / "band_usdsgd.md").write_text(table_md(res))

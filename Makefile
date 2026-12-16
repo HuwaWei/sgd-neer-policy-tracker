@@ -1,12 +1,15 @@
 PY ?= python3
 RUN := PYTHONPATH=src $(PY) -m sneer
 
-.PHONY: all install download update data basket band tracker rates track test
+.PHONY: all install snapshot download update data basket band tracker rates track test
 # `make all`: tests, then rebuild everything from the downloaded raw files (run `make download` first in a fresh clone).
 all: test data basket band tracker rates
 
 install:
 	$(PY) -m pip install -q -r requirements.txt
+
+snapshot:   ## restore the dated 8 Dec 2026 FX inputs (hash-checked), then rebuild offline
+	$(RUN) snapshot
 
 download:   ## fetch every raw file from MAS, SingStat and the New York Fed (about 5 minutes)
 	$(RUN) download

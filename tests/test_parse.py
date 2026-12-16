@@ -78,3 +78,10 @@ def test_decisions_csv_round_trip(tmp_path):
     back = parse.decisions_from_csv(tmp_path / "d.csv")
     pd.testing.assert_frame_equal(df.reset_index(drop=True), back, check_dtype=False)
     assert type(back["date"].iloc[0]) is type(df["date"].iloc[0])
+
+
+def test_duplicate_and_invalid_weekly_observations_fail():
+    row = {"date": "2026-11-20", "value": 142.05}
+    for rows in [[row, row], [dict(row, value=-1)], [dict(row, date="2026-11-21")]]:
+        with pytest.raises(ValueError):
+            parse.parse_sneer({"elements": rows})

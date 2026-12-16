@@ -1,4 +1,4 @@
-# MAS January 2027 preview: a hold, with the S\$ already in the upper half
+# MAS January 2027 preview: why I expect a hold
 
 *Written 13 Dec 2026; last updated 17 Dec 2026. MAS's statement is due no later than 29 Jan 2027.*
 *Independent research for information only, not investment advice. The band is an ESTIMATE (see [band.md](band.md)).*
@@ -13,16 +13,13 @@ slight slope increase. Those odds are my judgement, not a model output.
 | S$NEER proxy | 142.21 (tracker summary date) |
 | Position in band | +0.75 at the central 0.50pp step size (+0.26 at 0.60pp) |
 | Room to the ceiling | 0.50% (1.48% at 0.60pp) |
-| USD/SGD at the ceiling / mid / floor | **1.2869 / 1.3129 / 1.3394** (0.60pp: 1.2744 / 1.3002 / 1.3264) |
-| Same edges on 29 Jan 2027, same cross rates | 1.2846 / 1.3106 / 1.3371 (0.60pp: 1.2717 / 1.2974 / 1.3236) |
-| USD/SGD input, 8 Dec | 1.2934 (daily close) |
+| USD/SGD at the ceiling / mid / floor | **1.2874 / 1.3134 / 1.3399** (0.60pp: 1.2748 / 1.3006 / 1.3269) |
+| Same edges on 29 Jan 2027, same cross rates | 1.2851 / 1.3110 / 1.3375 (0.60pp: 1.2721 / 1.2978 / 1.3240) |
+| USD/SGD input, 8 Dec | MAS noon fix, aligned with the basket |
 
-The USD/SGD levels hold every other basket currency fixed against the US dollar, so the S$NEER and S\$/USD move
-one for one ([`usdsgd.py`](../src/sneer/usdsgd.py)). If the US dollar moves by x% against every other basket
-currency while the S\$ holds its value against them, USD/SGD moves by x% but the S$NEER moves by only about
-0.235x, the US dollar's 23.5% weight in the latest basket. So these are a reading at one set of crosses, not
-levels MAS defends. The proxy is built from MAS's daily fixes and the USD/SGD input is a daily close, so the two
-are a few hours apart.
+The USD/SGD levels hold every other basket currency fixed against the US dollar, so the S$NEER and USD/SGD move
+one for one in opposite log directions ([`usdsgd.py`](../src/sneer/usdsgd.py)). If the US dollar strengthens against every other basket
+currency while the Singapore dollar holds its value against them, a 1% USD/SGD rise lowers the S$NEER by about 0.235% in log terms, given the fitted 23.5% USD weight. The edge estimates therefore change with the non-USD crosses. At a 0.65pp step the proxy is close to the mid-point (+0.02), with 1.96% to the ceiling. That assumption matches as many statement labels as the reference case.
 
 ## Why a hold
 
@@ -33,8 +30,7 @@ are a few hours apart.
 - **MAS has already tightened twice this year**, in April (slope up "slightly") and July ("very slightly"),
   and held in October. Its October statement says the current band "will allow the S$NEER to continue to
   strengthen and lean against the anticipated near-term rise in imported inflation".
-- **The S\$ is already in the upper half.** At the central estimate the S$NEER is about three quarters of the
-  way from the mid-point to the ceiling, which delivers the tightening MAS wants without a new move.
+- **The reference estimate puts the S$NEER in the upper half.** That would be consistent with some restraint on imported inflation, although the slope sensitivity weakens this argument.
 - **Most of the Street expects a hold.** After October, Maybank, OCBC and JPMorgan expected a hold, and UOB
   put the odds of a January slope increase at 30% (14 Oct 2026). OCBC repeated the hold call after the
   October CPI (25 Nov 2026).
@@ -55,31 +51,17 @@ are a few hours apart.
 
 ## What each outcome means for the S\$
 
-- **Hold:** holds barely move the S$NEER on the day in this project's event study
-  ([tracker.md](tracker.md)). With only about 0.5% to the ceiling at the central estimate, there is little room
-  for further S\$ outperformance against the basket, so USD/SGD then follows the US dollar's broad direction.
-- **Slight slope increase:** slope-only tightenings lifted the S$NEER by about 0.2% on the day (n = 9). At fixed
-  crosses that is USD/SGD about 0.2% lower, around 1.291 from 1.2934 on 8 Dec, and a ceiling path rising
-  0.50pp a year faster (0.25pp for a "very slight" step).
+- **Hold.** The average decision-day basket move on holds was −0.05% across 26 cases in the [event study](tracker.md). Cross rates, new information and a rising mid-point could still move USD/SGD.
+- **Slight slope increase.** The average move around nine slope-only tightenings was +0.20% on the day. A repeat at unchanged crosses would take USD/SGD to about 1.291 from the 8 December noon fix. A “slight” change adds 0.50pp to the annual slope under the reference assumption. These are scenarios, not causal predictions.
 
 ## What would make me wrong
 
 - November or December core CPI (due late December and late January) back above 2.0% and rising.
-- The S$NEER pressing against the ceiling: below about **1.287** in USD/SGD at the 8 Dec crosses (central
-  estimate; about 1.274 at 0.60pp). MAS would then have to decide whether to re-centre the band, which a hold call does not cover.
+- Persistent pressure near the estimated ceiling alongside renewed inflation. At the 8 December crosses, the ceiling maps to about **1.2874**, or **1.2748** at a 0.60pp step. An approach to an estimated edge could prompt intervention or a policy review. It does not require re-centring.
 
 ## How to reproduce
 
-```bash
-PYTHONPATH=src python3 -m sneer usdsgd --rate 1.29335 --asof 2026-12-08 --forward-to 2027-01-29
-```
-
-This reads `output/tables/tracker_summary.json` (8 Dec 2026) and writes
-[`band_usdsgd.md`](../output/tables/band_usdsgd.md) and `band_usdsgd.json`. The reading is on the summary's own
-date, so no basket move is needed and every band figure above comes from the committed summary and one
-USD/SGD rate. The rate is the 8 Dec 2026 daily close from Twelve Data (retrieved 16 Dec 2026); the quote itself
-is not redistributed here. Substitute any other 8 Dec USD/SGD rate and the edges move in proportion.
-Running `make track` refreshes the tracker summary; run `usdsgd` again with a rate for the new summary date.
+Run `make snapshot` in a fresh checkout as described in the [README](../README.md). It writes the [USD/SGD scenarios](../output/tables/band_usdsgd.md) and [January projections](../output/tables/band_usdsgd.json) from the matched noon fix. The January values hold cross rates and the estimated slope constant, using 365.25 days per year. The separate `usdsgd` command accepts a user-supplied quote and overwrites those files.
 
 **Sources.**
 - MAS, [Monetary Policy Statement, 14 Oct 2026](https://www.mas.gov.sg/news/monetary-policy-statements/2026/mas-monetary-policy-statement-14oct26), and earlier 2026 statements listed in [`mas_policy_decisions.csv`](../data/mas_policy_decisions.csv).
