@@ -123,10 +123,3 @@ basket-versus-USD term would give a slope coefficient of −1.
 * Slope and position are model estimates, so their errors (see [band.md](band.md)) bias the coefficients
   toward zero.
 * Correlation only: rates, slope and position all respond to the same shocks (inflation, the global cycle).
-
-## Related
-
-[sgs-mgs-rates-monitor](https://github.com/HuwaWei/sgs-mgs-rates-monitor) looks at the SGS and MGS curves and
-SGD–MYR relative value. Its snapshot first used the 6M SGS yield as the SGD funding rate, about 58bp above SGD
-money-market rates. Since 9 Dec 2026 it uses the 20-day average of SORA, which tracked the CIP-implied 3M SGD rate
-here within 4bp on average over the 9 days with swap points (23 Nov–4 Dec 2026).
