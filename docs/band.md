@@ -75,7 +75,10 @@ the range but **do not pin $\delta$ down** ([`band_delta_scan`](../output/tables
 2. **Band consistency.** If $`\delta \le 0.45`$pp, the S$NEER spends 5–14% of weeks outside a ±2% band.
    MAS says it manages the S$NEER within the band, and at 0.50pp that share drops to 1.4%.
 
-Together the checks rule out $`\delta \le 0.45`$pp and $`\delta \ge 0.65`$pp. **Within 0.50–0.60pp both are flat**
+Together the checks count clearly against $`\delta \le 0.45`$pp and more weakly against $`\delta \ge 0.65`$pp,
+where agreement slips from 48/55 to 47/55 (0.65pp), 45/55 (0.70pp) and 44/55 (0.80pp). They are informal checks
+on hand-coded labels, not statistical tests, so they narrow the range rather than rule values out. **Within
+0.50–0.60pp both are flat**
 (48/55 agreement, 1.4–1.5% of weeks outside), so choosing 0.50pp inside that range is a convention, not an
 estimate. It matters: the latest pos is +0.72 at 0.50pp but +0.23 at 0.60pp, about 1.5% rather than 0.5% below
 the ceiling. The tracker reports this sensitivity next to every reading

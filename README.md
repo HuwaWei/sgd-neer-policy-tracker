@@ -44,15 +44,16 @@ suggests.** It hinges on the size of one "slight" slope change, $\delta$, which 
 
 ### In USD/SGD terms, and the January 2027 call
 
-Holding the other basket currencies fixed against the US dollar, the estimated band on 11 Dec 2026 (USD/SGD
-1.2975, supplied basket move +0.032%) sits at **1.2914 at the ceiling, 1.3175 at the mid-point and 1.3441 at the floor** for the central
-0.50pp step size (1.2788 / 1.3046 / 1.3310 at 0.60pp). These are ESTIMATES at one set of cross rates, not
-levels MAS defends ([`band_usdsgd.md`](output/tables/band_usdsgd.md), `python -m sneer usdsgd`).
+Holding the other basket currencies fixed against the US dollar, the estimated band on 8 Dec 2026 (USD/SGD
+1.2934, daily close) sits at **1.2869 at the ceiling, 1.3129 at the mid-point and 1.3394 at the floor** for the central
+0.50pp step size (1.2744 / 1.3002 / 1.3264 at 0.60pp). These are ESTIMATES at one set of cross rates, not
+levels MAS defends. If the US dollar moves against the rest of the basket, the S$NEER moves by only about its
+23.5% weight of the USD/SGD move, so the levels shift ([`band_usdsgd.md`](output/tables/band_usdsgd.md), `python -m sneer usdsgd`).
 
 **Call for MAS's January 2027 statement: hold, about 75% (my judgement).** Core inflation fell to 1.5% in
 October, MAS tightened twice earlier in 2026, and the S\$ is already in the upper half of the band. The case
-against is 6% growth and MAS's expected pick-up in core in Q1 2027. Most forecasters in MAS's December survey
-(15 Dec 2026) also expect no change; 10.5% expect a steeper slope. Full preview, with what would make me
+against is 6% growth and MAS's expected pick-up in core in Q1 2027. In MAS's December 2026 survey of professional
+forecasters, 89.5% expect no change and 10.5% a steeper slope. Full preview, with what would make me
 wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
 
 ## Headline results
@@ -77,8 +78,8 @@ out of sample. Trade weights miss most on TWD: 13.9% of 2025 goods trade, but an
 3–4%. ([basket.md](docs/basket.md))
 
 **2. The band.** MAS's statements say how slope, width and centre changed, not their values. Turning that
-wording into parameters and fitting it to the weekly S$NEER gives the band below. Two checks were not used
-in the fit: the band agrees with MAS's own description of where the S$NEER was in 48 of 55 cases (labels
+wording into parameters and fitting it to the weekly S$NEER gives the band below. Two checks are not part of
+the least-squares fit, though they were used to choose the range of step sizes: the band agrees with MAS's own description of where the S$NEER was in 48 of 55 cases (labels
 hand-coded by the author from the statement sentences, which are stored with each label), and 1.4% of weeks
 fall outside it. Neither check separates a 0.50pp from a 0.60pp step size, which moves the current reading a
 lot (see Latest reading). ([band.md](docs/band.md))
@@ -123,8 +124,10 @@ m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t}{
 "Increase slightly" adds one common step $\delta$, and an unqualified "increase" frees a new level. The rest
 is fitted by least squares. $\delta$ is fixed at the 0.5pp market convention rather than freely estimated
 (free: 0.715pp), because least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years.
-Two checks the fit does not use (MAS's band-position wording, and the share of weeks outside ±2%) rule out
-$`\delta \le 0.45`$pp and $`\delta \ge 0.65`$pp but cannot separate 0.50 from 0.60pp, so 0.5pp is a convention. The half-width is ±2%, checked against the envelope of
+Two checks the fit does not use (MAS's band-position wording, and the share of weeks outside ±2%) count against
+$`\delta \le 0.45`$pp (5.4% of weeks outside the band, against 1.4% at 0.50pp) and, more weakly, against
+$`\delta \ge 0.65`$pp (47/55 labels agree at 0.65pp and 44/55 at 0.80pp, against 48/55 at 0.50–0.60pp). They
+are informal checks, not tests, and cannot separate 0.50 from 0.60pp, so 0.5pp is a convention. The half-width is ±2%, checked against the envelope of
 deviations. The uncertainty in pos_t comes from 1,000 draws over $\delta$, a block bootstrap of the slope
 levels, anchor error and the half-width.
 

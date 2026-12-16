@@ -8,9 +8,11 @@ the same percentage against every basket currency, so the S$NEER and S\$/USD mov
 $$\ln \mathrm{USDSGD}_{edge} = \ln \mathrm{USDSGD}_d - (\ln B_{edge,d} - \ln \hat S_d).$$
 
 A rise in the S$NEER is a stronger S\$, so the ceiling maps to the **lowest** USD/SGD level and the floor to the
-highest. If the US dollar moves against the other basket currencies, the S$NEER moves by only about the USD
-weight (23.5%) of the USD/SGD move, and the levels below shift. They are a reading at one set of cross rates,
-not levels MAS defends. Every figure is an ESTIMATE, because the band itself is.
+highest. The mapping breaks when the US dollar itself moves. If the US dollar moves by x% against every other
+basket currency while the S\$ holds its value against them, USD/SGD moves by x% but the S$NEER moves by only
+the USD weight times x (about 0.235x at the 23.5% USD weight in the latest 156-week basket), and the levels
+below shift. They are a reading at one set of cross rates, not levels MAS defends. Every figure is an
+ESTIMATE, because the band itself is.
 
 Inputs are the tracker's own summary (``output/tables/tracker_summary.json``), a USD/SGD rate, and optionally
 the basket's move since the summary date, so the reading can be rolled forward a few days without MAS's
@@ -30,6 +32,12 @@ HALF_WIDTH_PCT = 2.0
 SUMMARY = C.ROOT / "output/tables/tracker_summary.json"
 
 
+def _check_positive(**values: float) -> None:
+    for name, v in values.items():
+        if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+            raise ValueError(f"{name} must be a positive, finite number (got {v!r})")
+
+
 def roll_forward(proxy: float, mid: float, slope_pct_pa: float, days: int, basket_move_pct: float = 0.0):
     """Proxy and mid-point ``days`` calendar days after the summary date.
 
@@ -41,6 +49,7 @@ def roll_forward(proxy: float, mid: float, slope_pct_pa: float, days: int, baske
 
 def band_levels(proxy: float, mid: float, usdsgd: float, half_width_pct: float = HALF_WIDTH_PCT) -> dict:
     """S$NEER band edges and the USD/SGD level that puts the S$NEER at each, other crosses fixed."""
+    _check_positive(proxy=proxy, mid=mid, usdsgd=usdsgd, half_width_pct=half_width_pct)
     hw = half_width_pct / 100
     ln_p = math.log(proxy)
     out = {}
@@ -62,11 +71,18 @@ def translate(summary: dict, usdsgd: float, asof: str, basket_move_pct: float = 
     ``basket_move_pct`` is the basket's log move (in %) from the summary date to ``asof``. If ``forward_to``
     is given, the edges are also projected to that date at today's cross rates (the slope moves them; the
     S$NEER is held where it is)."""
+    _check_positive(usdsgd=usdsgd)
+    if not math.isfinite(basket_move_pct):
+        raise ValueError("basket_move_pct must be finite")
     d0 = pd.Timestamp(summary["date"])
     d1 = pd.Timestamp(asof)
     days = (d1 - d0).days
     if days < 0:
         raise ValueError("asof is before the tracker summary date")
+    if days == 0 and basket_move_pct != 0:
+        raise ValueError("basket_move_pct must be 0 when asof is the summary date")
+    if forward_to is not None and pd.Timestamp(forward_to) < d1:
+        raise ValueError("forward_to is before asof")
     out = {"summary_date": summary["date"], "asof": asof, "usdsgd": usdsgd,
            "basket_move_since_summary_pct": basket_move_pct, "by_step_size": {}}
     for step, s in summary["delta_sensitivity"].items():

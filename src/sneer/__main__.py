@@ -7,7 +7,7 @@ basket     estimate the basket (Phase 2): tables in output/tables, charts in out
 band       estimate the policy band and position in band (Phase 3)
 tracker    daily S$NEER proxy, daily position in band, event study (Phase 4)
 rates      SORA and USD rates against the estimated band slope and position; CIP check (Phase 5)
-usdsgd     the estimated band as USD/SGD levels (`usdsgd --rate 1.2975 --asof 2026-12-11`)
+usdsgd     the estimated band as USD/SGD levels (`usdsgd --rate 1.29335 --asof 2026-12-08`)
 track      one command: update the data, then rebuild basket, band and tracker
            (`track --offline` skips the download and uses the cached raw files)
 """

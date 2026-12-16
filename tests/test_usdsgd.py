@@ -52,3 +52,26 @@ def test_basket_contribution_direction_and_quote_validation():
     for wrong in (end.drop("EUR"), end * 0, end.replace(.91, float("nan"))):
         with pytest.raises(ValueError):
             U.basket_contributions(weights, start, wrong)
+
+
+@pytest.mark.parametrize("bad", [0.0, -1.30, float("nan"), float("inf")])
+def test_band_levels_rejects_a_rate_that_is_not_positive_and_finite(bad):
+    with pytest.raises(ValueError):
+        U.band_levels(proxy=142.0, mid=140.0, usdsgd=bad)
+    with pytest.raises(ValueError):
+        U.band_levels(proxy=bad, mid=140.0, usdsgd=1.30)
+
+
+def test_translate_rejects_bad_rates_moves_and_dates():
+    summary = {"date": "2026-12-08", "proxy": 142.214,
+               "delta_sensitivity": {"0.50pp": {"slope_est_pct_pa": 1.25, "mid_est": 140.095}}}
+    with pytest.raises(ValueError):
+        U.translate(summary, -1.30, "2026-12-08")
+    with pytest.raises(ValueError):
+        U.translate(summary, 1.30, "2026-12-09", basket_move_pct=float("nan"))
+    with pytest.raises(ValueError, match="summary date"):
+        U.translate(summary, 1.30, "2026-12-08", basket_move_pct=0.1)
+    with pytest.raises(ValueError, match="forward_to"):
+        U.translate(summary, 1.30, "2026-12-10", forward_to="2026-12-09")
+    ok = U.translate(summary, 1.30, "2026-12-10", forward_to="2026-12-10")["by_step_size"]["0.50pp"]
+    assert ok["at_2026-12-10"]["ceiling"] == ok["ceiling"]["usdsgd_est"]
