@@ -90,8 +90,8 @@ What the numbers say:
   two-week lag), and to about 0.13% a quarter ahead. Trade weights alone do about half as well. MAS's weights are
   therefore not a simple function of goods trade. MAS has said it also weighs trade competition; services
   are missing from goods trade; and the trade data are gross, re-exports included.
-* **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade, mainly electronics, but its
-  estimated weight is about 3–4%. The fit gives more weight than trade does to EUR, JPY, AUD and GBP,
+* **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade with the 14 basket economies (shares renormalised over
+  the basket), mainly electronics, but its estimated weight is 2.5–4.6% depending on the fit. The fit gives more weight than trade does to EUR, JPY, AUD and GBP,
   and to USD in the levels fit.
   These are estimates. The likely reasons (invoicing currency, competitor weights, MAS updating weights
   with a lag) are plausible but not tested here.

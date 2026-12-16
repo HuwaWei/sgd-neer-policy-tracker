@@ -45,7 +45,7 @@ MAS's print for $w$ is out of sample. MAS posts each print about 10 days after t
 | print for $w-2$, simulated vintage, ten-day lag | 2009–2026, 934 weeks | 0.061% | 0.048% | 0.26% | −0.005% |
 | print for $w-2$, simulated vintage, ten-day lag | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
 
-The last two rows simulate publication ten calendar days after each Friday. Actual release times may vary. This check cannot establish what a dealer knew on every date. It changes the error by less
+The last two rows simulate publication ten calendar days after each Friday. Actual release times may vary. This check cannot establish what a dealer knew on every date. It changes the RMSE by less
 than 0.001pp. This is a nowcast, not a forecast: the weights come from earlier weeks, but the exchange rates are
 those of week $w$ itself. The daily series in the chart and the event study are retrospective: they anchor on the
 latest print as if it were known at the week's end, and the daily proxy before the first rolling fit (2 Jan 2009)

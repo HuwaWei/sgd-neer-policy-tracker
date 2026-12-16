@@ -29,8 +29,7 @@ are a few hours apart.
 - **Core inflation fell to 1.5% year on year in October**, from 2.0% in September. That is one month's print;
   MAS's 1.5–2.0% forecast is for the 2026 average, and forecasters' median for that average is now 1.7%
   (survey below), inside MAS's range. Headline CPI was 1.9%. Services and electricity & gas both pulled core down: airfares and
-  healthcare costs rose more slowly, and the regulated electricity tariff was lower in October than in
-  September (MAS and the Ministry of Energy, Trade and Industry, METI, 23 Nov 2026).
+  healthcare costs rose more slowly, and electricity prices also rose more slowly (MAS and the Ministry of Energy, Trade and Industry, METI, 23 Nov 2026).
 - **MAS has already tightened twice this year**, in April (slope up "slightly") and July ("very slightly"),
   and held in October. Its October statement says the current band "will allow the S$NEER to continue to
   strengthen and lean against the anticipated near-term rise in imported inflation".
@@ -49,7 +48,7 @@ are a few hours apart.
 - **Growth is strong.** Q3 GDP grew 6.1% year on year and the 2026 forecast is about 6.0%, with 2.5–4.5% in
   2027 (METI, 24 Nov 2026). MAS expects the positive output gap to narrow through 2027 (14 Oct 2026).
 - **MAS expects core to pick up in Q1 2027** before easing more clearly from mid-2027, and says the risks to
-  inflation "remain tilted to the upside" (23 Nov 2026). Its 2027 forecast for core is 1.5–2.5%.
+  inflation are "tilted to the upside" (23 Nov 2026). Its 2027 forecast for core is 1.5–2.5%.
 - **HSBC expects a slope increase in January**, to 1.5% (14 Oct 2026). On this project's estimate of the
   current slope (1.25%), that is a "very slight" step of δ/2 = 0.25pp. A "slight" step (δ = 0.50pp) would
   take the slope to 1.75%. MAS does not publish the slope, so HSBC may start from a different estimate.
