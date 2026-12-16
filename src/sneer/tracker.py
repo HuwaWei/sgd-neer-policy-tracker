@@ -40,8 +40,7 @@ def tracker_weights(ctx: dict, as_published: bool = False) -> pd.DataFrame:
     from the day after the last MAS week. A fit's sample ends with the print for the week before, which MAS
     only posts about 10 days after that week ends, so the retrospective series uses each fit a few days
     before it could have been known.
-    as_published=True (the vintage check): each fit applies only once the last print in its sample has
-    been published (week end + C.PUB_LAG_DAYS)."""
+    as_published=True simulates availability of the last training print (week end + C.PUB_LAG_DAYS)."""
     P = ctx["panel"]
     W = ctx["rolling_weights"].copy()
     latest = B.fit(P.iloc[-156:], "changes", ccys=list(W.columns)).weights
@@ -75,13 +74,13 @@ def daily_frame(ctx: dict, seed: int = 5) -> pd.DataFrame:
     return out
 
 
-SENS_DELTAS = (0.0045, 0.005, 0.006)   # step sizes the two checks in band.md cannot tell apart (0.45-0.60pp)
+SENS_DELTAS = (0.0045, 0.005, 0.006)   # 0.45pp stress case plus the endpoints of the 0.50–0.60pp central range
 
 
 def delta_sensitivity(ctx: dict, daily: pd.DataFrame, deltas=SENS_DELTAS) -> pd.DataFrame:
     """Latest pos_t and room to the band edges if the band is refitted with another step size delta.
 
-    MAS's wording agreement and the share of weeks outside the band are flat for delta in 0.45-0.60pp
+    Agreement and the outside share are similar at 0.50–0.60pp. The 0.45pp stress case has 5.4% outside
     (band_delta_scan), so the choice of 0.50pp within that range is a convention, not an estimate.
     """
     d = daily.index[-1]
@@ -122,7 +121,7 @@ def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float,
     ]
     if sens is not None:
         lo, hi = sens.index.min(), sens.index.max()
-        rows.append((f"pos_t if step size delta = {lo:.2f} / {hi:.2f}pp instead of 0.50pp (ESTIMATE)",
+        rows.append((f"pos_t at {lo:.2f}pp (stress) / {hi:.2f}pp (central range endpoint), estimated",
                      f"{sens.loc[lo, 'pos_est']:+.2f} / {sens.loc[hi, 'pos_est']:+.2f} "
                      f"(ceiling {sens.loc[lo, 'to_ceiling_pct_est']:.2f}% / {sens.loc[hi, 'to_ceiling_pct_est']:.2f}% away)"))
     rows += [
@@ -135,8 +134,8 @@ def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
                 daily_lag2: pd.DataFrame | None = None, daily_vintage: pd.DataFrame | None = None) -> pd.DataFrame:
     r"""Out-of-sample check of the daily proxy: the Mon-Fri mean of the daily proxy in week w against MAS's
     print for w, in % of the index. `daily` is anchored on the print for w-1 (weights fixed before w);
-    `daily_lag2`, if given, on the print for w-2, which is what is known in real time; `daily_vintage` is
-    the same with weights that count only once their last print was published (as-of / vintage check).
+    `daily_lag2`, if given, on the print for w-2, under the assumed lag; `daily_vintage` is
+    the same with weights that count after a simulated ten-day publication lag.
     This is a nowcast: weights come from earlier weeks, the exchange rates are those of week w itself."""
     def errors(d):
         # score only days whose weights were in force: back-filled days (before the first fit, or before the
@@ -147,9 +146,9 @@ def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
         return 100 * (wk["mean"] - wk["y"])
     cases = [("anchored 1 week back", errors(daily))]
     if daily_lag2 is not None:
-        cases.append(("anchored 2 weeks back (real time)", errors(daily_lag2)))
+        cases.append(("anchored 2 weeks back (assumed lag)", errors(daily_lag2)))
     if daily_vintage is not None:
-        cases.append(("anchored 2 weeks back, weights as published (vintage)", errors(daily_vintage)))
+        cases.append(("anchored 2 weeks back, simulated vintage, ten-day lag", errors(daily_vintage)))
     rows = []
     for name, e in cases:
         for k, x in ((f"{start}-{e.index[-1]:%Y}", e), (f"2024-{e.index[-1]:%Y}", e.loc["2024":])):
