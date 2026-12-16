@@ -1,6 +1,6 @@
 # MAS January 2027 preview: a hold, with the S\$ already in the upper half
 
-*Written 13 Dec 2026; step sizes corrected 15 Dec 2026; MAS's December forecaster survey added and levels moved to the reproducible 8 Dec 2026 reading on 16 Dec 2026. MAS's statement is due no later than 29 Jan 2027.*
+*Written 13 Dec 2026; last updated 17 Dec 2026. MAS's statement is due no later than 29 Jan 2027.*
 *Independent research for information only, not investment advice. The band is an ESTIMATE (see [band.md](band.md)).*
 
 ## The call
@@ -26,8 +26,9 @@ are a few hours apart.
 
 ## Why a hold
 
-- **Core inflation fell to 1.5% in October**, from 2.0% in September, the bottom of MAS's 1.5–2.0% forecast
-  for 2026. Headline CPI was 1.9%. Services and electricity & gas both pulled core down: airfares and
+- **Core inflation fell to 1.5% year on year in October**, from 2.0% in September. That is one month's print;
+  MAS's 1.5–2.0% forecast is for the 2026 average, and forecasters' median for that average is now 1.7%
+  (survey below), inside MAS's range. Headline CPI was 1.9%. Services and electricity & gas both pulled core down: airfares and
   healthcare costs rose more slowly, and the regulated electricity tariff was lower in October than in
   September (MAS and the Ministry of Energy, Trade and Industry, METI, 23 Nov 2026).
 - **MAS has already tightened twice this year**, in April (slope up "slightly") and July ("very slightly"),
@@ -87,4 +88,4 @@ Running `make track` refreshes the tracker summary; run `usdsgd` again with a ra
 - METI via SingStat, [Performance of the Singapore economy, 3Q 2026](https://www.singstat.gov.sg/news/performance-of-singapore-economy-3q2026) (24 Nov 2026).
 - MAS, [Survey of Professional Forecasters, December 2026](https://www.mas.gov.sg/-/media/mas-media-library/monetary-policy/mas-survey-of-professional-forecasters/2026/survey-writeup-dec-2026-web.pdf).
 - MAS, [Advance Release Calendar](https://www.mas.gov.sg/monetary-policy/advance-release-calendar) (January 2027 statement "NLT 29 Jan 2027").
-- Economist views (secondary reports): [Longbridge](https://longbridge.com/en/news/301834554) (14 Oct 2026) and FF News on OCBC (25 Nov 2026).
+- Economist views (secondary reports): [Longbridge](https://longbridge.com/en/news/301834554) (14 Oct 2026) and [FF News on OCBC](https://ffnews.com/news/ocbc-report-consumer-price-index-cpi-23-nov-df5b8650) (25 Nov 2026).

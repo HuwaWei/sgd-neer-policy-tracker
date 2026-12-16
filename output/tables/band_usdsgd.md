@@ -1,4 +1,4 @@
-Band in USD/SGD terms on 2026-12-08 (USD/SGD 1.2933; other currencies held against USD; ESTIMATE)
+Band in USD/SGD terms on 2026-12-08 (USD/SGD 1.29335; other currencies held against USD; ESTIMATE)
 
 0.45pp is a stress case. The central range is 0.50–0.60pp. The supplied basket move is +0.000% from 2026-12-08.
 

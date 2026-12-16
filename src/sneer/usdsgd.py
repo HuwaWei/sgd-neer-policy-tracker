@@ -99,7 +99,7 @@ def translate(summary: dict, usdsgd: float, asof: str, basket_move_pct: float = 
 
 def table_md(res: dict) -> str:
     """Markdown table: one row per step size, USD/SGD at ceiling / mid / floor."""
-    lines = [f"Band in USD/SGD terms on {res['asof']} (USD/SGD {res['usdsgd']:.4f}; other currencies held "
+    lines = [f"Band in USD/SGD terms on {res['asof']} (USD/SGD {res['usdsgd']:.5f}; other currencies held "
              "against USD; ESTIMATE)", "",
              "0.45pp is a stress case. The central range is 0.50–0.60pp. The supplied basket move is "
              f"{res['basket_move_since_summary_pct']:+.3f}% from {res['summary_date']}.", "",
