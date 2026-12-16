@@ -1,6 +1,6 @@
 # MAS January 2027 preview: a hold, with the S\$ already in the upper half
 
-*Written 13 Dec 2026; step sizes corrected 15 Dec 2026. Levels as of the 11 Dec 2026 close. MAS's statement is due no later than 29 Jan 2027.*
+*Written 13 Dec 2026; step sizes corrected 15 Dec 2026; MAS's December forecaster survey added 16 Dec 2026. Levels as of the 11 Dec 2026 close. MAS's statement is due no later than 29 Jan 2027.*
 *Independent research for information only, not investment advice. The band is an ESTIMATE (see [band.md](band.md)).*
 
 ## The call
@@ -35,6 +35,10 @@ levels MAS defends.
 - **Most of the Street expects a hold.** After October, Maybank, OCBC and JPMorgan expected a hold, and UOB
   put the odds of a January slope increase at 30% (14 Oct 2026). OCBC repeated the hold call after the
   October CPI (25 Nov 2026).
+- **MAS's own survey points the same way.** In the Survey of Professional Forecasters released on 15 Dec
+  2026 (sent out on 24 Nov), most respondents expect no change in January. 10.5% expect a steeper slope, up
+  from 5.3% in September, and none expects a change to the band's width or centre. The median forecast for
+  2026 core inflation fell to 1.7%, from 1.9%.
 
 ## What argues for a tightening
 
@@ -75,5 +79,6 @@ available when this was written. Re-running `make track` replaces the rolled-for
 
 **Sources.** MAS Monetary Policy Statement, 14 Oct 2026. MAS/METI Consumer Price Developments in October 2026
 (23 Nov 2026), via Malay Mail. METI GDP release and forecasts (24 Nov 2026), via Malay Mail. Economist views:
-Longbridge (14 Oct 2026) and FF News on OCBC (25 Nov 2026). USD/SGD and crosses: Twelve Data daily closes,
+Longbridge (14 Oct 2026) and FF News on OCBC (25 Nov 2026). MAS Survey of Professional Forecasters, December
+2026 (15 Dec 2026), via The Online Citizen. USD/SGD and crosses: Twelve Data daily closes,
 retrieved 13 Dec 2026.

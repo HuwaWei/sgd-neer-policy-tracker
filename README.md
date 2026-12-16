@@ -43,7 +43,8 @@ levels MAS defends ([`band_usdsgd.md`](output/tables/band_usdsgd.md), `python -m
 
 **Call for MAS's January 2027 statement: hold, about 75% (my judgement).** Core inflation fell to 1.5% in
 October, MAS tightened twice earlier in 2026, and the S\$ is already in the upper half of the band. The case
-against is 6% growth and MAS's expected pick-up in core in Q1 2027. Full preview, with what would make me
+against is 6% growth and MAS's expected pick-up in core in Q1 2027. Most forecasters in MAS's December survey
+(15 Dec 2026) also expect no change; 10.5% expect a steeper slope. Full preview, with what would make me
 wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
 
 ## Headline results
