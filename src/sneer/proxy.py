@@ -33,7 +33,7 @@ def daily_proxy(fx_sgd_per_unit: pd.DataFrame, sneer: pd.Series, weights: pd.Dat
     """Daily ln S$NEER proxy. Columns: ln_proxy, anchor_week, ln_anchor.
 
     lag_weeks = 1 anchors on the last week that has ended (the print is assumed known). lag_weeks = 2
-    anchors one week further back, which is the real-time case: MAS posts each weekly print about 10 days
+    anchors one week further back, under a simulated release lag. MAS posts each weekly print about 10 days
     after the week ends, so during week w the latest print is for w - 2."""
     loge = np.log(parse.foreign_per_sgd(fx_sgd_per_unit[ccys])).dropna()
     grp = loge.resample("W-FRI")
