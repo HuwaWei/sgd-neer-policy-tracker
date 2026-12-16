@@ -72,13 +72,28 @@ PYTHONPATH=src python3 -m sneer usdsgd --rate 1.29754 --asof 2026-12-11 --basket
 ```
 
 This reads `output/tables/tracker_summary.json` (8 Dec 2026) and writes
-[`band_usdsgd.md`](../output/tables/band_usdsgd.md) and `band_usdsgd.json`. The +0.032% basket move from 8 to
-11 Dec is the basket's weighted log move in the 14 currencies' daily closes against the US dollar (Twelve Data,
-retrieved 13 Dec 2026), using the latest 156-week weights. MAS's own daily fixes for those days were not
-available when this was written. Re-running `make track` replaces the rolled-forward reading with MAS's fixes.
+[`band_usdsgd.md`](../output/tables/band_usdsgd.md) and `band_usdsgd.json`. The +0.032% basket move is a supplied input attributed to Twelve Data daily closes retrieved on 13 December. The underlying closing quotes are absent from this archive, so the command reproduces the conversion only. Use the [156-week weights](../output/tables/basket_weights.csv) in the `changes_last156w` column, divided by 100. For each currency, let q be units of that currency per USD (USD = 1) and U be SGD per USD. The contribution in percentage points is `100 * weight * log((q_11 / U_11) / (q_08 / U_08))`. Invert USD-per-currency quotes first, then sum the 14 contributions. Use consistent fixing times. Moving from an 8 December noon estimate to closing quotes introduces a timing difference. MAS's own daily fixes for those days were not
+available when this was written. Running `make track` refreshes the tracker summary. Run `usdsgd` separately with matching dates and quotes to update the translated band.
 
 **Sources.** MAS Monetary Policy Statement, 14 Oct 2026. MAS/METI Consumer Price Developments in October 2026
 (23 Nov 2026), via Malay Mail. METI GDP release and forecasts (24 Nov 2026), via Malay Mail. Economist views:
 Longbridge (14 Oct 2026) and FF News on OCBC (25 Nov 2026). MAS Survey of Professional Forecasters, December
 2026 (15 Dec 2026), via The Online Citizen. USD/SGD and crosses: Twelve Data daily closes,
 retrieved 13 Dec 2026.
+
+
+### Checking the supplied move with licensed closing quotes
+
+Run the following from the repository root with `PYTHONPATH=src`. The local file `private/crosses.csv` needs one row per currency, including SGD and USD, and columns `currency,2026-12-08,2026-12-11` in currency units per USD. The first row of the weights file supplies the header. Use the weights from the original 8 December tracker run.
+
+```python
+import pandas as pd
+from sneer.usdsgd import basket_contributions
+
+weights = pd.read_csv("output/tables/basket_weights.csv", index_col=0)["changes_last156w"]
+quotes = pd.read_csv("private/crosses.csv", index_col="currency")
+parts = basket_contributions(weights, quotes["2026-12-08"], quotes["2026-12-11"])
+print(parts, "Total move (%)", parts.sum())
+```
+
+Compare the rounded total with +0.032% before using the supplied move. Changes in timestamps, quote direction or the weight vintage can affect the result.
