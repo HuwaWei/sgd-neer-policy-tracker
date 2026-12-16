@@ -40,3 +40,15 @@ def test_translate_matches_summary_on_its_own_date():
     assert r["ceiling"]["distance_pct_est"] == pytest.approx(0.499, abs=2e-3)
     with pytest.raises(ValueError):
         U.translate(summary, 1.30, "2026-12-01")
+
+
+def test_basket_contribution_direction_and_quote_validation():
+    import pandas as pd
+    weights = pd.Series({"USD": 25., "EUR": 75.})
+    start = pd.Series({"USD": 1., "SGD": 1.3, "EUR": 0.9})
+    end = pd.Series({"EUR": 0.91, "SGD": 1.29, "USD": 1.})
+    contrib = U.basket_contributions(weights, start, end)
+    assert contrib.sum() == pytest.approx(100 * math.log(1.3 / 1.29) + 75 * math.log(.91 / .90))
+    for wrong in (end.drop("EUR"), end * 0, end.replace(.91, float("nan"))):
+        with pytest.raises(ValueError):
+            U.basket_contributions(weights, start, wrong)
