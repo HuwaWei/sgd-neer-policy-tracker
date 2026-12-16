@@ -1,4 +1,4 @@
-# Basket reconstruction
+# Basket estimate (a proxy for MAS's basket)
 
 MAS publishes the S$NEER but not the currencies or weights in it. This step estimates them from MAS's
 own bilateral SGD rates. **Every weight below is an ESTIMATE**, not MAS's basket.
@@ -55,14 +55,15 @@ $$\widehat{\ln S}_{T+h} = \ln S_T + \sum_i w_i \left(\ln e_{i,T+h} - \ln e_{i,T}
 
 Tracking error at horizon $h$ is $`100\,(\ln S_{T+h} - \widehat{\ln S}_{T+h})`$ in %. The out-of-sample
 period is Jan 2009 – Nov 2026: 72 re-estimations and 935 weeks. In the table below, horizon $h$ means $h$
-weeks after a re-estimation, so each RMSE rests on only **72 forecasts** (one per block). The second table
-uses every week as a forecast origin, with only weights fitted on data up to that week.
+weeks after a re-estimation, so each RMSE rests on only **72 weeks** (one per block). The second table
+uses every week as the anchor, with only weights fitted on data up to that week. Both are nowcasts, not
+forecasts: the exchange rates of the scored week are known.
 
 ## Results
 
 Tables: [`output/tables/`](../output/tables). Out of sample:
 
-| Basket (72 forecasts per horizon) | $R^2$ of weekly changes (935 weeks) | RMSE, 1 week after re-estimation | max abs, 1 week | RMSE, 13 weeks after | max abs, 13 weeks |
+| Basket (72 weeks per horizon) | $R^2$ of weekly changes (935 weeks) | RMSE, 1 week after re-estimation | max abs, 1 week | RMSE, 13 weeks after | max abs, 13 weeks |
 |---|---|---|---|---|---|
 | Rolling, weekly changes (used by the tracker) | 0.954 | 0.050% | 0.12% | 0.106% | 0.39% |
 | Rolling, levels | 0.954 | 0.053% | 0.17% | 0.106% | 0.33% |
@@ -71,7 +72,7 @@ Tables: [`output/tables/`](../output/tables). Out of sample:
 Every week as origin, rolling weekly-changes basket
 ([`basket_fit_oos_every_week`](../output/tables/basket_fit_oos_every_week.md)):
 
-| horizon | forecasts | RMSE | max abs |
+| anchor age | weeks | RMSE | max abs |
 |---|---|---|---|
 | 1 week | 935 | 0.053% | 0.22% |
 | 2 weeks | 934 | 0.061% | 0.26% |

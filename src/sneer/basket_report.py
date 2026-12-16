@@ -113,7 +113,7 @@ def run() -> dict:
     _write(oos, "basket_fit_oos", ".3f")
     every = B.every_origin_errors(P, wts["changes"])
     every.index = [f"{h} week{'s' if h > 1 else ''} ahead" for h in every.index]
-    every.index.name = "Rolling 156w, changes: every week as origin"
+    every.index.name = "Rolling 156w, changes: every week as anchor"
     _write(every, "basket_fit_oos_every_week", ".3f")
 
     # UOB-comparable statistic: in-sample levels fit on Jan 2018 - Dec 2020 only.

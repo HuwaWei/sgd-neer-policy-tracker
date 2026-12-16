@@ -139,7 +139,9 @@ def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
     the same with weights that count only once their last print was published (as-of / vintage check).
     This is a nowcast: weights come from earlier weeks, the exchange rates are those of week w itself."""
     def errors(d):
-        ln = d["ln_proxy"]
+        # score only days whose weights were in force: back-filled days (before the first fit, or before the
+        # first published fit in the vintage case) drop out, and a week left with < MIN_DAYS days is skipped
+        ln = d.loc[~d["weights_backfilled"].astype(bool), "ln_proxy"]
         g = ln.groupby(ln.index.to_period("W-FRI").end_time.normalize()).agg(["mean", "size"])
         wk = g[g["size"] >= B.MIN_DAYS].join(np.log(sneer).rename("y"), how="inner").loc[start:]
         return 100 * (wk["mean"] - wk["y"])
@@ -222,14 +224,21 @@ def run(ctx: dict | None = None) -> dict:
     _write(ev, "event_study_by_decision", ".2f")
     # Split by mechanism: a re-centring moves the band itself (an easing re-centred "at the prevailing level"
     # leaves no room for the S$NEER to fall), a slope change only tilts it.
-    grp = ev.groupby(["stance", "kind"]).agg(n=("move_day0_pct", "size"), day0_mean=("move_day0_pct", "mean"),
-                                             t5_mean=("move_to_t5_pct", "mean"), t20_mean=("move_to_t20_pct", "mean"),
-                                             day0_median=("move_day0_pct", "median"))
-    names = {"slope": "slope only", "recentre": "re-centring", "hold": "no change"}
-    grp.index = [f"{s}, {names[k]} (n={n})" if s != "unchanged" else f"unchanged (n={n})"
-                 for (s, k), n in zip(grp.index, grp.pop("n"))]
-    grp.index.name = "stance, mechanism"
+    def by_stance(e: pd.DataFrame) -> pd.DataFrame:
+        g = e.groupby(["stance", "kind"]).agg(n=("move_day0_pct", "size"), day0_mean=("move_day0_pct", "mean"),
+                                              t5_mean=("move_to_t5_pct", "mean"), t20_mean=("move_to_t20_pct", "mean"),
+                                              day0_median=("move_day0_pct", "median"))
+        names = {"slope": "slope only", "recentre": "re-centring", "hold": "no change"}
+        g.index = [f"{s}, {names[k]} (n={n})" if s != "unchanged" else f"unchanged (n={n})"
+                   for (s, k), n in zip(g.index, g.pop("n"))]
+        g.index.name = "stance, mechanism"
+        return g
+    grp = by_stance(ev)
     _write(grp, "event_study_by_stance", ".2f")
+    # sensitivity: only decisions whose weights come from a rolling fit in force (from the first fit, 2 Jan 2009);
+    # earlier decisions use back-filled weights estimated on later data
+    first_fit = ctx["rolling_weights"].index[0]
+    _write(by_stance(ev[pd.to_datetime(ev.index) >= first_fit]), "event_study_by_stance_from_2009", ".2f")
     _charts(daily, paths, ctx)
     return {"summary": tab["value"].to_dict(),
             "event_study_by_stance": grp.round(3).to_dict("index")}

@@ -215,12 +215,13 @@ def oos_summary(pred: pd.DataFrame, horizons=(1, 2, 4, 13)) -> dict:
 
 def every_origin_errors(panel: pd.DataFrame, weights: pd.DataFrame, horizons=(1, 2, 4, 13),
                         ccys=BASKET) -> pd.DataFrame:
-    r"""h-week-ahead errors from EVERY week as forecast origin, not just the first week after each
-    re-estimation. From anchor week a, using only weights fitted on data up to and including week a:
+    r"""Out-of-sample errors with an anchor h weeks old, from EVERY week as anchor, not just the first week
+    after each re-estimation. These are nowcasts, not forecasts: the exchange rates of week a+h are known.
+    From anchor week a, using only weights fitted on data up to and including week a:
 
         \ln \hat S_{a+h} = \ln S_a + w'(\ln e_{a+h} - \ln e_a).
 
-    `weights` are rolling_oos's re-estimation weights, dated by the first week they forecast.
+    `weights` are rolling_oos's re-estimation weights, dated by the first week they are applied to.
     """
     X, y = panel[ccys].values, panel["y"].values
     idx = panel.index
@@ -231,7 +232,7 @@ def every_origin_errors(panel: pd.DataFrame, weights: pd.DataFrame, horizons=(1,
         W = weights[ccys].values[np.searchsorted(weights.index.values, idx[a + 1].values, side="right") - 1]
         dev = y[a + h] - (y[a] + ((X[a + h] - X[a]) * W).sum(axis=1))
         s = level_stats(pd.Series(dev))
-        rows.append({"horizon_weeks": h, "forecasts": len(a), "rmse_pct": s["rmse_pct"],
+        rows.append({"horizon_weeks": h, "weeks": len(a), "rmse_pct": s["rmse_pct"],
                      "max_abs_pct": s["max_abs_pct"]})
     return pd.DataFrame(rows).set_index("horizon_weeks")
 

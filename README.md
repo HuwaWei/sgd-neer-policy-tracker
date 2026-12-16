@@ -3,7 +3,7 @@
 [![tests](https://github.com/HuwaWei/sgd-neer-policy-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/HuwaWei/sgd-neer-policy-tracker/actions/workflows/tests.yml)
 
 MAS steers the trade-weighted Singapore dollar (S$NEER) inside a band whose slope, width and centre it does
-not publish. This project reconstructs the basket from MAS's own data, estimates the band from MAS's policy
+not publish. This project estimates a proxy for the basket from MAS's own data, estimates the band from MAS's policy
 wording, and tracks daily where the S$NEER sits in it.
 
 **Everything about the band (mid-point, edges, slope, position) is an ESTIMATE**, labelled as such in every
@@ -50,14 +50,14 @@ wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
 ## Headline results
 
 **1. The basket.** Weights estimated on a rolling three-year window track MAS's weekly S$NEER out of sample
-(Jan 2009 – Nov 2026). Using every week as a forecast origin, anchored on the last MAS print, the error is
-**0.053% one week ahead (935 forecasts) and 0.061% two weeks ahead**. Two weeks is the real-time case, because
+(Jan 2009 – Nov 2026). Taking every week in turn, anchored on the last MAS print, the error is
+**0.053% with a one-week-old anchor (935 weeks) and 0.061% with a two-week-old anchor**. Two weeks is the real-time case, because
 MAS posts each print about 10 days after the week ends; with weights counted only once their data were published
-(a vintage check) the error is still 0.061%. These are nowcasts: earlier weeks' weights applied to the same week's
-exchange rates. The comparison below counts $h$ weeks from each of the
-72 re-estimations, so each RMSE rests on 72 forecasts:
+(a vintage check) the error is still 0.061%. These are nowcasts, not forecasts: earlier weeks' weights applied to the same
+week's exchange rates. The comparison below counts $h$ weeks from each of the
+72 re-estimations, so each RMSE rests on 72 out-of-sample weeks:
 
-| Basket (72 forecasts per horizon) | $R^2$, weekly changes (935 weeks) | RMSE 1 week after re-estimation | max abs 1 week | RMSE 13 weeks after | max abs 13 weeks |
+| Basket (72 weeks per horizon) | $R^2$, weekly changes (935 weeks) | RMSE 1 week after re-estimation | max abs 1 week | RMSE 13 weeks after | max abs 13 weeks |
 |---|---|---|---|---|---|
 | Rolling, weekly changes (used by the tracker) | 0.954 | 0.050% | 0.12% | 0.106% | 0.39% |
 | Rolling, levels | 0.954 | 0.053% | 0.17% | 0.106% | 0.33% |
@@ -79,7 +79,8 @@ lot (see Latest reading). ([band.md](docs/band.md))
 
 **3. Around decisions.** Tightenings lift the S$NEER by about 0.4% on the day and 0.7% after a month, mostly
 through re-centrings up (+0.75% on the day, n=6); slope-only tightenings move it about +0.2% (n=9). Slope-only
-easings barely move it on the day (−0.04%, n=8), and holds barely move it. Samples are small and there is no
+easings barely move it on the day (−0.04%, n=8; +0.05%, n=7, counting only decisions from the first rolling
+fit in 2009), and holds barely move it. Samples are small and there is no
 consensus data, so expected and surprise moves cannot be separated. ([tracker.md](docs/tracker.md))
 
 **4. Rates.** The 3M SGD rate implied by MAS's swap points (about 1.5%) matches SORA, about 2.4pp below USD

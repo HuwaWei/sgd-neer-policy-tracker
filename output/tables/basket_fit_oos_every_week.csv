@@ -1,4 +1,4 @@
-"Rolling 156w, changes: every week as origin",forecasts,rmse_pct,max_abs_pct
+"Rolling 156w, changes: every week as anchor",weeks,rmse_pct,max_abs_pct
 1 week ahead,935,0.052617,0.218943
 2 weeks ahead,934,0.061379,0.259767
 4 weeks ahead,932,0.076037,0.314084

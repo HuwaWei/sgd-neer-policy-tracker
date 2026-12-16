@@ -22,8 +22,8 @@ def weights_asof(weights: pd.DataFrame, dates: pd.DatetimeIndex) -> pd.DataFrame
     """Weights in force on each date: last re-estimation on or before it.
 
     Dates before the first re-estimation get the FIRST set (back-filled). Those rows use weights estimated
-    later, so they are retrospective, not live: `daily_proxy` flags them (`weights_backfilled`) and every
-    scored window starts after them (the proxy check from 2009; the first fit is dated 2 Jan 2009)."""
+    later, so they are retrospective, not live: `daily_proxy` flags them (`weights_backfilled`) and the proxy
+    check drops them before scoring (the first fit is dated 2 Jan 2009, so 29-31 Dec 2008 are back-filled)."""
     pos = np.searchsorted(weights.index.values, dates.values, side="right") - 1
     return pd.DataFrame(weights.values[np.clip(pos, 0, None)], index=dates, columns=weights.columns)
 

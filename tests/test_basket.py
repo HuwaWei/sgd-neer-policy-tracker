@@ -113,7 +113,7 @@ def test_every_origin_errors_exact_basket_and_no_look_ahead():
     P["y"] = 0.7 * P["USD"] + 0.3 * P["EUR"]
     good = pd.DataFrame({"USD": [0.7], "EUR": [0.3]}, index=[idx[20]])
     e = B.every_origin_errors(P, good, horizons=(1, 4), ccys=["USD", "EUR"])
-    assert e.loc[1, "forecasts"] == 60 - 1 - 19                    # anchors 19..58: first anchor is week 19
+    assert e.loc[1, "weeks"] == 60 - 1 - 19                    # anchors 19..58: first anchor is week 19
     assert e["rmse_pct"].max() < 1e-10                             # exact basket: no error at any horizon
     # weights dated week 40 must not be used from anchors before week 39
     two = pd.DataFrame({"USD": [0.7, 0.0], "EUR": [0.3, 1.0]}, index=[idx[20], idx[40]])

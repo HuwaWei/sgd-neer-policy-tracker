@@ -38,11 +38,11 @@ MAS's print for $w$ is out of sample. MAS posts each print about 10 days after t
 
 | anchor | period | RMSE | MAE | max abs. error | bias |
 |---|---|---|---|---|---|
-| print for $w-1$ | 2009–2026, 935 weeks | 0.053% | 0.040% | 0.22% | −0.002% |
+| print for $w-1$ | 2009–2026, 934 weeks | 0.053% | 0.040% | 0.22% | −0.002% |
 | print for $w-1$ | 2024–2026, 152 weeks | 0.041% | 0.032% | 0.16% | −0.001% |
-| print for $w-2$ (real time) | 2009–2026, 935 weeks | 0.061% | 0.047% | 0.26% | −0.005% |
+| print for $w-2$ (real time) | 2009–2026, 934 weeks | 0.061% | 0.047% | 0.26% | −0.005% |
 | print for $w-2$ (real time) | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
-| print for $w-2$, weights as published (vintage) | 2009–2026, 935 weeks | 0.061% | 0.048% | 0.26% | −0.005% |
+| print for $w-2$, weights as published (vintage) | 2009–2026, 934 weeks | 0.061% | 0.048% | 0.26% | −0.005% |
 | print for $w-2$, weights as published (vintage) | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
 
 The last two rows are the as-of (vintage) check: each rolling fit counts only once the last print in its sample
@@ -50,7 +50,8 @@ has been published (week end + 10 days), so nothing is used before MAS posted it
 than 0.001pp. This is a nowcast, not a forecast: the weights come from earlier weeks, but the exchange rates are
 those of week $w$ itself. The daily series in the chart and the event study are retrospective: they anchor on the
 latest print as if it were known at the week's end, and the daily proxy before the first rolling fit (2 Jan 2009)
-uses back-filled weights (flagged `weights_backfilled`; no scored window includes those days).
+uses back-filled weights (flagged `weights_backfilled`). The check drops those days before scoring; that removes
+the week ending 2 Jan 2009 (only one in-force day left), which is why it scores 934 weeks against the basket's 935.
 
 That error is small next to a ±2% band: 0.06% is about 0.03 in pos_t units.
 
@@ -133,6 +134,12 @@ sample of two.
 cannot split expected from surprise moves. A tightening that was fully priced shows up as a small day-0 move.
 The samples are small (10–26 events), the windows overlap other news (the GFC, Covid), and pos_t uses the band
 estimated on the full sample, so it is ex post.
+
+**From the first rolling fit only** ([`event_study_by_stance_from_2009`](../output/tables/event_study_by_stance_from_2009.md)).
+The six decisions from 2006 to 2008 use weights back-filled from the first fit (2 Jan 2009), so they are not
+out of sample. Without them, slope-only easings average **+0.05% on the day (n=7) instead of −0.04%**; the sign
+flips, so that average is noise around zero, not evidence of a fall. Slope-only tightenings move from +0.20%
+to +0.18% (n=8) and re-centrings up from +0.75% to +0.71% (n=5); the tightening conclusions hold.
 
 ## Limitations
 
