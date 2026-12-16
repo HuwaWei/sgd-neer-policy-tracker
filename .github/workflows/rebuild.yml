@@ -88,14 +88,14 @@ jobs:
           make all PY=python > branch.log 2>&1 || (tail -80 branch.log; exit 1)
           (git status --porcelain && git diff --stat) > branch_changes.txt
           cat branch_changes.txt
-      - name: Collect
+      - name: Collect (printed to the log, base64)
         run: |
           mkdir -p /tmp/bundle/branch /tmp/bundle/base
           cp -r output data/mas_policy_decisions.csv /tmp/bundle/branch/
-          cp -r /tmp/base/output /tmp/base/data/mas_policy_decisions.csv /tmp/bundle/base/
-          cp base.log branch.log base_changes.txt branch_changes.txt /tmp/bundle/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rebuild
-          path: /tmp/bundle
-          retention-days: 3
+          cp -r /tmp/base/output/tables /tmp/bundle/base/
+          cp base_changes.txt branch_changes.txt /tmp/bundle/
+          tar -C /tmp/bundle -czf /tmp/bundle.tgz .
+          sha256sum /tmp/bundle.tgz
+          echo "BUNDLE-BEGIN"
+          base64 -w 100 /tmp/bundle.tgz
+          echo "BUNDLE-END"
