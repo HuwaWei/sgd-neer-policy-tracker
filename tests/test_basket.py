@@ -119,3 +119,12 @@ def test_every_origin_errors_exact_basket_and_no_look_ahead():
     two = pd.DataFrame({"USD": [0.7, 0.0], "EUR": [0.3, 1.0]}, index=[idx[20], idx[40]])
     a = B.every_origin_errors(P.iloc[:40], two, horizons=(1,), ccys=["USD", "EUR"])
     assert a.loc[1, "rmse_pct"] < 1e-10
+
+
+def test_last_incomplete_block_counts_each_horizon():
+    dates = pd.date_range("2006-01-06", periods=156 + 935, freq="W-FRI")
+    x = np.random.default_rng(9).normal(size=(len(dates), 3)).cumsum(axis=0) * 0.001
+    panel = pd.DataFrame(x, index=dates, columns=["USD", "EUR", "y"])
+    pred, _ = B.rolling_oos(panel, "changes", ccys=["USD", "EUR"])
+    stats = B.oos_summary(pred)
+    assert [stats[f"h{h}_n"] for h in (1, 2, 4, 13)] == [72, 72, 72, 71]
