@@ -1,4 +1,4 @@
-"""As-of (vintage) checks: nothing is used before MAS published it, and back-filled rows are never scored."""
+"""As-of (vintage) checks: assume a ten-day publication lag, and back-filled rows are never scored."""
 import pandas as pd
 import pytest
 
@@ -29,6 +29,6 @@ def test_proxy_check_reports_the_vintage_case():
         pytest.skip("run `make track OFFLINE=1` first")
     t = pd.read_csv(p)
     vint = t[t.iloc[:, 0].str.contains("vintage")]
-    real = t[t.iloc[:, 0].str.contains(r"real time\), 2009")]
+    real = t[t.iloc[:, 0].str.contains(r"assumed lag\), 2009")]
     assert len(vint) == 2
     assert abs(float(vint.iloc[0]["rmse_pct"]) - float(real.iloc[0]["rmse_pct"])) < 0.005
