@@ -81,7 +81,7 @@ estimate. It matters: the latest pos is +0.72 at 0.50pp but +0.23 at 0.60pp, abo
 the ceiling. The tracker reports this sensitivity next to every reading
 ([`tracker_delta_sensitivity`](../output/tables/tracker_delta_sensitivity.md)).
 
-The uncertainty bands therefore draw $\delta$ from 0.45–0.65pp. The implied current slope is **1.25% p.a.**
+For a wider stress test, the uncertainty bands also include values outside the central range. They draw $\delta$ from 0.45–0.65pp. The implied current slope is **1.25% p.a.**
 (1.17–1.57% at the 10th–90th percentiles).
 
 ## Width
