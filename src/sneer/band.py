@@ -16,7 +16,10 @@ Slope path. MAS's own wording is mapped to a small set of parameters theta:
   * unqualified "increase"/"reduce" -> g jumps to a new free level (Apr 2004, Apr 2010, Oct 2011, Jan 2015)
   * "-" (unchanged)                -> g unchanged.
 m_t is then linear in theta and in the free levels, and is fitted by least squares to the weekly
-ln S$NEER: the identifying assumption is that the S$NEER's deviation from mid averages zero over the
+ln S$NEER, subject to the directions MAS stated: an unqualified increase (reduce) must raise (lower) the
+slope, a free re-centring must move the mid the stated way from the path it replaces, and "below prevailing"
+must sit below the prevailing level, each by at least MIN_MOVE (1bp). The identifying assumption is that
+the S$NEER's deviation from mid averages zero over the
 sample (it can sit in the upper or lower half for long spells; that is what pos_t measures).
 
 The model starts at the Jan 2002 re-centring (the first anchor). Weekly prints are evaluated at mid-week
@@ -26,11 +29,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from itertools import combinations
+
 import numpy as np
 import pandas as pd
 
 DAYS_PER_YEAR = 365.25
 START = pd.Timestamp("2002-01-02")
+MIN_MOVE = 0.0001        # smallest move (log units; 1bp) that counts as MAS's stated direction
 
 
 def _years(a: pd.Timestamp, b: pd.Timestamp) -> float:
@@ -44,6 +50,7 @@ class Structure:
     slope_regimes: list[tuple[pd.Timestamp, pd.Timestamp, np.ndarray]]  # (start, end, coef on theta)
     anchors: list[dict]                                   # re-centrings: date, level (None if free), kind
     width_regimes: list[tuple[pd.Timestamp, pd.Timestamp, str]] = field(default_factory=list)
+    slope_dirs: dict[str, float] = field(default_factory=dict)   # free slope level -> +1 increase / -1 reduce
 
 
 def build_structure(decisions: pd.DataFrame, end: pd.Timestamp) -> Structure:
@@ -57,6 +64,7 @@ def build_structure(decisions: pd.DataFrame, end: pd.Timestamp) -> Structure:
         return dict(d)
 
     current: dict[str, float] = {}            # symbolic slope: {param: coefficient}
+    slope_dirs: dict[str, float] = {}
     starts, coefs = [], []
     for _, r in dec.iterrows():
         sc, size = r["slope_change"], r["slope_size"]
@@ -71,6 +79,7 @@ def build_structure(decisions: pd.DataFrame, end: pd.Timestamp) -> Structure:
                 new = vec(current); new["delta"] = new.get("delta", 0.0) + 0.5 * sign
             else:                              # unqualified: a new free slope level
                 name = next(free_names); params.append(name); new = {name: 1.0}
+                slope_dirs[name] = sign
         if new is not None or not starts:
             current = new if new is not None else current
             starts.append(r["date"]); coefs.append(current)
@@ -103,7 +112,7 @@ def build_structure(decisions: pd.DataFrame, end: pd.Timestamp) -> Structure:
         elif r["width_change"] == "narrow":
             wr.append((wstart, r["date"], width)); width, wstart = "base", r["date"]
     wr.append((wstart, end + pd.Timedelta(days=1), width))
-    return Structure(params, regimes, anchors, wr)
+    return Structure(params, regimes, anchors, wr, slope_dirs)
 
 
 def slope_at(st: Structure, theta: np.ndarray, dates) -> np.ndarray:
@@ -157,22 +166,23 @@ class BandFit:
 
 def _with_levels(st: Structure, levels: list) -> Structure:
     anchors = [dict(a, level=(lv if a["level"] is not None else None)) for a, lv in zip(st.anchors, levels)]
-    return Structure(st.params, st.slope_regimes, anchors, st.width_regimes)
+    return Structure(st.params, st.slope_regimes, anchors, st.width_regimes, st.slope_dirs)
 
 
 def set_anchor_levels(st: Structure, sneer: pd.Series, daily: pd.DataFrame | None) -> Structure:
     """Observed mid at each 'prevailing level' re-centring: proxy on the last business day before it."""
     lns = np.log(sneer)
     for a in st.anchors:
-        if a["kind"] != "prevailing":
-            continue
         D = a["date"]
         src, lvl = "weekly print", lns.loc[:D - pd.Timedelta(days=1)].iloc[-1]
         if daily is not None:
             prev = daily.loc[:D - pd.Timedelta(days=1), "ln_proxy"]
             if len(prev) and (D - prev.index[-1]).days <= 5:
                 src, lvl = "daily proxy, day before", prev.iloc[-1]
-        a["level"], a["source"] = float(lvl), src
+        if a["kind"] == "prevailing":
+            a["level"], a["source"] = float(lvl), src
+        else:                       # free level: keep the prevailing level as the bound it is set against
+            a["prevailing"], a["prevailing_source"] = float(lvl), src
     return st
 
 
@@ -194,16 +204,93 @@ def fit_band(st: Structure, wk: pd.DataFrame, delta: float | None = None) -> Ban
     Z, seg, off = design(st, wk["t"])
     mask = (~wk["decision_week"]).values & (seg >= 0)
     y = wk["y"].values - off
-    theta = _solve(Z[mask], y[mask], delta)
+    A, b = direction_constraints(st, free_delta=delta is None)
+    theta = _solve(Z[mask], y[mask], delta, A, b)
     resid = pd.Series(wk["y"].values - (off + Z @ theta), index=wk.index)
     return BandFit(st, theta, resid, pd.Series(mask, index=wk.index))
 
 
-def _solve(Z: np.ndarray, y: np.ndarray, delta: float | None) -> np.ndarray:
-    if delta is None:
-        return np.linalg.lstsq(Z, y, rcond=None)[0]
-    rest = np.linalg.lstsq(Z[:, 1:], y - Z[:, 0] * delta, rcond=None)[0]
-    return np.r_[delta, rest]
+def direction_constraints(st: Structure, levels: list | None = None,
+                          free_delta: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """Linear inequalities A @ theta >= b for the directions MAS stated.
+
+    * an unqualified increase (reduce) raises (lowers) the slope from the regime before it;
+    * a free re-centring moves the mid the stated way from the mid path it replaces (the path from the
+      previous anchor, extended to the re-centring date);
+    * a "below prevailing" re-centring sits below the prevailing level (when that level is known);
+    * with a free step size, "slightly" is a positive step.
+    Each by at least MIN_MOVE. `levels` overrides the anchor levels (used in the bootstrap draws).
+    """
+    P = len(st.params)
+    eye = np.eye(P)
+    anchors = st.anchors if levels is None else _with_levels(st, levels).anchors
+    rows, rhs = [], []
+    prev = None
+    for _, _, c in st.slope_regimes:
+        for name, sign in st.slope_dirs.items():
+            if prev is not None and np.array_equal(c, eye[st.params.index(name)]):
+                rows.append(sign * (c - prev)); rhs.append(MIN_MOVE)
+        prev = c
+    for k, a in enumerate(anchors):
+        if a["level"] is not None or k == 0:
+            continue
+        old, D = anchors[k - 1], a["date"]
+        path = np.zeros(P)                     # mid path from the previous anchor, extended to D
+        for s, e, c in st.slope_regimes:
+            lo, hi = max(s, old["date"]), min(e, D)
+            if hi > lo:
+                path += c * _years(lo, hi)
+        if old["level"] is None:
+            path[st.params.index(old["free_param"])] += 1.0
+            base = 0.0
+        else:
+            base = old["level"]
+        sign = 1.0 if a["direction"] == "up" else -1.0
+        j = st.params.index(a["free_param"])
+        rows.append(sign * (eye[j] - path)); rhs.append(sign * base + MIN_MOVE)
+        if a["kind"] == "below_prevailing" and a.get("prevailing") is not None:
+            rows.append(-eye[j]); rhs.append(-(a["prevailing"] - MIN_MOVE))
+        elif a["kind"] == "above_prevailing" and a.get("prevailing") is not None:
+            rows.append(eye[j]); rhs.append(a["prevailing"] + MIN_MOVE)
+    if free_delta and "delta" in st.params:
+        rows.append(eye[st.params.index("delta")]); rhs.append(MIN_MOVE)
+    if not rows:
+        return np.zeros((0, P)), np.zeros(0)
+    return np.array(rows), np.array(rhs)
+
+
+def _solve(Z: np.ndarray, y: np.ndarray, delta: float | None,
+           A: np.ndarray | None = None, b: np.ndarray | None = None) -> np.ndarray:
+    """Least squares, subject to A @ theta >= b. With few constraints the exact solution is found by
+    trying every set of binding constraints (equality-constrained least squares via the KKT system) and
+    keeping the feasible one with the smallest sum of squares."""
+    if A is None or len(A) == 0:
+        A, b = np.zeros((0, Z.shape[1])), np.zeros(0)
+    if delta is not None:
+        y = y - Z[:, 0] * delta
+        b = b - A[:, 0] * delta
+        Z, A = Z[:, 1:], A[:, 1:]
+        keep = np.any(A != 0, axis=1)            # rows that only involved delta are now constants
+        A, b = A[keep], b[keep]
+    x = np.linalg.lstsq(Z, y, rcond=None)[0]
+    if len(A) and not np.all(A @ x >= b - 1e-12):
+        if len(A) > 12:
+            raise ValueError("Too many direction constraints for the exact search")
+        G, g, n = Z.T @ Z, Z.T @ y, Z.shape[1]
+        best = None
+        for k in range(1, len(A) + 1):
+            for S in combinations(range(len(A)), k):
+                E, f = A[list(S)], b[list(S)]
+                K = np.block([[G, E.T], [E, np.zeros((k, k))]])
+                xs = np.linalg.lstsq(K, np.r_[g, f], rcond=None)[0][:n]
+                if np.all(A @ xs >= b - 1e-10):
+                    sse = float(np.sum((Z @ xs - y) ** 2))
+                    if best is None or sse < best[0] - 1e-15:
+                        best = (sse, xs)
+        if best is None:
+            raise ValueError("MAS's stated directions cannot all be met")
+        x = best[1]
+    return x if delta is None else np.r_[delta, x]
 
 
 def free_trend_slopes(wk: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
@@ -261,7 +348,8 @@ def bootstrap(fit: BandFit, wk: pd.DataFrame, n: int = 1000, block: int = 26,
                 sd = anchor_sd_daily if a.get("source", "").startswith("daily") else anchor_sd_weekly
                 lv.append(a["level"] + rng.normal(0, sd))
         shift = np.array([(lv[k] - base_levels[k]) if lv[k] is not None else 0.0 for k in segm])
-        th = _solve(Zm, yhat + estar - offm - shift, rng.uniform(*delta_range))
+        A, b = direction_constraints(st, lv)
+        th = _solve(Zm, yhat + estar - offm - shift, rng.uniform(*delta_range), A, b)
         thetas.append(th); levels.append(lv); hws.append(rng.uniform(*hw_range))
     return {"theta": np.array(thetas), "levels": levels, "half_width": np.array(hws)}
 

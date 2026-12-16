@@ -65,7 +65,7 @@ def test_mid_path_hand_computed():
 def test_fit_recovers_parameters():
     st = BD.build_structure(DEC, END)
     st.anchors[0]["level"] = np.log(100.0)
-    theta = np.array([0.006, 0.02, np.log(101.0)])
+    theta = np.array([0.006, 0.02, np.log(106.0)])   # Apr-2006 re-centring up, above the old path (~104.9)
     fridays = pd.date_range("2002-01-11", END, freq="W-FRI")
     wk = pd.DataFrame({"t": fridays - pd.Timedelta(days=2)}, index=fridays)
     fit0 = BD.BandFit(st, theta, pd.Series(dtype=float), pd.Series(dtype=bool))
@@ -77,6 +77,44 @@ def test_fit_recovers_parameters():
     fixed = BD.fit_band(st, wk, delta=0.006)
     assert fixed.theta[0] == 0.006
     np.testing.assert_allclose(fixed.theta[1:], theta[1:], atol=5e-4)
+
+
+def _synthetic_weeks(st, theta):
+    fridays = pd.date_range("2002-01-11", END, freq="W-FRI")
+    wk = pd.DataFrame({"t": fridays - pd.Timedelta(days=2)}, index=fridays)
+    fit0 = BD.BandFit(st, theta, pd.Series(dtype=float), pd.Series(dtype=bool))
+    wk["y"] = fit0.mid(wk["t"]) + 0.002 * np.sin(np.arange(len(wk)))
+    wk["decision_week"] = False
+    return wk
+
+
+def test_direction_constraints_rows():
+    st = BD.build_structure(DEC, END)
+    st.anchors[0]["level"] = np.log(100.0)
+    st.anchors[1]["prevailing"] = np.log(107.0)
+    A, b = BD.direction_constraints(st)
+    # rows: Apr 2004 increase (lvl above the 0% before it), Apr 2006 re-centre up, Apr 2006 below prevailing
+    assert A.shape == (3, 3)
+    np.testing.assert_allclose(A[0], [0, 1, 0]); assert b[0] == pytest.approx(BD.MIN_MOVE)
+    assert A[1][2] == 1.0 and A[1][1] < 0 and A[1][0] < 0          # mid minus the old path
+    np.testing.assert_allclose(A[2], [0, 0, -1]); assert b[2] == pytest.approx(-(np.log(107.0) - BD.MIN_MOVE))
+    theta = np.array([0.006, 0.02, np.log(106.0)])
+    assert np.all(A @ theta >= b)                                    # the true values meet every direction
+
+
+def test_fit_keeps_mas_stated_directions():
+    """Data that pull the Apr 2006 mid below the old path: the plain fit would re-centre down although MAS
+    said up; the constrained fit stops at the old path plus 1bp."""
+    st = BD.build_structure(DEC, END)
+    st.anchors[0]["level"] = np.log(100.0)
+    wk = _synthetic_weeks(st, np.array([0.006, 0.02, np.log(103.0)]))   # old path ~104.9: a move down
+    A, b = BD.direction_constraints(st)
+    Z, seg, off = BD.design(st, wk["t"])
+    plain = BD._solve(Z, wk["y"].values - off, 0.006)
+    assert not np.all(A @ plain >= b - 1e-12)
+    fit = BD.fit_band(st, wk, delta=0.006)
+    assert np.all(A @ fit.theta >= b - 1e-10)
+    assert (A[1] @ fit.theta - b[1]) == pytest.approx(0.0, abs=1e-10)    # binding: exactly 1bp above the old path
 
 
 def test_position_formula_and_half_width_path():

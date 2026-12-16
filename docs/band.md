@@ -31,7 +31,14 @@ prevailing level", so that mid-point is a free parameter.
 | unqualified "increase" / "reduce" (Apr 2004, Apr 2010, Oct 2011, Jan 2015) | $g$ jumps to a new free level |
 | "–" (unchanged) | $g$ unchanged |
 
-With this mapping $m_t$ is linear in $\theta$, so it is fitted by least squares to the weekly $\ln S_t$. Each
+With this mapping $m_t$ is linear in $\theta$, so it is fitted by least squares to the weekly $\ln S_t$,
+subject to the directions MAS stated: each unqualified "increase" ("reduce") must raise (lower) the slope, the
+Apr 2011 re-centring must move the mid up from the path it replaces, and it must stay below the prevailing
+level, each by at least 1bp ([`direction_constraints`](../src/sneer/band.py)). Without these limits the plain
+fit had the Jan 2015 "reduce" raising the slope (1.61% to 1.63%) and the Apr 2011 "re-centre upwards" moving
+the mid down. With them, the Jan 2015 slope stops at 1bp below the one before it and the Apr 2011 mid at
+1bp above the old path. Agreement with MAS's wording (48/55), weeks outside the band and the latest position
+are unchanged. Each
 weekly print is timed at mid-week, since it is a Mon–Fri average, and weeks that contain a decision are left
 out of the fit. The model starts at the Jan 2002 re-centring.
 
@@ -45,8 +52,8 @@ out of the fit. The model starts at the Jan 2002 re-centring.
 
 Least squares assumes the S$NEER's deviation from the mid averages zero. MAS, however, often leaves the S$NEER
 in one half of the band for years: "upper half" appears in almost every statement since 2021. Least squares
-then tilts the mid toward the S$NEER, which here pushes $\delta$ up to 0.715pp. The choice matters: over
-Oct 2022 – Nov 2026 the mid-point moves by about 2% between $\delta = 0.5$ and $0.715$, which is a whole
+then tilts the mid toward the S$NEER, which here pushes $\delta$ up to 0.714pp. The choice matters: over
+Oct 2022 – Nov 2026 the mid-point moves by about 2% between $\delta = 0.5$ and $0.714$, which is a whole
 half-band.
 
 So $\delta$ is fixed at the market convention of **0.50pp**. Two kinds of evidence the fit does not use narrow
@@ -58,7 +65,7 @@ the range but **do not pin $\delta$ down** ([`band_delta_scan`](../output/tables
 | 0.45 | 48/55 | 5.4% | 0.96 |
 | **0.50** | **48/55** | **1.4%** | **0.72** |
 | 0.60 | 48/55 | 1.5% | 0.23 |
-| 0.715 (free least squares) | 44/55 | 1.5% | −0.32 |
+| 0.714 (free least squares) | 44/55 | 1.5% | −0.32 |
 
 1. **MAS's own description.** 51 of the 59 statements after Jan 2002 say where the S$NEER has been
    ("upper half", "close to the top", "slightly below the mid-point"), giving 55 labels. These were
@@ -70,13 +77,13 @@ the range but **do not pin $\delta$ down** ([`band_delta_scan`](../output/tables
    or the latest weeks is still a judgement, and no independent reader has checked the labels. Each is compared with the estimated pos_t over the period since
    the previous decision, or over the two weeks before the statement. Rules: upper means pos > 0, lower
    means pos < 0, top means pos > 0.5, and mid means |pos| < 0.5. Agreement falls once $\delta$ goes above
-   about 0.65pp. With the free least-squares $\delta$, the S$NEER would now be in the lower half; MAS says
+   0.65pp. With the free least-squares $\delta$, the S$NEER would now be in the lower half; MAS says
    "upper half" (Oct 2026 MPS).
 2. **Band consistency.** If $`\delta \le 0.45`$pp, the S$NEER spends 5–14% of weeks outside a ±2% band.
    MAS says it manages the S$NEER within the band, and at 0.50pp that share drops to 1.4%.
 
-Together the checks count clearly against $`\delta \le 0.45`$pp and more weakly against $`\delta \ge 0.65`$pp,
-where agreement slips from 48/55 to 47/55 (0.65pp), 45/55 (0.70pp) and 44/55 (0.80pp). They are informal checks
+Together the checks count clearly against $`\delta \le 0.45`$pp and more weakly against $`\delta \ge 0.70`$pp,
+where agreement slips from 48/55 to 45/55 (0.70pp) and 44/55 (0.80pp). They are informal checks
 on hand-coded labels, not statistical tests, so they narrow the range rather than rule values out. **Within
 0.50–0.60pp both are flat**
 (48/55 agreement, 1.4–1.5% of weeks outside), so choosing 0.50pp inside that range is a convention, not an
@@ -95,7 +102,7 @@ With the mid-point fixed, the spread of the S$NEER around it shows the band edge
 | Deviation from estimated mid (%) | min | 1st pct | 99th pct | max | outside ±2% |
 |---|---|---|---|---|---|
 | Base band, 1,165 weeks | −2.22 | −1.86 | +1.89 | +2.06 | 0.43% |
-| Wide band, Oct 2010 – Apr 2012, 75 weeks | −3.86 | −3.57 | +2.02 | +2.13 | 25% |
+| Wide band, Oct 2010 – Apr 2012, 75 weeks | −3.91 | −3.62 | +1.87 | +1.88 | 20% |
 
 In base-band periods the envelope matches the commonly cited **±2%**, which is used throughout. Two caveats
 apply. An envelope tends to understate the true edge, because MAS intervenes before the edge is reached
@@ -149,7 +156,7 @@ This matches MAS's own description in Oct 2026: "strengthened modestly within th
 
 ## Limitations
 
-* **2010–12 fits poorly.** The unqualified "increase" of Apr 2010 is estimated at about 5% p.a., which is
+* **2010–12 fits poorly.** The unqualified "increase" of Apr 2010 is estimated at about 4.2% p.a., which is
   implausibly steep. The S$NEER then falls up to 3.9% below the estimated mid in late 2011. In that period
   least squares chases a strong rally (Apr 2010 – Apr 2011) inside a short anchored segment. Treat 2010–12 as
   poorly identified.

@@ -5,7 +5,7 @@
 | 2008-04-10 | prevailing           | daily proxy, day before |          107.86 |
 | 2009-04-14 | prevailing           | daily proxy, day before |          107.30 |
 | 2010-04-14 | prevailing           | daily proxy, day before |          109.41 |
-| 2011-04-14 | below_prevailing     | free parameter          |          113.85 |
+| 2011-04-14 | below_prevailing     | free parameter          |          114.43 |
 | 2020-03-30 | prevailing           | daily proxy, day before |          124.85 |
 | 2022-04-14 | prevailing           | daily proxy, day before |          127.91 |
 | 2022-07-14 | prevailing           | daily proxy, day before |          130.34 |
