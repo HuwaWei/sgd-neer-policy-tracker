@@ -28,26 +28,26 @@ from .basket_report import INK, INK2, OUT_F, OUT_T, SERIES, _write, save
 
 # Next statement: MAS advance release calendar, read 8 Dec 2026 ("Quarterly NLT 29 Jan 2027").
 NEXT_MPS = {"date": "2027-01-29", "qualifier": "no later than", "source": "MAS advance release calendar"}
-PROXY_SD = 0.0007   # proxy error vs the next MAS print: ~ the 1-2 week OOS RMSE from Phase 2 (0.05-0.07%)
+PROXY_SD = 0.0007   # proxy error vs MAS's print: ~ the RMSE under monthly releases (0.073%, tracker_proxy_check)
 EVENT_WINDOW = (-10, 20)
 EVENT_START = "2006-02-01"
 
 
-def tracker_weights(ctx: dict, as_published: bool = False) -> pd.DataFrame:
+def tracker_weights(ctx: dict, as_published: bool = False, monthly: bool = False) -> pd.DataFrame:
     """Rolling weights, plus the latest 156-week fit.
 
     Retrospective (default): each rolling fit applies from the first week it forecasts, and the latest fit
     from the day after the last MAS week. A fit's sample ends with the print for the week before, which MAS
-    only posts about 10 days after that week ends, so the retrospective series uses each fit a few days
-    before it could have been known.
-    as_published=True simulates availability of the last training print (week end + C.PUB_LAG_DAYS)."""
+    only posts later, so the retrospective series uses each fit before it could have been known.
+    as_published=True simulates availability of the last training print: ten days after its week, or with the
+    rest of its calendar month if monthly=True (proxy.release_dates)."""
     P = ctx["panel"]
     W = ctx["rolling_weights"].copy()
     latest = B.fit(P.iloc[-156:], "changes", ccys=list(W.columns)).weights
     if as_published:
-        # fit dated week k uses prints up to week k-1 (Friday k-7 days), published 10 days after that
-        W.index = P.index[P.index.get_indexer(W.index) - 1] + pd.Timedelta(days=C.PUB_LAG_DAYS)
-        W.loc[P.index[-1] + pd.Timedelta(days=C.PUB_LAG_DAYS)] = latest
+        # a fit dated week k uses prints up to week k-1, so it counts from that print's release
+        W.index = proxy.release_dates(P.index[P.index.get_indexer(W.index) - 1], monthly)
+        W.loc[proxy.release_dates(P.index[-1:], monthly)[0]] = latest
     else:
         W.loc[P.index[-1] + pd.Timedelta(days=1)] = latest
     return W.sort_index()
@@ -130,11 +130,13 @@ def summary_table(daily: pd.DataFrame, sneer: pd.Series, slope_pct: float,
 
 
 def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
-                daily_lag2: pd.DataFrame | None = None, daily_vintage: pd.DataFrame | None = None) -> pd.DataFrame:
+                daily_lag2: pd.DataFrame | None = None, daily_vintage: pd.DataFrame | None = None,
+                daily_monthly: pd.DataFrame | None = None) -> pd.DataFrame:
     r"""Out-of-sample check of the daily proxy: the Mon-Fri mean of the daily proxy in week w against MAS's
     print for w, in % of the index. `daily` is anchored on the print for w-1 (weights fixed before w);
     `daily_lag2`, if given, on the print for w-2, under the assumed lag; `daily_vintage` is
-    the same with weights that count after a simulated ten-day publication lag.
+    the same with weights that count after a simulated ten-day publication lag; `daily_monthly` assumes MAS
+    releases each calendar month of prints together, for both the anchor and the weights.
     This is a nowcast: weights come from earlier weeks, the exchange rates are those of week w itself."""
     def errors(d):
         # score only days whose weights were in force: back-filled days (before the first fit, or before the
@@ -148,6 +150,8 @@ def proxy_check(daily: pd.DataFrame, sneer: pd.Series, start: str = "2009",
         cases.append(("anchored 2 weeks back (assumed lag)", errors(daily_lag2)))
     if daily_vintage is not None:
         cases.append(("anchored 2 weeks back, simulated vintage, ten-day lag", errors(daily_vintage)))
+    if daily_monthly is not None:
+        cases.append(("latest released print, simulated vintage, monthly releases", errors(daily_monthly)))
     rows = []
     for name, e in cases:
         for k, x in ((f"{start}-{e.index[-1]:%Y}", e), (f"2024-{e.index[-1]:%Y}", e.loc["2024":])):
@@ -224,7 +228,10 @@ def run(ctx: dict | None = None) -> dict:
                forward_to=(summary["next_mps"] or {}).get("date"), matched_fix=True)
     lag2 = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx), lag_weeks=2)
     vintage = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx, as_published=True), lag_weeks=2)
-    _write(proxy_check(daily, ctx["sneer"], daily_lag2=lag2, daily_vintage=vintage), "tracker_proxy_check", ".3f")
+    monthly = proxy.daily_proxy(ctx["fx"], ctx["sneer"], tracker_weights(ctx, as_published=True, monthly=True),
+                                monthly=True)
+    _write(proxy_check(daily, ctx["sneer"], daily_lag2=lag2, daily_vintage=vintage, daily_monthly=monthly),
+           "tracker_proxy_check", ".3f")
     paths, ev = event_study(ctx["fx"], ctx["dec"], tracker_weights(ctx), daily["pos_est"])
     _write(ev, "event_study_by_decision", ".2f")
     # Split by mechanism: a re-centring moves the band itself (an easing re-centred "at the prevailing level"

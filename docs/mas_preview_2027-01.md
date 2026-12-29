@@ -1,6 +1,6 @@
 # MAS January 2027 preview: why I expect a hold
 
-*Written 13 Dec 2026; last updated 17 Dec 2026. MAS's statement is due no later than 29 Jan 2027.*
+*Written 13 Dec 2026; call last reviewed 17 Dec 2026; data update added 30 Dec 2026. MAS's statement is due no later than 29 Jan 2027.*
 *Independent research for information only, not investment advice. The band is an ESTIMATE (see [band.md](band.md)).*
 
 ## The call
@@ -21,9 +21,21 @@ The USD/SGD levels hold every other basket currency fixed against the US dollar,
 one for one in opposite log directions ([`usdsgd.py`](../src/sneer/usdsgd.py)). If the US dollar strengthens against every other basket
 currency while the Singapore dollar holds its value against them, a 1% USD/SGD rise lowers the S$NEER by about 0.235% in log terms, given the fitted 23.5% USD weight. The edge estimates therefore change with the non-USD crosses. At a 0.65pp step the proxy is close to the mid-point (+0.02), with 1.96% to the ceiling. That assumption matches as many statement labels as the reference case.
 
+## Update, 30 December: November inflation came in higher
+
+Core inflation rose to **1.9%** year on year in November from 1.5% in October, above the 1.7% economists expected, and
+prices rose 0.3% on the month. Headline CPI was 2.3%, from 1.9%. Services inflation rose to 1.6% from 1.1%. MAS and
+METI now put 2026 core at about 1.7%, the middle of the earlier 1.5–2.0% range (23 Dec 2026).
+
+This undoes most of October's fall, which was my first argument for a hold. It does not reach the level that would
+change the call (above 2.0% and rising, below), and economists at OCBC and UOB still expected a hold after the release.
+RHB sees a possible tightening in the first half of 2027. **The 75% odds above were set before this release.** December
+core CPI, due in late January, matters more now.
+
 ## Why a hold
 
-- **Core inflation fell to 1.5% year on year in October**, from 2.0% in September. That is one month's print;
+- **Core inflation fell to 1.5% year on year in October**, from 2.0% in September. *(November reversed most of this:
+  see the update above.)* That was one month's print;
   MAS's 1.5–2.0% forecast is for the 2026 average, and forecasters' median for that average is now 1.7%
   (survey below), inside MAS's range. Headline CPI was 1.9%. Services and electricity & gas both pulled core down: airfares and
   healthcare costs rose more slowly, and electricity prices also rose more slowly (MAS and the Ministry of Energy, Trade and Industry, METI, 23 Nov 2026).
@@ -49,6 +61,17 @@ currency while the Singapore dollar holds its value against them, a 1% USD/SGD r
   current slope (1.25%), that is a "very slight" step of δ/2 = 0.25pp. A "slight" step (δ = 0.50pp) would
   take the slope to 1.75%. MAS does not publish the slope, so HSBC may start from a different estimate.
 
+## The ringgit and Bank Negara Malaysia
+
+- **Bank Negara Malaysia decides first.** Its next meeting ends on 21 January 2027, before MAS's deadline. It held the
+  Overnight Policy Rate at 2.75% on 5 November, and some houses, OCBC among them, expect 3.00%.
+- **The ringgit is one of the larger basket weights**, 10.1% on the latest fit (ESTIMATE). If the Singapore dollar falls
+  1% against the ringgit alone, the S$NEER falls by about 0.10%. That adds a fifth to the 0.50% of estimated room at
+  the reference step, and moves the USD/SGD ceiling from 1.2874 to about 1.2861 at unchanged USD/SGD.
+- **So a Bank Negara hike that lifts the ringgit gives MAS slightly more room, not less.** The effect is small next to the
+  gap between the 0.50pp and 0.60pp readings. For SGD/MYR itself the policy gap matters more than the band: MAS sets a
+  path for the basket, while Bank Negara sets an interest rate, so the two can tighten at different times.
+
 ## What each outcome means for the S\$
 
 - **Hold.** The average decision-day basket move on holds was −0.05% across 26 cases in the [event study](tracker.md). Cross rates, new information and a rising mid-point could still move USD/SGD.
@@ -56,7 +79,7 @@ currency while the Singapore dollar holds its value against them, a 1% USD/SGD r
 
 ## What would make me wrong
 
-- November or December core CPI (due late December and late January) back above 2.0% and rising.
+- November or December core CPI back above 2.0% and rising. November was 1.9%. December is due in late January.
 - Persistent pressure near the estimated ceiling alongside renewed inflation. At the 8 December crosses, the ceiling maps to about **1.2874**, or **1.2748** at a 0.60pp step. An approach to an estimated edge could prompt intervention or a policy review. It does not require re-centring.
 
 ## How to reproduce
@@ -66,6 +89,9 @@ Run `make snapshot` in a fresh checkout as described in the [README](../README.m
 **Sources.**
 - MAS, [Monetary Policy Statement, 14 Oct 2026](https://www.mas.gov.sg/news/monetary-policy-statements/2026/mas-monetary-policy-statement-14oct26), and earlier 2026 statements listed in [`mas_policy_decisions.csv`](../data/mas_policy_decisions.csv).
 - MAS and METI, [Consumer Price Developments in October 2026](https://www.mas.gov.sg/news/consumer-price-developments/2026/consumer-price-developments-in-october-2026) (23 Nov 2026).
+- MAS and METI, [Consumer Price Developments in November 2026](https://www.mas.gov.sg/news/consumer-price-developments/2026/consumer-price-developments-in-november-2026) (23 Dec 2026).
+- Business Times via Longbridge, [economists on the November data](https://longbridge.com/news/309584596) (23 Dec 2026, secondary report).
+- BNM, [Monetary Policy Statement, 5 Nov 2026](https://www.bnm.gov.my/-/monetary-policy-statement-05112026), including the 2027 meeting dates.
 - METI via SingStat, [Performance of the Singapore economy, 3Q 2026](https://www.singstat.gov.sg/news/performance-of-singapore-economy-3q2026) (24 Nov 2026).
 - MAS, [Survey of Professional Forecasters, December 2026](https://www.mas.gov.sg/-/media/mas-media-library/monetary-policy/mas-survey-of-professional-forecasters/2026/survey-writeup-dec-2026-web.pdf).
 - MAS, [Advance Release Calendar](https://www.mas.gov.sg/monetary-policy/advance-release-calendar) (January 2027 statement "NLT 29 Jan 2027").

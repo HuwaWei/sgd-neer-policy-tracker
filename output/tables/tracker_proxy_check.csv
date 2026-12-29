@@ -5,3 +5,5 @@ case,rmse_pct,mae_pct,max_abs_pct,bias_pct
 "anchored 2 weeks back (assumed lag), 2024-2026 (152 weeks)",0.048244,0.036969,0.173832,-0.002571
 "anchored 2 weeks back, simulated vintage, ten-day lag, 2009-2026 (934 weeks)",0.061379,0.047529,0.259767,-0.004848
 "anchored 2 weeks back, simulated vintage, ten-day lag, 2024-2026 (152 weeks)",0.048285,0.036996,0.173832,-0.002571
+"latest released print, simulated vintage, monthly releases, 2009-2026 (934 weeks)",0.072933,0.055701,0.327321,-0.006888
+"latest released print, simulated vintage, monthly releases, 2024-2026 (152 weeks)",0.053445,0.040455,0.164237,-0.007642

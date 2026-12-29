@@ -35,8 +35,12 @@ def build() -> dict:
     P = B.weekly_panel(fx, sneer)
     if len(P) < 157 or not (P.index.to_series().diff().dropna() == pd.Timedelta(days=7)).all():
         raise ValueError("Incomplete weekly panel. Check cached FX and MAS prints.")
-    if P.index[-1] != sneer.index[-1] or (fx.index[-1] - sneer.index[-1]).days > 17:
-        raise ValueError("Inconsistent FX and weekly cutoffs. Refresh both series.")
+    if P.index[-1] != sneer.index[-1]:
+        raise ValueError("FX fixes do not cover the last S$NEER week. Refresh the FX files.")
+    age = (fx.index[-1] - sneer.index[-1]).days
+    if age > C.MAX_PRINT_AGE_DAYS:     # MAS releases a month of weekly prints together, so several weeks is normal
+        raise ValueError(f"The last S$NEER print is {age} days older than the last FX fix "
+                         f"(limit {C.MAX_PRINT_AGE_DAYS}). Refresh the S$NEER feed.")
     _, W = B.rolling_oos(P, "changes")
     daily = proxy.daily_proxy(fx, sneer, W)
     end = max(sneer.index[-1], fx.index[-1])

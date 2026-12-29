@@ -1,7 +1,8 @@
 # Daily tracker
 
-MAS publishes the S$NEER once a week, as a **weekly average** (Mon–Fri, week ending Friday), with a publication lag.
-The simulation assumes ten calendar days from Friday to release. The tracker fills the gap with a daily proxy built from MAS's own noon fixes, and places it in
+MAS publishes the S$NEER as a **weekly average** (Mon–Fri, week ending Friday), with a publication lag and no release
+calendar. I test two assumptions: each print appears ten calendar days after its Friday, or MAS releases a month of
+prints together. The tracker fills the gap with a daily proxy built from MAS's own noon fixes, and places it in
 the estimated band from [band.md](band.md). **The mid-point, band edges, slope and position are ESTIMATES.**
 
 For the first run use `make snapshot` for the 8 December study or `make download` for a new vintage. With an existing cache:
@@ -32,8 +33,12 @@ over a week it estimates that week's print. The weights $w_{i,d}$ are the rollin
 
 **Check against MAS prints** ([`tracker_proxy_check`](../output/tables/tracker_proxy_check.md)). The Mon–Fri mean
 of the daily proxy for week $w$ uses only an earlier print and weights fixed beforehand, so comparing it with
-MAS's print for $w$ is out of sample. MAS posts each print about 10 days after the week ends (the week ending
-27 Nov 2026 appeared on 7 Dec), so in real time the anchor is usually the print for $w-2$, not $w-1$:
+MAS's print for $w$ is out of sample. In real time the anchor is older than $w-1$. The week ending 27 Nov 2026 appeared on 7 Dec, ten days
+later, and a ten-day lag for every week makes the anchor the print for $w-2$. The evidence points to monthly
+releases instead: on 30 Dec 2026 the feed still ended on 27 Nov, all its values carried the same update date
+(7 Dec), and [UOB (15 Apr 2021)](https://www.uob.com.sg/web-resources/uobgroup/pdf/research/MN_210415B.pdf) says MAS
+publishes the index at the beginning of each month. The last two rows assume that each calendar month's prints
+appear together ten days after its last Friday:
 
 | anchor | period | RMSE | MAE | max abs. error | bias |
 |---|---|---|---|---|---|
@@ -43,15 +48,19 @@ MAS's print for $w$ is out of sample. MAS posts each print about 10 days after t
 | print for $w-2$ (assumed lag) | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
 | print for $w-2$, simulated vintage, ten-day lag | 2009–2026, 934 weeks | 0.061% | 0.048% | 0.26% | −0.005% |
 | print for $w-2$, simulated vintage, ten-day lag | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
+| latest released print, simulated vintage, monthly releases | 2009–2026, 934 weeks | 0.073% | 0.056% | 0.33% | −0.007% |
+| latest released print, simulated vintage, monthly releases | 2024–2026, 152 weeks | 0.053% | 0.040% | 0.16% | −0.008% |
 
-The last two rows simulate publication ten calendar days after each Friday. Actual release times may vary. This check cannot establish what a dealer knew on every date. It changes the RMSE by less
-than 0.001pp. This is a nowcast, not a forecast: the weights come from earlier weeks, but the exchange rates are
+The simulated vintages also use only weights fitted on released prints. With a ten-day lag that changes the RMSE by
+less than 0.001pp. Under monthly releases the anchor is about 24 days old on average, and moving the release between
+7 and 14 days after the last Friday gives 0.070–0.078%. Actual release times may vary, so this check cannot establish
+what a dealer knew on every date. This is a nowcast, not a forecast: the weights come from earlier weeks, but the exchange rates are
 those of week $w$ itself. The daily series in the chart and the event study are retrospective: they anchor on the
 latest print as if it were known at the week's end, and the daily proxy before the first rolling fit (2 Jan 2009)
 uses back-filled weights (flagged `weights_backfilled`). The check drops those days before scoring; that removes
 the week ending 2 Jan 2009 (at most one eligible day), which is why it scores 934 weeks against the basket's 935.
 
-That error is small next to a ±2% band: 0.06% is about 0.03 in pos_t units.
+That error is small next to a ±2% band: 0.07% is about 0.04 in pos_t units.
 
 ## Daily position in the band
 
@@ -63,8 +72,8 @@ with $m_d$ the estimated mid-point extended day by day at the current estimated 
 unchanged since the last statement (14 Oct 2026); an off-cycle move would break it.
 
 The 80% range combines the 1,000 band draws from [band.md](band.md) (step size, slope and level re-estimation,
-anchor error, half-width) with a proxy error drawn once per simulated path, independently of the band parameters, $`\varepsilon \sim N(0, 0.07\%^2)`$. The 0.07% is a little
-above the measured RMSE because the latest day can be up to two weeks past its anchor print. The band draws
+anchor error, half-width) with a proxy error drawn once per simulated path, independently of the band parameters, $`\varepsilon \sim N(0, 0.07\%^2)`$. The 0.07% is close to
+the 0.073% measured under monthly releases, when the latest day can be up to about seven weeks past its anchor print. The band draws
 dominate: the 80% range is about 0.8 wide, against about 0.09 from the proxy error alone.
 
 ## Reading on 8 December 2026
@@ -139,7 +148,7 @@ to +0.18% (n=8) and re-centrings up from +0.75% to +0.71% (n=5); the tightening 
 ## Limitations
 
 * **Proxy, not the index.** MAS's basket and weights are confidential. The proxy is an estimate with about
-  0.05% weekly error; the next MAS print replaces it.
+  0.05–0.07% weekly error; the next MAS print replaces it.
 * **Unchanged policy.** The daily mid assumes no change since the last statement. An off-cycle move (as in
   Jan 2015, Jan and Jul 2022) invalidates the band until the next statement is parsed.
 * **Noon fixes.** MAS's daily rates are around noon SGT, so an afternoon move shows up the next day.

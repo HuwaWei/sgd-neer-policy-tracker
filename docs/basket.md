@@ -77,15 +77,16 @@ Every week as origin, rolling weekly-changes basket
 | 4 weeks | 932 | 0.076% | 0.31% |
 | 13 weeks | 923 | 0.126% | 0.53% |
 
-The 2-week line approximates the publication lag. MAS posts each weekly print about 10 days after the
-week ends (the week ending 27 Nov 2026 appeared on 7 Dec), so the latest print is usually two weeks old.
+The 2-week line approximates a ten-day publication lag: the week ending 27 Nov 2026 appeared on 7 Dec. MAS seems
+to release a month of weekly prints together, so the latest print can be older than that. The
+[daily check](tracker.md) measures both cases.
 
 ![weights](../output/figures/basket_weights.png)
 
 What the numbers say:
 
-* The statistical basket tracks the S$NEER out of sample to about 0.05% a week (0.06% at the assumed
-  two-week lag), and about 0.13% with a 13-week-old anchor. Trade weights alone give errors nearly twice as large (0.092% against 0.050% with a one-week anchor). The specified goods-trade benchmark fits worse. The comparison cannot identify the actual weighting rule. MAS has said it also weighs trade competition; services
+* The statistical basket tracks the S$NEER out of sample to about 0.05% a week (0.06% at a
+  two-week lag, 0.07% under monthly releases), and about 0.13% with a 13-week-old anchor. Trade weights alone give errors nearly twice as large (0.092% against 0.050% with a one-week anchor). The specified goods-trade benchmark fits worse. The comparison cannot identify the actual weighting rule. MAS has said it also weighs trade competition; services
   are missing from goods trade; and the trade data are gross, re-exports included.
 * **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade with the markets grouped under the 14 currencies (shares renormalised over
   the basket), mainly electronics, but its estimated weight is 2.5–4.6% depending on the fit. The fit gives more weight than trade does to EUR, JPY, AUD and GBP,

@@ -13,13 +13,19 @@ table and chart.
 > recommendation or an offer to trade. MAS does not publish its basket or band, and nothing here is endorsed
 > by MAS. Figures are as of the dates shown and the research notes remain dated. A refresh changes the generated files only.
 
-## Reading the evidence
+## What I found
 
-[January policy preview](docs/mas_preview_2027-01.md) · [Weekly error checks](output/tables/tracker_proxy_check.csv) · [Slope sensitivity](output/tables/tracker_delta_sensitivity.csv)
+* **The basket can be tracked closely.** A 14-currency proxy reproduces MAS's weekly index with a root mean squared
+  error of 0.061% over 934 weeks, if each print is released ten days after its week. If MAS releases a month of
+  prints together, which is what its feed suggests, the error is 0.073%. Both use the same week's exchange rates, so
+  this is a nowcast, not a forecast.
+* **The band is much less certain.** On 8 December the estimated room to the ceiling was 0.50% if MAS's "slight" step
+  is 0.50 percentage points a year, 1.48% at 0.60pp and 1.96% at 0.65pp. All three fit MAS's wording equally well.
+  I would not position for a reversal on the first reading alone.
+* **The model agrees with 48 of 55 MAS descriptions** of where the S$NEER was, hand-coded from 51 statements. Those
+  descriptions also helped choose the step range, so this is an in-sample check.
 
-The 14-currency proxy estimates the index. Inferring the policy band is a separate problem. A low error against MAS’s weekly index cannot establish the location of an unpublished ceiling. The simulated ten-day publication lag gives 0.061% weekly root mean squared error over 934 weeks using same-week FX observations. This is a nowcast. The model agrees with 48 of 55 hand-coded descriptions from 51 MAS statements. Those descriptions helped select the slope range, so this is an in-sample consistency check.
-
-On 8 December the estimated room to the ceiling was 0.50% under a 0.50 percentage point slope step, 1.48% at 0.60pp and 1.96% at 0.65pp. I would be cautious about treating the first reading alone as a reason to position for a reversal.
+Go to: [January policy preview](docs/mas_preview_2027-01.md) · [Weekly error checks](output/tables/tracker_proxy_check.csv) · [Slope sensitivity](output/tables/tracker_delta_sensitivity.csv)
 
 ## Dated study (8 Dec 2026)
 
@@ -42,9 +48,10 @@ At 0.65pp, estimated position is just +0.02, close to the mid-point. All three a
 
 Using the **same noon fix** as the proxy on 8 December and holding the other currencies fixed against USD, the estimated S$NEER ceiling, centre and floor map to **1.2874, 1.3134 and 1.3399** at the reference 0.50pp step. At 0.60pp they are **1.2748, 1.3006 and 1.3269**. If USD alone strengthens while SGD stays fixed against all non-USD currencies, S$NEER falls by about 23.5% of the USD/SGD log rise. [These levels](output/tables/band_usdsgd.md) change with cross rates.
 
-**Call for MAS's January 2027 statement: hold, about 75% (my judgement).** Core inflation fell to 1.5% in
-October, MAS tightened twice earlier in 2026, and the reference estimate puts the S$NEER in the upper half. The case
-against is 6% growth and MAS's expected pick-up in core in Q1 2027. In MAS's December 2026 survey of professional
+**Call for MAS's January 2027 statement: hold, about 75% (my judgement, 17 December).** MAS tightened twice earlier in
+2026, and the reference estimate puts the S$NEER in the upper half. The case against is 6% growth and MAS's expected
+pick-up in core in Q1 2027. *Update, 30 December:* core inflation rose to 1.9% in November from 1.5% in October, which
+weakens the case for a hold but is below the 2.0% that would change my view. The odds predate that release. In MAS's December 2026 survey of professional
 forecasters, 89.5% expect no change and 10.5% a steeper slope. Full preview, with what would make me
 wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
 
@@ -54,7 +61,8 @@ wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
 (Jan 2009 – Nov 2026). Taking every week in turn, anchored on the last MAS print, the error is
 **0.053% with a one-week-old anchor (935 weeks) and 0.061% with a two-week-old anchor**. The second estimate covers 934 weeks.
 With a simulated ten-day publication lag on the weekly prints used to fit weights, the two-week error
-still rounds to 0.061%. The calculation uses the same week’s exchange rates to nowcast the index.
+still rounds to 0.061%. With a month of prints released together, the anchor is on average about 24 days old and the
+error is **0.073%**. The calculation uses the same week’s exchange rates to nowcast the index.
 The last of the 72 estimation blocks has only 12 weeks. This leaves 72 observations at week 1 and
 71 at week 13.
 
@@ -88,7 +96,7 @@ consensus data, so expected and surprise moves cannot be separated. ([tracker.md
 
 ## Methodology
 
-**Data alignment.** MAS's S$NEER $S_t$ is the **average for the week ending Friday** $t$. The simulated vintage assumes release ten calendar days later.
+**Data alignment.** MAS's S$NEER $S_t$ is the **average for the week ending Friday** $t$. MAS gives no release calendar for it, so the simulated vintages assume one: ten calendar days after each week, or a month of prints together.
 Bilateral rates $e_{i,d}$ (units of currency $i$ per S\$, so a rise is SGD appreciation) are
 MAS's daily noon fixes. Each weekly regressor is the Mon–Fri mean of $\ln e_{i,d}$, never a Friday spot rate.
 
@@ -126,8 +134,8 @@ relative to that week's average:
 \ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\big(\ln e_{i,d} - \bar\ell_{i,w^*}\big).
 ```
 
-Out of sample, its weekly mean misses MAS's next print by 0.053% RMSE (2009–2026), or 0.061% when anchored
-two prints back under the assumed publication lag.
+Out of sample, its weekly mean misses MAS's next print by 0.053% RMSE (2009–2026), 0.061% when anchored
+two prints back under the ten-day lag, or 0.073% under monthly releases.
 
 **Rates.** Interest parity against the basket gives $i^{SGD} - i^{USD} \approx -g + (i^{*} - i^{USD}) + \rho$.
 Covered parity gives $`r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d`$ from US\$/S\$ swap points.
@@ -152,6 +160,8 @@ Covered parity gives $`r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d`$ 
 
 ## How to run
 
+Tested with Python 3.13. Package versions are pinned in `requirements.txt`.
+
 ```bash
 python3 -m pip install -r requirements.txt
 make test
@@ -161,13 +171,13 @@ make track OFFLINE=1     # repeat with the cached files
 
 `make snapshot` retrieves the missing FX inputs from the MAS Financial Database, trims 2026 at 8 December and checks the dated manifest. For the separate swap check it reuses the [archived estimates](data/cip_estimates_2026-12-04.csv) if the raw private archive is absent. The latest-ten feed cannot recover historical quotes. The dated weekly print ends 27 November and the complete monthly sample ends November. The analysis is a historical snapshot.
 
-For a new vintage use a separate checkout. Run `make download` once, then `make all` to test and rebuild. Use `make track` for subsequent updates. These depend on the live MAS, SingStat and New York Fed services. They update the raw cache and manifest. If a source is unavailable, retry the full update before using the results. The hand-coded wording and research notes have to be reviewed separately when new statements arrive. The tracker regenerates the [tables](output/tables) and [charts](output/figures), including the aligned USD/SGD translation. Pass `PY=path/to/python` to select an interpreter.
+For a new vintage use a separate checkout. Run `make download` once, then `make all` to test and rebuild. Use `make track` for subsequent updates. These depend on the live MAS, SingStat and New York Fed services. They update the raw cache and manifest. If a source is unavailable, retry the full update before using the results. MAS appears to add S$NEER prints about once a month, so a live reading often rests on a print several weeks old. The hand-coded wording and research notes have to be reviewed separately when new statements arrive. The tracker regenerates the [tables](output/tables) and [charts](output/figures), including the aligned USD/SGD translation. Pass `PY=path/to/python` to select an interpreter.
 
 ## Data
 
 | Series | Source | Frequency | Coverage |
 |---|---|---|---|
-| S$NEER index (Jan 1999 = 100) | [MAS statistics](https://www.mas.gov.sg/statistics/exchange-rates/s$neer) | weekly **average**, week ending Friday | Jan 1999 – latest |
+| S$NEER index (Jan 1999 = 100) | [MAS statistics](https://www.mas.gov.sg/statistics/exchange-rates/s$neer) | weekly **average**, week ending Friday, apparently released monthly | Jan 1999 – latest |
 | SGD bilateral rates, 21 currencies | [MAS Financial Database](https://eservices.mas.gov.sg/Statistics/msb/ExchangeRates.aspx) | daily, interbank mid around noon SGT | 2003 – latest (INR from 2006; CAD, QAR, SAR, AED, VND from 2008) |
 | Policy decisions (slope, width, centre) | [MAS past monetary policy decisions](https://www.mas.gov.sg/monetary-policy/past-monetary-policy-decisions) | per statement | Feb 2001 – latest → [`data/mas_policy_decisions.csv`](data/mas_policy_decisions.csv) |
 | Band-position wording | MAS Monetary Policy Statements, hand-coded | per statement | 2002 – latest → [`data/mas_band_position_statements.csv`](data/mas_band_position_statements.csv) |
@@ -191,6 +201,7 @@ dates, from MAS's published statements.
 ```
 src/sneer/      download, parse, basket, band, proxy, tracker, rates, usdsgd (+ *_report.py for tables and charts)
 docs/           basket.md, band.md, tracker.md, rates.md: full methodology, results and limitations
+                mas_preview_2027-01.md: the January 2027 policy call
 data/           raw downloads + manifest, MAS decision history, hand-coded band-position wording
 output/         tables (md/csv/json) and figures, generated by `make all` including USD/SGD estimates
 tests/          pytest, including hand-checked toy examples

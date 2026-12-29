@@ -24,9 +24,15 @@ MAS_SNEER_API = "https://www.mas.gov.sg/api/v1/MAS/chart/rev/sneer"
 # Bilateral SGD rates: MAS Financial Database (Monthly Statistical Bulletin), daily,
 # S$ per unit (EUR, GBP, USD) or per 100 units (all others), interbank mid around noon SGT.
 MAS_FX_FORM = "https://eservices.mas.gov.sg/Statistics/msb/ExchangeRates.aspx"
-# MAS posts each weekly S$NEER print about 10 days after the week ends (the week ending Fri 27 Nov 2026
-# appeared on Mon 7 Dec 2026). Used for the as-of (vintage) check: a print for week w counts only from w + 10 days.
+# Publication lag. MAS gives no release calendar for the weekly S$NEER, so the as-of (vintage) checks assume one.
+# (a) Weekly: a print for week w counts from w + PUB_LAG_DAYS (week ending Fri 27 Nov 2026, appeared Mon 7 Dec).
+# (b) Monthly: every print of a calendar month counts from that month's last Friday + MONTHLY_LAG_DAYS. The evidence
+#     favours (b): on 30 Dec 2026 the feed still ended on 27 Nov with one update date (7 Dec) for all weeks, and UOB
+#     (15 Apr 2021) says MAS publishes the weekly averages at the beginning of each month.
 PUB_LAG_DAYS = 10
+MONTHLY_LAG_DAYS = 10
+# Oldest the last print can be under monthly releases: 35 days between last Fridays + 14 days to release, less one.
+MAX_PRINT_AGE_DAYS = 48
 
 MAS_FX_FIRST_YEAR = 2003  # first year requested; daily coverage per currency is checked on parse
 
