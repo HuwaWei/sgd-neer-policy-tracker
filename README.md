@@ -2,8 +2,8 @@
 
 [![tests](https://github.com/HuwaWei/sgd-neer-policy-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/HuwaWei/sgd-neer-policy-tracker/actions/workflows/tests.yml)
 
-MAS steers the trade-weighted Singapore dollar (S$NEER) inside a band whose slope, width and centre it does
-not publish. This project estimates a proxy for the basket from MAS's own data, estimates the band from MAS's policy
+The Monetary Authority of Singapore (MAS) steers the trade-weighted Singapore dollar (S$NEER) inside a band whose
+slope, width and centre it does not publish. This project estimates a proxy for the basket from MAS's own data, estimates the band from MAS's policy
 wording, and tracks daily where the S$NEER sits in it.
 
 **Everything about the band (mid-point, edges, slope, position) is an ESTIMATE**, labelled as such in every
@@ -92,7 +92,7 @@ easings barely move it on the day (−0.04%, n=8; +0.05%, n=7, counting only dec
 fit in 2009), and holds barely move it. Samples are small and there is no
 consensus data, so expected and surprise moves cannot be separated. ([tracker.md](docs/tracker.md))
 
-**4. Rates.** For nine matched observations from 23 November to 4 December, the three-month SGD proxy averaged 1.56% assuming a flat USD rate at overnight SOFR. Overnight SORA averaged 1.50%. Over 251 months the estimated slope coefficient for SORA minus EFFR was −0.12 (calendar-month HAC standard error 0.17). With EFFR at least 0.5%, the estimate was −0.43 (0.19). This comparison is exploratory because I selected the cutoff after inspecting the data. [Rates analysis](docs/rates.md)
+**4. Rates.** For nine matched observations from 23 November to 4 December, the three-month SGD proxy averaged 1.56% assuming a flat USD rate at overnight SOFR (the US secured overnight rate). Overnight SORA averaged 1.50%. Over 251 months the estimated slope coefficient for SORA minus EFFR (the effective federal funds rate) was −0.12 (calendar-month HAC, or autocorrelation-robust, standard error 0.17). With EFFR at least 0.5%, the estimate was −0.43 (0.19). This comparison is exploratory because I selected the cutoff after inspecting the data. [Rates analysis](docs/rates.md)
 
 ## Methodology
 

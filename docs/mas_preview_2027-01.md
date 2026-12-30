@@ -10,12 +10,15 @@ slight slope increase. Those odds are my judgement, not a model output.
 
 | | Level on 8 Dec 2026 (ESTIMATE) |
 |---|---|
-| S$NEER proxy | 142.21 (tracker summary date) |
+| S$NEER proxy (trade-weighted Singapore dollar index) | 142.21 (tracker summary date) |
 | Position in band | +0.75 at the central 0.50pp step size (+0.26 at 0.60pp) |
 | Room to the ceiling | 0.50% (1.48% at 0.60pp) |
 | USD/SGD at the ceiling / mid / floor | **1.2874 / 1.3134 / 1.3399** (0.60pp: 1.2748 / 1.3006 / 1.3269) |
 | Same edges on 29 Jan 2027, same cross rates | 1.2851 / 1.3110 / 1.3375 (0.60pp: 1.2721 / 1.2978 / 1.3240) |
 | USD/SGD input, 8 Dec | MAS noon fix, aligned with the basket |
+
+Position runs from −1 at the floor to +1 at the ceiling. The step size is how much a "slight" MAS change adds to the band's
+yearly slope. MAS does not publish it, so both 0.50pp and 0.60pp are shown.
 
 The USD/SGD levels hold every other basket currency fixed against the US dollar, so the S$NEER and USD/SGD move
 one for one in opposite log directions ([`usdsgd.py`](../src/sneer/usdsgd.py)). If the US dollar strengthens against every other basket
