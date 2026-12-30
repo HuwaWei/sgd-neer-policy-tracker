@@ -24,7 +24,7 @@ currency while the Singapore dollar holds its value against them, a 1% USD/SGD r
 ## Update, 30 December: November inflation came in higher
 
 Core inflation rose to **1.9%** year on year in November from 1.5% in October, above the 1.7% economists expected, and
-prices rose 0.3% on the month. Headline CPI was 2.3%, from 1.9%. Services inflation rose to 1.6% from 1.1%. MAS and
+core prices rose 0.3% on the month. Headline CPI was 2.3%, from 1.9%. Services inflation rose to 1.6% from 1.1%. MAS and
 METI now expect core to average 1.7% in 2026, inside their earlier 1.5–2.0% range (23 Dec 2026).
 
 This undoes most of October's fall, which was my first argument for a hold. It does not reach the level that would
