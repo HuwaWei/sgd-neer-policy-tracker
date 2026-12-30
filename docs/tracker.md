@@ -46,7 +46,7 @@ appear together ten days after its last Friday:
 | print for $w-1$ | 2024–2026, 152 weeks | 0.041% | 0.032% | 0.16% | −0.001% |
 | print for $w-2$ (assumed lag) | 2009–2026, 934 weeks | 0.061% | 0.047% | 0.26% | −0.005% |
 | print for $w-2$ (assumed lag) | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
-| print for $w-2$, simulated vintage, ten-day lag | 2009–2026, 934 weeks | 0.061% | 0.048% | 0.26% | −0.005% |
+| **print for $w-2$, simulated vintage, ten-day lag (headline)** | **2009–2026, 934 weeks** | **0.061%** | 0.048% | 0.26% | −0.005% |
 | print for $w-2$, simulated vintage, ten-day lag | 2024–2026, 152 weeks | 0.048% | 0.037% | 0.17% | −0.003% |
 | latest released print, simulated vintage, monthly releases | 2009–2026, 934 weeks | 0.073% | 0.056% | 0.33% | −0.007% |
 | latest released print, simulated vintage, monthly releases | 2024–2026, 152 weeks | 0.053% | 0.040% | 0.16% | −0.008% |

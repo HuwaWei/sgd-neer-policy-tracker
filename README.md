@@ -15,15 +15,18 @@ table and chart.
 
 ## What I found
 
-* **The basket can be tracked closely.** A 14-currency proxy reproduces MAS's weekly index with a root mean squared
-  error of 0.061% over 934 weeks, if each print is released ten days after its week. If MAS releases a month of
-  prints together, which is what its feed suggests, the error is 0.073%. Both use the same week's exchange rates, so
-  this is a nowcast, not a forecast.
-* **The band is much less certain.** On 8 December the estimated room to the ceiling was 0.50% if MAS's "slight" step
-  is 0.50 percentage points a year, 1.48% at 0.60pp and 1.96% at 0.65pp. All three fit MAS's wording equally well.
-  I would not position for a reversal on the first reading alone.
-* **The model agrees with 48 of 55 MAS descriptions** of where the S$NEER was, hand-coded from 51 statements. Those
-  descriptions also helped choose the step range, so this is an in-sample check.
+* **The basket tracks MAS's index closely.** A 14-currency proxy tracks MAS's weekly S$NEER with a root mean squared
+  error (RMSE) of **0.061% over 934 weeks**, with MAS's publication lag simulated at ten days. In a stricter test, where
+  a month of prints arrives together, as MAS's feed suggests, the error is 0.073%. Both use the same week's exchange
+  rates, so this is a nowcast, not a forecast.
+* **The inferred band matches 48 of 55 descriptions in MAS statements (in-sample).** The descriptions say where the
+  S$NEER was. I hand-coded them from 51 statements, and they also helped choose the step range.
+* **In USD/SGD terms, the band on 8 December 2026 had its ceiling at 1.2874, its mid-point at 1.3134 and its floor at
+  1.3399**, with the other currencies held fixed against the US dollar. At about 1.287, the S$NEER would press the ceiling.
+  The [January policy preview](docs/mas_preview_2027-01.md) sets out what that means for MAS's decision.
+* **The band is much less certain than the basket.** Those levels assume MAS's "slight" step is 0.50 percentage points a
+  year, which leaves 0.50% of room to the ceiling. The room is 1.48% at 0.60pp and 1.96% at 0.65pp. All three fit MAS's
+  wording equally well. I would not position for a reversal on the first reading alone.
 
 Go to: [January policy preview](docs/mas_preview_2027-01.md) · [Weekly error checks](output/tables/tracker_proxy_check.csv) · [Slope sensitivity](output/tables/tracker_delta_sensitivity.csv)
 
@@ -38,8 +41,9 @@ Go to: [January policy preview](docs/mas_preview_2027-01.md) · [Weekly error ch
 | Estimated mid-point | 140.10 |
 | Position in band, pos_t (ESTIMATE) | **+0.75**, 80% range +0.11 to +0.94 |
 | Distance to ceiling / floor (ESTIMATE) | **0.50% / 3.50%** at the reference step of 0.50pp |
+| USD/SGD at the ceiling / mid-point / floor (ESTIMATE) | **1.2874 / 1.3134 / 1.3399** |
 | Slope (ESTIMATE) | 1.25% a year |
-| **Sensitivity at 0.60pp** | pos_t +0.26, ceiling 1.48% away (ESTIMATE) |
+| **Sensitivity at 0.60pp** | pos_t +0.26, ceiling 1.48% away, at USD/SGD 1.2748 (ESTIMATE) |
 | Next MAS statement | no later than 29 Jan 2027 |
 
 At 0.65pp, estimated position is just +0.02, close to the mid-point. All three assumptions match 48 of 55 descriptions. October’s language concerns a previous period. It cannot verify December’s position. See the [step sensitivity](output/tables/tracker_delta_sensitivity.md) and [generated reading](output/tables/tracker_summary.md).
@@ -58,11 +62,10 @@ wrong: [docs/mas_preview_2027-01.md](docs/mas_preview_2027-01.md).
 ## Headline results
 
 **1. The basket.** Weights estimated on a rolling three-year window track MAS's weekly S$NEER out of sample
-(Jan 2009 – Nov 2026). Taking every week in turn, anchored on the last MAS print, the error is
-**0.053% with a one-week-old anchor (935 weeks) and 0.061% with a two-week-old anchor**. The second estimate covers 934 weeks.
-With a simulated ten-day publication lag on the weekly prints used to fit weights, the two-week error
-still rounds to 0.061%. With a month of prints released together, the anchor is on average about 24 days old and the
-error is **0.073%**. The calculation uses the same week’s exchange rates to nowcast the index.
+(Jan 2009 – Nov 2026). Taking every week in turn, the error is **0.061% over 934 weeks** with MAS's publication lag
+simulated: a print counts, for the anchor and for the weights, only from ten days after its week, so the anchor is two weeks
+old. With a one-week-old anchor the error is 0.053% (935 weeks). With a month of prints released together, the anchor is on
+average about 24 days old and the error is **0.073%**. The calculation uses the same week’s exchange rates to nowcast the index.
 The last of the 72 estimation blocks has only 12 weeks. This leaves 72 observations at week 1 and
 71 at week 13.
 
@@ -134,8 +137,8 @@ relative to that week's average:
 \ln \hat S_d = \ln S_{w^*} + \sum_i w_{i,d}\big(\ln e_{i,d} - \bar\ell_{i,w^*}\big).
 ```
 
-Out of sample, its weekly mean misses MAS's next print by 0.053% RMSE (2009–2026), 0.061% when anchored
-two prints back under the ten-day lag, or 0.073% under monthly releases.
+Out of sample, its weekly mean misses MAS's print by 0.061% RMSE (934 weeks, 2009–2026) with the ten-day publication lag
+simulated. The figure is 0.053% when anchored on the print one week back, and 0.073% under monthly releases.
 
 **Rates.** Interest parity against the basket gives $i^{SGD} - i^{USD} \approx -g + (i^{*} - i^{USD}) + \rho$.
 Covered parity gives $`r^{SGD} = [\tfrac{F}{S}(1 + r^{USD} d/360) - 1]\,365/d`$ from US\$/S\$ swap points.

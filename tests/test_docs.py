@@ -37,7 +37,7 @@ def test_nowcast_errors():
     ten = t[t.index.str.contains("ten-day lag, 2009-2026 .934 weeks")].iloc[0]
     monthly = t[t.index.str.contains("monthly releases, 2009-2026 .934 weeks")].iloc[0]
     assert (f"{ten:.3f}", f"{monthly:.3f}") == ("0.061", "0.073")
-    assert "0.061%" in README and "0.073%" in README
+    assert "0.061% over 934 weeks" in README and "0.073%" in README
 
 
 def test_ringgit_sensitivity_in_the_preview():

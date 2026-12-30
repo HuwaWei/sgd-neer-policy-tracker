@@ -17,6 +17,9 @@ slight slope increase. Those odds are my judgement, not a model output.
 | Same edges on 29 Jan 2027, same cross rates | 1.2851 / 1.3110 / 1.3375 (0.60pp: 1.2721 / 1.2978 / 1.3240) |
 | USD/SGD input, 8 Dec | MAS noon fix, aligned with the basket |
 
+**Level to watch: USD/SGD at about 1.287.** With the other basket currencies unchanged against the US dollar, that is where the
+S$NEER would press the estimated ceiling (1.2748 at a 0.60pp step).
+
 Position runs from −1 at the floor to +1 at the ceiling. The step size is how much a "slight" MAS change adds to the band's
 yearly slope. MAS does not publish it, so both 0.50pp and 0.60pp are shown.
 
