@@ -52,9 +52,9 @@ I impose nonnegative slopes and a minimum 1bp move in the stated direction for f
 
 ## Identification: the step size $\delta$
 
-Least squares assumes the S$NEER's deviation from the mid averages zero. MAS, however, often leaves the S$NEER
-in one half of the band for years: "upper half" appears in almost every statement since 2021. Least squares
-then tilts the mid toward the S$NEER, which here pushes $\delta$ up to 0.714pp. The choice matters: over
+Least squares assumes the S$NEER's deviation from the mid averages zero. The S$NEER, however, often sits in one
+half of the band for years: 12 of MAS's 20 statements since 2021 say "upper half" and three more put it near the
+top. Least squares then tilts the mid toward the S$NEER, which here pushes $\delta$ up to 0.714pp. The choice matters: over
 Oct 2022 – Nov 2026 the mid-point moves by about 2% between $\delta = 0.5$ and $0.714$, which is a whole
 half-band.
 

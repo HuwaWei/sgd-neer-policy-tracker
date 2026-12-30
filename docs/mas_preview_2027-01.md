@@ -1,6 +1,6 @@
 # MAS January 2027 preview: why I expect a hold
 
-*Written 13 Dec 2026; call last reviewed 17 Dec 2026; data update added 30 Dec 2026. MAS's statement is due no later than 29 Jan 2027.*
+*Written 13 Dec 2026; call last reviewed 17 Dec 2026; data update added 30 Dec 2026; economists' views corrected 31 Dec 2026. MAS's statement is due no later than 29 Jan 2027.*
 *Independent research for information only, not investment advice. The band is an ESTIMATE (see [band.md](band.md)).*
 
 ## The call
@@ -25,11 +25,11 @@ currency while the Singapore dollar holds its value against them, a 1% USD/SGD r
 
 Core inflation rose to **1.9%** year on year in November from 1.5% in October, above the 1.7% economists expected, and
 prices rose 0.3% on the month. Headline CPI was 2.3%, from 1.9%. Services inflation rose to 1.6% from 1.1%. MAS and
-METI now put 2026 core at about 1.7%, the middle of the earlier 1.5–2.0% range (23 Dec 2026).
+METI now expect core to average 1.7% in 2026, inside their earlier 1.5–2.0% range (23 Dec 2026).
 
 This undoes most of October's fall, which was my first argument for a hold. It does not reach the level that would
 change the call (above 2.0% and rising, below), and economists at OCBC and UOB still expected a hold after the release.
-RHB sees a possible tightening in the first half of 2027. **The 75% odds above were set before this release.** December
+RHB sees room for a 0.25pp slope increase in the first half of 2027 but still leans towards a long hold. **The 75% odds above were set before this release.** December
 core CPI, due in late January, matters more now.
 
 ## Why a hold
@@ -43,9 +43,9 @@ core CPI, due in late January, matters more now.
   and held in October. Its October statement says the current band "will allow the S$NEER to continue to
   strengthen and lean against the anticipated near-term rise in imported inflation".
 - **The reference estimate puts the S$NEER in the upper half.** That would be consistent with some restraint on imported inflation, although the slope sensitivity weakens this argument.
-- **Most of the Street expects a hold.** After October, Maybank, OCBC and JPMorgan expected a hold, and UOB
-  put the odds of a January slope increase at 30% (14 Oct 2026). OCBC repeated the hold call after the
-  October CPI (25 Nov 2026).
+- **Most of the Street expects a hold.** After October, Maybank and JPMorgan expected a hold into 2027 and OCBC a
+  hold at least until January. UOB also expected a hold but put the odds of a January slope increase at 30%
+  (14 Oct 2026). OCBC repeated the hold call after the October and November CPI (25 Nov and 23 Dec 2026).
 - **MAS's own survey points the same way.** In the December 2026 Survey of Professional Forecasters (sent out
   on 24 Nov), 89.5% of respondents expect no change in January and 10.5% expect a steeper slope, against
   94.7% and 5.3% in September. None expects a change to the band's width or centre. The median forecast for
@@ -57,9 +57,9 @@ core CPI, due in late January, matters more now.
   2027 (METI, 24 Nov 2026). MAS expects the positive output gap to narrow through 2027 (14 Oct 2026).
 - **MAS expects core to pick up in Q1 2027** before easing more clearly from mid-2027, and says the risks to
   inflation are "tilted to the upside" (23 Nov 2026). Its 2027 forecast for core is 1.5–2.5%.
-- **HSBC expects a slope increase in January**, to 1.5% (14 Oct 2026). On this project's estimate of the
-  current slope (1.25%), that is a "very slight" step of δ/2 = 0.25pp. A "slight" step (δ = 0.50pp) would
-  take the slope to 1.75%. MAS does not publish the slope, so HSBC may start from a different estimate.
+- **HSBC expects a slope increase in January** of 0.25pp, to 1.5% (14 Oct 2026). HSBC therefore puts the current
+  slope at 1.25%, the same as this project, UOB and RHB. In this project's terms its call is a "very slight" step
+  (δ/2). A "slight" step (δ = 0.50pp) would take the slope to 1.75%. MAS does not publish the slope.
 
 ## The ringgit and Bank Negara Malaysia
 

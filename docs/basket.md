@@ -89,8 +89,8 @@ What the numbers say:
   two-week lag, 0.07% under monthly releases), and about 0.13% with a 13-week-old anchor. Trade weights alone give errors nearly twice as large (0.092% against 0.050% with a one-week anchor). The specified goods-trade benchmark fits worse. The comparison cannot identify the actual weighting rule. MAS has said it also weighs trade competition; services
   are missing from goods trade; and the trade data are gross, re-exports included.
 * **TWD is the largest gap.** Taiwan accounted for 13.9% of 2025 goods trade with the markets grouped under the 14 currencies (shares renormalised over
-  the basket), mainly electronics, but its estimated weight is 2.5–4.6% depending on the fit. The fit gives more weight than trade does to EUR, JPY, AUD and GBP,
-  and to USD in the levels fit.
+  the basket), mainly electronics, but its estimated weight is 2.5–4.6% depending on the fit. The fit gives more weight than trade does to EUR, JPY, AUD and GBP.
+  USD is also above its trade share, by 4.5pp in the levels fit and by about 1pp in the changes fits.
   These are estimates. The likely reasons (invoicing currency, competitor weights, MAS updating weights
   with a lag) are plausible but not tested here.
 * Dropping any one currency makes out-of-sample tracking worse ([`basket_drop_one`](../output/tables/basket_drop_one.md)).

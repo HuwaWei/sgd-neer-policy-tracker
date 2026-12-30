@@ -119,7 +119,7 @@ m_t = L_s + \int_{A_s}^{t} g(u)\,du, \qquad \text{pos}_t = \frac{\ln S_t - m_t}{
 "Re-centre at the prevailing level" fixes $L_s$ at the observed S$NEER. "Set at 0%" sets $g = 0$.
 "Increase slightly" adds one common step $\delta$, and an unqualified "increase" frees a new level. The rest
 is fitted by least squares, subject to the directions MAS stated (an unqualified "reduce" must lower the slope, a re-centring "upwards" must raise the mid). $\delta$ is fixed at the 0.5pp market convention rather than freely estimated
-(estimated: 0.714pp), because least squares pulls the mid toward an S$NEER that MAS keeps in the upper half for years.
+(estimated: 0.714pp), because least squares pulls the mid toward an S$NEER that has sat in the upper half of the band for years.
 Two checks the fit does not use (MAS's band-position wording, and the share of weeks outside ±2%) count against
 $`\delta \le 0.45`$pp (5.4% of weeks outside the band, against 1.4% at 0.50pp) and, more weakly, against
 $`\delta \ge 0.70`$pp (45/55 labels agree at 0.70pp and 44/55 at 0.80pp, against 48/55 at 0.50–0.65pp). They
